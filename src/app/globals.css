@@ -243,3 +243,35 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #404040;
 }
+
+/* Continuous Infinite Product Loop Marquee */
+@keyframes product-loop-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.product-loop-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: product-loop-scroll 38s linear infinite;
+}
+
+.product-loop-track.paused {
+  animation-play-state: paused !important;
+}
+
+.product-loop-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-loop-track {
+    animation: none;
+    overflow-x: auto;
+  }
+}
