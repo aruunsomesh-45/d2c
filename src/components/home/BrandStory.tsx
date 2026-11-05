@@ -64,6 +64,7 @@ export function BrandStory() {
                 src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80"
                 alt="Architectural acrylic mirror craftsmanship"
                 fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 suppressHydrationWarning
                 className="object-cover"
               />

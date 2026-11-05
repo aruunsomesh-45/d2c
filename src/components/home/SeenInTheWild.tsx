@@ -39,6 +39,7 @@ export function SeenInTheWild() {
                       src={t.image}
                       alt={t.customerName}
                       fill
+                      sizes="48px"
                       suppressHydrationWarning
                       className="object-cover"
                     />
