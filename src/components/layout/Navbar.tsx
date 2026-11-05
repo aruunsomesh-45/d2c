@@ -1,12 +1,15 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import { useCart } from "@/context/CartContext";
-import { ShoppingBag, Menu, X, ArrowRight } from "lucide-react";
+import { Search, User, ShoppingBag, Menu, X, ArrowRight } from "lucide-react";
 
 export function Navbar() {
   const { totalQuantity, openCart } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -18,131 +21,184 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { label: "HERO 3D", href: "#hero-track" },
-    { label: "ALL MIRRORS", href: "#collection" },
-    { label: "CRAFTSMANSHIP", href: "#story" },
-    { label: "COMMUNITY", href: "#reviews" },
-    { label: "FAQ", href: "#faq" },
-    { label: "CONTACT", href: "#contact" },
+    { label: "Home", href: "#hero-track" },
+    { label: "All Mirrors", href: "#collection" },
+    { label: "New In", href: "#collection" },
+    { label: "Collections", href: "#collection" },
+    { label: "Craftsmanship", href: "#story" },
+    { label: "Contact", href: "#contact" },
   ];
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSearchOpen(false);
+    const el = document.getElementById("collection");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
-          isScrolled
-            ? "bg-[#0a0a0b]/95 backdrop-blur-md border-b border-neutral-800/80 py-3 shadow-2xl"
-            : "bg-[#0a0a0b]/85 backdrop-blur-md border-b border-white/5 py-3.5"
+        className={`sticky top-0 z-40 w-full bg-[#faf9f6]/95 backdrop-blur-md transition-all duration-300 border-b border-[#e9e3d8] ${
+          isScrolled ? "py-3 shadow-md" : "py-4 sm:py-5"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          {/* Mobile hamburger */}
-          <button
-            onClick={() => setMobileMenuOpen(true)}
-            className="md:hidden text-neutral-300 hover:text-white p-2 -ml-2 transition-colors"
-            aria-label="Open navigation menu"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+          {/* Left: Mobile hamburger */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden text-[#1f1c19] hover:text-black p-1 -ml-1 transition-colors"
+              aria-label="Open mobile navigation menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
 
-          {/* Brand Logo */}
-          <a href="#hero-track" className="group flex items-center gap-2.5">
-            <svg className="w-5 h-4 fill-white" viewBox="0 0 22 18">
-              <path d="M11 0l11 18h-6.200L11 9.600 6.200 18H0z" />
-            </svg>
-            <span className="font-serif text-xl sm:text-2xl font-black tracking-tight text-white group-hover:text-neutral-200 transition-colors">
-              juztmirrors<span className="text-amber-400">.</span>
-            </span>
-            <span className="hidden sm:inline-block text-[9px] uppercase font-mono tracking-widest text-neutral-400 border border-neutral-800 px-1.5 py-0.5 rounded bg-neutral-900/80">
-              VANTE
-            </span>
-          </a>
+            {/* Brand Logo with circular favicon avatar */}
+            <a href="#hero-track" className="group flex items-center gap-2.5 sm:gap-3">
+              <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden shadow-sm shrink-0 ring-1 ring-[#58050e]/30">
+                <Image
+                  src="/icon.png"
+                  alt="juztmirrors circular emblem"
+                  fill
+                  priority
+                  sizes="36px"
+                  className="object-cover"
+                />
+              </div>
+              <span className="font-serif text-2xl sm:text-3xl font-black tracking-tight text-[#111111] group-hover:text-[#58050e] transition-colors leading-none">
+                juztmirrors
+              </span>
+            </a>
+          </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-7 text-[11px] font-mono tracking-widest text-neutral-300">
+          {/* Center: Desktop Navigation Links (exact layout like reference image) */}
+          <nav className="hidden md:flex items-center space-x-7 lg:space-x-9 text-[13px] font-sans font-medium text-[#222222]">
             {navLinks.map((link) => (
               <a
-                key={link.href}
+                key={link.label}
                 href={link.href}
-                className="hover:text-white transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-white hover:after:w-full after:transition-all after:duration-200"
+                className="text-[#2b2723] hover:text-[#58050e] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-[#58050e] hover:after:w-full after:transition-all after:duration-200"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          {/* Right Actions */}
-          <div className="flex items-center space-x-3.5">
+          {/* Right: Three Minimalist Icons (Search, User, Shopping Bag) */}
+          <div className="flex items-center space-x-4 sm:space-x-5">
+            {/* 1. Search Icon */}
+            <button
+              onClick={() => setSearchOpen(!searchOpen)}
+              className="text-[#222222] hover:text-[#58050e] p-1.5 transition-colors cursor-pointer"
+              aria-label="Search mirrors"
+              title="Search collection"
+            >
+              <Search className="w-5 h-5 stroke-[1.8]" />
+            </button>
+
+            {/* 2. User Account Icon */}
             <a
               href="#contact"
-              className="hidden lg:flex items-center gap-2 text-xs font-mono tracking-wider text-neutral-300 hover:text-white border border-neutral-700 hover:border-white px-3.5 py-1.5 rounded-full transition-all"
+              className="text-[#222222] hover:text-[#58050e] p-1.5 transition-colors"
+              aria-label="Account and concierge support"
+              title="Customer Concierge"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>LET'S TALK</span>
+              <User className="w-5 h-5 stroke-[1.8]" />
             </a>
 
-            {/* Cart Button */}
+            {/* 3. Shopping Bag Icon with counter badge */}
             <button
               onClick={openCart}
-              className="relative flex items-center gap-2 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 text-white px-3.5 py-1.5 rounded-full transition-all group cursor-pointer shadow-lg"
+              className="relative text-[#222222] hover:text-[#58050e] p-1.5 transition-colors cursor-pointer group"
               aria-label="View shopping bag"
+              title="Shopping Bag"
             >
-              <ShoppingBag className="w-3.5 h-3.5 text-neutral-300 group-hover:text-white transition-colors" />
-              <span className="text-xs font-mono hidden sm:inline">BAG</span>
+              <ShoppingBag className="w-5 h-5 stroke-[1.8]" />
               <span
                 suppressHydrationWarning
-                className="bg-white text-neutral-950 font-bold text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-mono transition-transform group-hover:scale-110"
+                className="absolute -top-1 -right-1.5 bg-[#58050e] text-white font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-mono shadow-sm group-hover:scale-110 transition-transform"
               >
                 {totalQuantity}
               </span>
             </button>
           </div>
         </div>
+
+        {/* Expandable Search Input Bar */}
+        {searchOpen && (
+          <div className="border-t border-[#e9e3d8] bg-[#faf9f6] py-3 px-4 sm:px-6">
+            <div className="max-w-2xl mx-auto">
+              <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+                <Search className="w-4 h-4 text-[#8a8075] absolute left-3" />
+                <input
+                  type="text"
+                  autoFocus
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search mirrors (e.g. Convex, Diet Coke, Wavy, 3mm acrylic)..."
+                  className="w-full bg-white border border-[#d8d0c2] rounded-full pl-9 pr-10 py-2 text-xs text-[#222222] placeholder-[#8a8075] focus:outline-none focus:border-[#58050e]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  className="absolute right-3 text-[#8a8075] hover:text-black"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-4/5 max-w-sm bg-[#0a0a0b] text-white h-full p-6 flex flex-col justify-between border-r border-neutral-800 shadow-2xl z-10">
+          <div className="relative w-4/5 max-w-sm bg-[#faf9f6] text-[#222222] h-full p-6 flex flex-col justify-between border-r border-[#e9e3d8] shadow-2xl z-10">
             <div>
-              <div className="flex items-center justify-between pb-6 border-b border-neutral-800">
-                <a
-                  href="#hero-track"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="font-serif text-2xl font-bold tracking-tight"
-                >
-                  juztmirrors<span className="text-amber-400">.</span>
-                </a>
+              <div className="flex items-center justify-between pb-6 border-b border-[#e9e3d8]">
+                <div className="flex items-center gap-2.5">
+                  <div className="relative w-7 h-7 rounded-full overflow-hidden shadow-sm">
+                    <Image src="/icon.png" alt="juztmirrors" fill className="object-cover" />
+                  </div>
+                  <span className="font-serif text-2xl font-bold tracking-tight text-[#111111]">
+                    juztmirrors
+                  </span>
+                </div>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-neutral-400 hover:text-white p-1"
+                  className="text-neutral-500 hover:text-black p-1"
                 >
-                  <X className="w-6 h-6" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
               <div className="mt-8 flex flex-col space-y-4">
                 {navLinks.map((link) => (
                   <a
-                    key={link.href}
+                    key={link.label}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between py-2.5 text-sm font-mono tracking-wider text-neutral-300 hover:text-white border-b border-neutral-900"
+                    className="flex items-center justify-between py-2.5 text-sm font-medium text-[#222222] hover:text-[#58050e] border-b border-[#f0ebd9]"
                   >
                     <span>{link.label}</span>
-                    <ArrowRight className="w-4 h-4 text-neutral-600" />
+                    <ArrowRight className="w-4 h-4 text-[#8a8075]" />
                   </a>
                 ))}
               </div>
             </div>
 
-            <div className="pt-6 border-t border-neutral-900 text-xs font-mono text-neutral-400 space-y-2">
-              <p>Handcrafted Acrylic Reflections</p>
-              <p className="text-neutral-300">Free Express Delivery Across India</p>
+            <div className="pt-6 border-t border-[#e9e3d8] text-xs font-mono text-[#665e55] space-y-1.5">
+              <p className="font-semibold text-[#222222]">juztmirrors. Studio</p>
+              <p>Handcrafted Optical Cast Acrylic Mirrors</p>
+              <p className="text-[#58050e] font-medium">Free Express Delivery Across India</p>
             </div>
           </div>
         </div>

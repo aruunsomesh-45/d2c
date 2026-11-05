@@ -1,27 +1,43 @@
 "use client";
 
 import React from "react";
-import { Sparkles, ShieldCheck, Truck } from "lucide-react";
 
 export function AnnouncementBar() {
+  const announcements = [
+    "NO EXCHANGE OR RETURN ON SALE ITEMS",
+    "ENJOY A FLAT 15% OFF SITEWIDE. LIMITED TIME.",
+    "FREE DELIVERY ACROSS INDIA",
+    "100% TRANSIT DAMAGE REPLACEMENT GUARANTEE",
+  ];
+
   return (
-    <div className="bg-[#050505] text-neutral-400 text-[11px] font-mono py-2 border-b border-neutral-800/80 overflow-hidden select-none">
-      <div className="max-w-7xl mx-auto px-4 flex items-center justify-between sm:justify-center gap-6">
-        <div className="flex items-center gap-2">
-          <Truck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          <span>
-            <strong className="text-white font-medium">Free Express Delivery</strong> across India on all mirror orders
+    <aside
+      aria-label="Store announcement"
+      className="bg-[#f3efe7] text-[#2c2825] border-b border-[#e5dfd4] py-2 text-[10.5px] sm:text-[11px] font-mono tracking-[0.14em] uppercase overflow-hidden select-none relative z-50"
+    >
+      {/* Desktop evenly spaced row */}
+      <div className="hidden lg:flex max-w-7xl mx-auto px-6 items-center justify-between text-center">
+        {announcements.map((text, i) => (
+          <span key={i} className="flex items-center gap-4">
+            <span className="font-medium text-[#201d1a]">{text}</span>
+            {i < announcements.length - 1 && (
+              <span className="text-[#a89f92] select-none">•</span>
+            )}
           </span>
-        </div>
-        <div className="hidden md:flex items-center gap-2">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-          <span>Zero-Risk Transit Guarantee • 100% Free Replacement</span>
-        </div>
-        <div className="hidden lg:flex items-center gap-2">
-          <Sparkles className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-          <span>Custom Diamond Edge Laser Cut Acrylic</span>
+        ))}
+      </div>
+
+      {/* Mobile & Tablet smooth infinite continuous ticker */}
+      <div className="lg:hidden flex overflow-hidden whitespace-nowrap">
+        <div className="animate-marquee flex gap-8 items-center shrink-0">
+          {[...announcements, ...announcements].map((text, i) => (
+            <span key={i} className="flex items-center gap-4 shrink-0 font-medium text-[#201d1a]">
+              <span>{text}</span>
+              <span className="text-[#a89f92] select-none">•</span>
+            </span>
+          ))}
         </div>
       </div>
-    </div>
+    </aside>
   );
 }
