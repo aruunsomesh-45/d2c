@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import { Search, User, ShoppingBag, Menu, X, ArrowRight } from "lucide-react";
+import { AnnouncementBar } from "./AnnouncementBar";
 
 export function Navbar() {
   const { totalQuantity, openCart } = useCart();
@@ -40,94 +41,100 @@ export function Navbar() {
 
   return (
     <>
-      <header
-        className={`sticky top-0 z-40 w-full bg-[#fefff5]/90 backdrop-blur-md transition-all duration-300 border-b border-[#e5e0cb] ${
-          isScrolled ? "py-3 shadow-sm" : "py-4 sm:py-5"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          {/* Left: Mobile hamburger */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden text-[#141414] hover:text-[#660707] p-1 -ml-1 transition-colors"
-              aria-label="Open mobile navigation menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
+      <header className="sticky top-0 z-40 w-full shadow-xs">
+        {/* Persistent Top Discount & Policy Ticker Bar */}
+        <AnnouncementBar />
 
-            {/* Brand Logo with circular favicon avatar */}
-            <a href="#hero-track" className="group flex items-center gap-2.5 sm:gap-3" suppressHydrationWarning>
-              <div
-                suppressHydrationWarning
-                className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden shadow-sm shrink-0 ring-1 ring-[#660707]/30"
+        {/* Main Sticky Luxury Navbar */}
+        <div
+          className={`w-full bg-[#fefff5]/95 backdrop-blur-md transition-all duration-300 border-b border-[#e5e0cb] ${
+            isScrolled ? "py-3 shadow-sm" : "py-4 sm:py-5"
+          }`}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+            {/* Left: Mobile hamburger */}
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setMobileMenuOpen(true)}
+                className="md:hidden text-[#141414] hover:text-[#660707] p-1 -ml-1 transition-colors"
+                aria-label="Open mobile navigation menu"
               >
-                <Image
-                  src="/icon.png"
-                  alt="juztmirrors circular emblem"
-                  fill
-                  priority
-                  sizes="36px"
+                <Menu className="w-5 h-5" />
+              </button>
+
+              {/* Brand Logo with circular favicon avatar */}
+              <a href="#hero-track" className="group flex items-center gap-2.5 sm:gap-3" suppressHydrationWarning>
+                <div
                   suppressHydrationWarning
-                  className="object-cover"
-                />
-              </div>
-              <span className="font-serif text-2xl sm:text-3xl font-black tracking-tight text-[#141414] group-hover:text-[#660707] transition-colors leading-none">
-                juztmirrors
-              </span>
-            </a>
-          </div>
-
-          {/* Center: Desktop Navigation Links (exact layout like reference image) */}
-          <nav className="hidden md:flex items-center space-x-7 lg:space-x-9 text-[13px] font-sans font-medium text-[#141414]">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-[#141414] hover:text-[#660707] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-[#660707] hover:after:w-full after:transition-all after:duration-200"
-              >
-                {link.label}
+                  className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden shadow-sm shrink-0 ring-1 ring-[#660707]/30"
+                >
+                  <Image
+                    src="/icon.png"
+                    alt="juztmirrors circular emblem"
+                    fill
+                    priority
+                    sizes="36px"
+                    suppressHydrationWarning
+                    className="object-cover"
+                  />
+                </div>
+                <span className="font-serif text-2xl sm:text-3xl font-black tracking-tight text-[#141414] group-hover:text-[#660707] transition-colors leading-none">
+                  juztmirrors
+                </span>
               </a>
-            ))}
-          </nav>
+            </div>
 
-          {/* Right: Three Minimalist Icons (Search, User, Shopping Bag) */}
-          <div className="flex items-center space-x-4 sm:space-x-5">
-            {/* 1. Search Icon */}
-            <button
-              onClick={() => setSearchOpen(!searchOpen)}
-              className="text-[#141414] hover:text-[#660707] p-1.5 transition-colors cursor-pointer"
-              aria-label="Search mirrors"
-              title="Search collection"
-            >
-              <Search className="w-5 h-5 stroke-[1.8]" />
-            </button>
+            {/* Center: Desktop Navigation Links (exact layout like reference image) */}
+            <nav className="hidden md:flex items-center space-x-7 lg:space-x-9 text-[13px] font-sans font-medium text-[#141414]">
+              {navLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="text-[#141414] hover:text-[#660707] transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-[#660707] hover:after:w-full after:transition-all after:duration-200"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
 
-            {/* 2. User Account Icon */}
-            <a
-              href="#contact"
-              className="text-[#141414] hover:text-[#660707] p-1.5 transition-colors"
-              aria-label="Account and concierge support"
-              title="Customer Concierge"
-            >
-              <User className="w-5 h-5 stroke-[1.8]" />
-            </a>
-
-            {/* 3. Shopping Bag Icon with counter badge */}
-            <button
-              onClick={openCart}
-              className="relative text-[#141414] hover:text-[#660707] p-1.5 transition-colors cursor-pointer group"
-              aria-label="View shopping bag"
-              title="Shopping Bag"
-            >
-              <ShoppingBag className="w-5 h-5 stroke-[1.8]" />
-              <span
-                suppressHydrationWarning
-                className="absolute -top-1 -right-1.5 bg-[#660707] text-[#fefff5] font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-mono shadow-sm group-hover:scale-110 transition-transform"
+            {/* Right: Three Minimalist Icons (Search, User, Shopping Bag) */}
+            <div className="flex items-center space-x-4 sm:space-x-5">
+              {/* 1. Search Icon */}
+              <button
+                onClick={() => setSearchOpen(!searchOpen)}
+                className="text-[#141414] hover:text-[#660707] p-1.5 transition-colors cursor-pointer"
+                aria-label="Search mirrors"
+                title="Search collection"
               >
-                {totalQuantity}
-              </span>
-            </button>
+                <Search className="w-5 h-5 stroke-[1.8]" />
+              </button>
+
+              {/* 2. User Account Icon */}
+              <a
+                href="#contact"
+                className="text-[#141414] hover:text-[#660707] p-1.5 transition-colors"
+                aria-label="Account and concierge support"
+                title="Customer Concierge"
+              >
+                <User className="w-5 h-5 stroke-[1.8]" />
+              </a>
+
+              {/* 3. Shopping Bag Icon with counter badge */}
+              <button
+                onClick={openCart}
+                className="relative text-[#141414] hover:text-[#660707] p-1.5 transition-colors cursor-pointer group"
+                aria-label="View shopping bag"
+                title="Shopping Bag"
+              >
+                <ShoppingBag className="w-5 h-5 stroke-[1.8]" />
+                <span
+                  suppressHydrationWarning
+                  className="absolute -top-1 -right-1.5 bg-[#660707] text-[#fefff5] font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-mono shadow-sm group-hover:scale-110 transition-transform"
+                >
+                  {totalQuantity}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 

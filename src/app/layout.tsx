@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
@@ -54,7 +53,6 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col bg-[#f8f3dd] text-[#141414] selection:bg-[#660707] selection:text-[#fefff5] font-sans" suppressHydrationWarning>
         <CartProvider>
-          <AnnouncementBar />
           <Navbar />
           <CartDrawer />
           <main className="flex-1">{children}</main>
