@@ -1,12 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0a0a0b;
-  --ink: #f4f1ea;
-  --mid: #8d8b86;
-  --line: rgba(244, 241, 234, 0.14);
-  --background: #0a0a0b;
-  --foreground: #f4f1ea;
+  /* Maison N°3 Signature Boutique Palette */
+  --maison-bg: #f8f3dd;
+  --maison-surface: #fefff5;
+  --maison-subtle: #f9f5ea;
+  --maison-ink: #141414;
+  --maison-muted: #736e4e;
+  --maison-body: #3a392d;
+  --maison-accent: #660707;
+  --maison-border: #e5e0cb;
+  --maison-dark: #141414;
+
+  /* Global Theme Aliases */
+  --bg: #f8f3dd;
+  --ink: #141414;
+  --mid: #736e4e;
+  --line: rgba(20, 20, 20, 0.12);
+  --background: #f8f3dd;
+  --foreground: #141414;
 }
 
 body {
@@ -72,11 +84,12 @@ body {
   text-transform: uppercase;
   color: var(--ink);
   pointer-events: none;
-  background: rgba(10, 10, 11, 0.75);
+  background: rgba(254, 255, 245, 0.88);
   backdrop-filter: blur(8px);
-  padding: 5px 16px;
+  padding: 6px 18px;
   border-radius: 99px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--maison-border);
+  box-shadow: 0 4px 12px rgba(20, 20, 20, 0.05);
   white-space: nowrap;
   z-index: 12;
   will-change: opacity;
@@ -97,7 +110,7 @@ body {
   right: 0;
   top: 0;
   height: 45%;
-  background: linear-gradient(rgba(244, 241, 234, 0.08), rgba(244, 241, 234, 0));
+  background: linear-gradient(rgba(20, 20, 20, 0.04), rgba(20, 20, 20, 0));
   pointer-events: none;
   z-index: 2;
 }
@@ -169,7 +182,7 @@ body {
 }
 
 .vante-bot .r:hover {
-  color: #fbbf24;
+  color: var(--maison-accent);
 }
 
 .vante-bot .r:after {
@@ -197,7 +210,7 @@ body {
   top: 0;
   padding: 6px 12px;
   background: var(--ink);
-  color: var(--bg);
+  color: var(--maison-surface);
   border-radius: 99px;
   font-size: 11px;
   font-weight: 600;
@@ -207,6 +220,7 @@ body {
   transition: opacity 0.16s;
   white-space: nowrap;
   z-index: 30;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
 }
 
 @media (max-width: 760px) {
@@ -232,16 +246,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a0a0b;
+  background: var(--maison-bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #262626;
+  background: #ded8c4;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #404040;
+  background: #b5ad95;
 }
 
 /* Continuous Infinite Product Loop Marquee */

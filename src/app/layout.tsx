@@ -41,7 +41,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <head>
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/icon.png" />
@@ -52,7 +52,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-[#0a0a0b] text-[#f4f1ea] selection:bg-amber-400 selection:text-neutral-950 font-sans" suppressHydrationWarning>
+      <body className="min-h-screen flex flex-col bg-[#f8f3dd] text-[#141414] selection:bg-[#660707] selection:text-[#fefff5] font-sans" suppressHydrationWarning>
         <CartProvider>
           <AnnouncementBar />
           <Navbar />

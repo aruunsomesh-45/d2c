@@ -12,7 +12,7 @@ export default async function HomePage() {
   const products = await getProducts(30);
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#0a0a0b]">
+    <div className="flex flex-col min-h-screen bg-[#f8f3dd] text-[#141414]">
       {/* 3D Vante Video Ribbon Scroll Hero */}
       <VanteHero />
 

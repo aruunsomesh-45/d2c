@@ -87,21 +87,21 @@ export function VariantSelector({ product }: VariantSelectorProps) {
       {/* Price Header */}
       <div>
         <div className="flex items-baseline gap-3">
-          <span className="text-3xl sm:text-4xl font-serif font-black text-white">
+          <span className="text-3xl sm:text-4xl font-serif font-black text-[#141414]">
             {formatPrice(price, selectedVariant.price.currencyCode)}
           </span>
           {compareAtPrice && compareAtPrice > price && (
-            <span className="text-neutral-500 line-through font-mono text-base">
+            <span className="text-[#736e4e] line-through font-mono text-base">
               {formatPrice(compareAtPrice, selectedVariant.price.currencyCode)}
             </span>
           )}
           {compareAtPrice && compareAtPrice > price && (
-            <span className="bg-rose-950/80 text-rose-300 text-xs font-mono px-2 py-0.5 rounded border border-rose-900/40">
+            <span className="bg-[#660707] text-[#fefff5] text-xs font-mono px-2.5 py-0.5 rounded-full font-bold shadow-xs">
               Save {Math.round(((compareAtPrice - price) / compareAtPrice) * 100)}%
             </span>
           )}
         </div>
-        <p className="text-neutral-400 text-xs mt-1 font-mono">
+        <p className="text-[#736e4e] text-xs mt-1 font-mono">
           Inclusive of all taxes • Free express shipping nationwide
         </p>
       </div>
@@ -109,7 +109,7 @@ export function VariantSelector({ product }: VariantSelectorProps) {
       {/* Variant Selector */}
       {variants.length > 1 && (
         <div className="space-y-3 pt-2">
-          <label className="block text-xs font-mono uppercase tracking-widest text-neutral-300">
+          <label className="block text-xs font-mono uppercase tracking-widest text-[#141414] font-medium">
             Select Size / Variation:
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -117,14 +117,14 @@ export function VariantSelector({ product }: VariantSelectorProps) {
               <button
                 key={v.id}
                 onClick={() => setSelectedVariant(v)}
-                className={`p-3 rounded-xl text-left border text-xs font-mono transition-all flex flex-col justify-between ${
+                className={`p-3 rounded-xl text-left border text-xs font-mono transition-all flex flex-col justify-between cursor-pointer ${
                   selectedVariant.id === v.id
-                    ? "bg-neutral-900 border-amber-400 text-white shadow-md ring-1 ring-amber-400/30"
-                    : "bg-neutral-900/40 border-neutral-800 text-neutral-400 hover:text-white hover:border-neutral-700"
+                    ? "bg-[#141414] border-[#141414] text-[#fefff5] shadow-md"
+                    : "bg-[#fefff5] border-[#e5e0cb] text-[#141414] hover:border-[#141414]"
                 }`}
               >
                 <span className="font-semibold">{v.title}</span>
-                <span className="mt-1 text-[11px] text-neutral-400">
+                <span className={`mt-1 text-[11px] ${selectedVariant.id === v.id ? "text-[#fefff5]/80" : "text-[#736e4e]"}`}>
                   {formatPrice(v.price.amount, v.price.currencyCode)}
                 </span>
               </button>
@@ -137,18 +137,18 @@ export function VariantSelector({ product }: VariantSelectorProps) {
       <div className="space-y-3 pt-2">
         <div className="flex gap-4 items-center">
           {/* Quantity Controls */}
-          <div className="flex items-center border border-neutral-800 rounded-xl bg-neutral-900 px-2 py-2">
+          <div className="flex items-center border border-[#e5e0cb] rounded-xl bg-[#fefff5] px-2 py-2 shadow-xs">
             <button
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="p-1.5 text-neutral-400 hover:text-white transition-colors"
+              className="p-1.5 text-[#736e4e] hover:text-[#141414] transition-colors cursor-pointer"
               aria-label="Decrease quantity"
             >
               <Minus className="w-4 h-4" />
             </button>
-            <span className="px-4 text-sm font-mono font-bold text-white">{quantity}</span>
+            <span className="px-4 text-sm font-mono font-bold text-[#141414]">{quantity}</span>
             <button
               onClick={() => setQuantity((q) => q + 1)}
-              className="p-1.5 text-neutral-400 hover:text-white transition-colors"
+              className="p-1.5 text-[#736e4e] hover:text-[#141414] transition-colors cursor-pointer"
               aria-label="Increase quantity"
             >
               <Plus className="w-4 h-4" />
@@ -160,8 +160,8 @@ export function VariantSelector({ product }: VariantSelectorProps) {
             onClick={handleAddToCart}
             className={`flex-1 py-4 px-6 rounded-xl font-mono text-xs font-bold tracking-widest uppercase transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-lg ${
               added
-                ? "bg-emerald-500 text-neutral-950"
-                : "bg-neutral-900 hover:bg-neutral-800 text-white border border-neutral-700"
+                ? "bg-[#736e4e] text-[#fefff5]"
+                : "bg-[#141414] hover:bg-[#660707] text-[#fefff5]"
             }`}
           >
             {added ? (
@@ -181,33 +181,33 @@ export function VariantSelector({ product }: VariantSelectorProps) {
         {/* Buy Now Instant Checkout */}
         <button
           onClick={handleBuyNow}
-          className="w-full bg-white hover:bg-neutral-200 text-neutral-950 py-4 px-6 rounded-xl font-mono text-xs font-black tracking-widest uppercase transition-all duration-200 flex items-center justify-center gap-2 shadow-xl cursor-pointer"
+          className="w-full bg-[#660707] hover:bg-[#141414] text-[#fefff5] py-4 px-6 rounded-xl font-mono text-xs font-black tracking-widest uppercase transition-all duration-200 flex items-center justify-center gap-2 shadow-xl cursor-pointer"
         >
-          <Zap className="w-4 h-4 fill-amber-400 text-amber-400" />
+          <Zap className="w-4 h-4 fill-[#fefff5] text-[#fefff5]" />
           <span>BUY NOW (SHOPIFY CHECKOUT)</span>
         </button>
       </div>
 
       {/* Pin Code Checker */}
-      <div className="pt-4 border-t border-neutral-800/80">
-        <label className="block text-xs font-mono uppercase tracking-widest text-neutral-400 mb-2">
+      <div className="pt-4 border-t border-[#e5e0cb]">
+        <label className="block text-xs font-mono uppercase tracking-widest text-[#736e4e] mb-2 font-medium">
           Estimated Delivery Date:
         </label>
         <form onSubmit={checkPinCode} className="flex gap-2">
           <div className="relative flex-1">
-            <MapPin className="w-4 h-4 absolute left-3 top-3 text-neutral-500" />
+            <MapPin className="w-4 h-4 absolute left-3 top-3 text-[#736e4e]" />
             <input
               type="text"
               maxLength={6}
               value={pinCode}
               onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ""))}
               placeholder="Enter 6-digit PIN code"
-              className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-600 font-mono"
+              className="w-full bg-[#fefff5] border border-[#e5e0cb] rounded-xl pl-9 pr-3 py-2.5 text-xs text-[#141414] placeholder-[#736e4e]/70 focus:outline-none focus:border-[#660707] font-mono shadow-xs"
             />
           </div>
           <button
             type="submit"
-            className="px-4 py-2.5 bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-mono rounded-xl transition-colors"
+            className="px-4 py-2.5 bg-[#141414] hover:bg-[#660707] text-[#fefff5] text-xs font-mono rounded-xl transition-colors cursor-pointer"
           >
             Check
           </button>
@@ -215,7 +215,7 @@ export function VariantSelector({ product }: VariantSelectorProps) {
         {deliveryResult && (
           <p
             className={`text-xs font-mono mt-2 flex items-center gap-1.5 ${
-              deliveryResult.includes("valid") ? "text-rose-400" : "text-emerald-400"
+              deliveryResult.includes("valid") ? "text-[#660707]" : "text-[#736e4e] font-semibold"
             }`}
           >
             <Clock className="w-3.5 h-3.5 shrink-0" />
@@ -225,21 +225,21 @@ export function VariantSelector({ product }: VariantSelectorProps) {
       </div>
 
       {/* Trust Bullet List */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs font-mono text-neutral-400">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs font-mono text-[#736e4e]">
         <div className="flex items-center gap-2">
-          <Truck className="w-4 h-4 text-amber-400 shrink-0" />
+          <Truck className="w-4 h-4 text-[#660707] shrink-0" />
           <span>Free Express Pan-India Courier</span>
         </div>
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+          <ShieldCheck className="w-4 h-4 text-[#736e4e] shrink-0" />
           <span>100% Zero-Damage Transit Warranty</span>
         </div>
         <div className="flex items-center gap-2">
-          <RotateCcw className="w-4 h-4 text-sky-400 shrink-0" />
+          <RotateCcw className="w-4 h-4 text-[#141414] shrink-0" />
           <span>Free 24h Replacement Guarantee</span>
         </div>
         <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-yellow-400 shrink-0" />
+          <Zap className="w-4 h-4 text-[#660707] shrink-0" />
           <span>Razorpay, UPI & NetBanking</span>
         </div>
       </div>

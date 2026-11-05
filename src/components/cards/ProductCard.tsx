@@ -51,14 +51,14 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
   return (
     <div
-      className="group relative flex flex-col bg-neutral-900/60 rounded-2xl overflow-hidden border border-neutral-800/80 hover:border-neutral-600 transition-all duration-300"
+      className="group relative flex flex-col bg-[#fefff5] rounded-2xl overflow-hidden border border-[#e5e0cb] hover:border-[#141414]/40 shadow-sm hover:shadow-xl transition-all duration-300"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Visual Image Canvas */}
       <Link
         href={`/products/${product.handle}`}
-        className="relative block aspect-[4/5] w-full overflow-hidden bg-neutral-950"
+        className="relative block aspect-[4/5] w-full overflow-hidden bg-[#f8f3dd]"
         suppressHydrationWarning
       >
         {/* Main Base Image */}
@@ -91,12 +91,12 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         {/* Badges / Pill Tags */}
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
           {product.tags && product.tags[0] && (
-            <span className="bg-neutral-950/80 backdrop-blur-md text-amber-300 text-[10px] font-mono tracking-wider uppercase px-2.5 py-1 rounded-full border border-neutral-800">
+            <span className="bg-[#fefff5]/90 backdrop-blur-md text-[#141414] text-[10px] font-mono tracking-wider uppercase px-2.5 py-1 rounded-full border border-[#e5e0cb] shadow-sm font-medium">
               {product.tags[0]}
             </span>
           )}
           {compareAtPrice && compareAtPrice > price && (
-            <span className="bg-rose-950/80 backdrop-blur-md text-rose-300 text-[10px] font-mono tracking-wider uppercase px-2 py-1 rounded-full border border-rose-900/50">
+            <span className="bg-[#660707] text-[#fefff5] text-[10px] font-mono tracking-wider uppercase px-2 py-1 rounded-full shadow-sm font-bold">
               SAVE {Math.round(((compareAtPrice - price) / compareAtPrice) * 100)}%
             </span>
           )}
@@ -104,7 +104,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
         {/* Material spec pill */}
         <div className="absolute bottom-3 left-3 z-10 hidden sm:block">
-          <span className="bg-neutral-950/70 backdrop-blur-sm text-neutral-300 text-[10px] font-mono px-2 py-0.5 rounded border border-neutral-800/80">
+          <span className="bg-[#fefff5]/85 backdrop-blur-sm text-[#736e4e] text-[10px] font-mono px-2 py-0.5 rounded border border-[#e5e0cb] shadow-xs">
             3mm Cast Acrylic
           </span>
         </div>
@@ -113,10 +113,10 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         <button
           onClick={handleQuickAdd}
           disabled={!product.availableForSale && !defaultVariant}
-          className={`absolute bottom-3 right-3 z-10 p-2.5 rounded-full transition-all duration-300 flex items-center justify-center ${
+          className={`absolute bottom-3 right-3 z-10 p-2.5 rounded-full transition-all duration-300 flex items-center justify-center cursor-pointer ${
             added
-              ? "bg-emerald-500 text-neutral-950 scale-110"
-              : "bg-white text-neutral-950 hover:bg-neutral-200 shadow-xl opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
+              ? "bg-[#736e4e] text-[#fefff5] scale-110 shadow-md"
+              : "bg-[#141414] text-[#fefff5] hover:bg-[#660707] shadow-xl opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
           }`}
           aria-label={`Add ${product.title} to bag`}
         >
@@ -129,42 +129,42 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
       </Link>
 
       {/* Info Panel */}
-      <div className="p-4 flex flex-col flex-1 justify-between bg-neutral-900/40">
+      <div className="p-4 flex flex-col flex-1 justify-between bg-[#fefff5]">
         <div>
           <div className="flex items-start justify-between gap-2">
             <Link
               href={`/products/${product.handle}`}
-              className="text-white font-medium text-sm sm:text-base hover:text-amber-300 transition-colors line-clamp-1"
+              className="text-[#141414] font-medium text-sm sm:text-base hover:text-[#660707] transition-colors line-clamp-1"
             >
               {product.title}
             </Link>
             <Link
               href={`/products/${product.handle}`}
-              className="text-neutral-500 hover:text-white transition-colors shrink-0"
+              className="text-[#736e4e] hover:text-[#141414] transition-colors shrink-0"
             >
               <ArrowUpRight className="w-4 h-4" />
             </Link>
           </div>
 
-          <p className="text-neutral-400 text-xs mt-1 line-clamp-1 font-mono">
+          <p className="text-[#736e4e] text-xs mt-1 line-clamp-1 font-mono">
             {product.productType || "Contemporary Mirror"}
           </p>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-neutral-800/80 flex items-center justify-between">
+        <div className="mt-4 pt-3 border-t border-[#e5e0cb] flex items-center justify-between">
           <div className="flex items-baseline gap-2">
-            <span className="text-white font-mono font-semibold text-sm sm:text-base">
+            <span className="text-[#141414] font-mono font-semibold text-sm sm:text-base">
               {formatPrice(price, product.priceRange.minVariantPrice.currencyCode)}
             </span>
             {compareAtPrice && compareAtPrice > price && (
-              <span className="text-neutral-500 line-through font-mono text-xs">
+              <span className="text-[#736e4e] line-through font-mono text-xs">
                 {formatPrice(compareAtPrice, product.priceRange.minVariantPrice.currencyCode)}
               </span>
             )}
           </div>
 
-          <span className="text-[11px] font-mono text-emerald-400 flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="text-[11px] font-mono text-[#736e4e] flex items-center gap-1.5 font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#660707] animate-pulse" />
             Ready to ship
           </span>
         </div>

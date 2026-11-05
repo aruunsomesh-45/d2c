@@ -112,9 +112,9 @@ void main(){
   float px=fwidth(d),a=1.-smoothstep(-px,px,d);
   if(a<.01)discard;
   vec2 uv=vUv;if(!gl_FrontFacing)uv.x=1.-uv.x;
-  vec3 c=mix(vec3(.075),texture2D(map,(uv-.5)*cover+.5).rgb,ready);
+  vec3 c=mix(vec3(.94, .92, .86),texture2D(map,(uv-.5)*cover+.5).rgb,ready);
   float edge=smoothstep(-.012-px,-.012,d);
-  gl_FragColor=vec4(mix(c,vec3(1.),edge*.1),a);
+  gl_FragColor=vec4(mix(c,vec3(1.),edge*.12),a);
 }`;
 
     interface GridSlot {
@@ -477,11 +477,11 @@ void main(){
           onClick={scrollDownAQuarter}
           className="absolute bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-pointer z-20 group transition-all"
         >
-          <span className="text-[10px] font-mono tracking-widest uppercase text-neutral-400 group-hover:text-amber-400 transition-colors">
+          <span className="text-[10px] font-mono tracking-widest uppercase text-[#736e4e] group-hover:text-[#660707] transition-colors">
             SCROLL TO EXPLORE 3D RIBBON
           </span>
-          <div className="w-5 h-8 rounded-full border border-neutral-700 group-hover:border-amber-400 flex items-start justify-center p-1 transition-colors">
-            <div className="w-1 h-2 bg-amber-400 rounded-full animate-bounce" />
+          <div className="w-5 h-8 rounded-full border border-[#736e4e]/40 group-hover:border-[#660707] flex items-start justify-center p-1 transition-colors">
+            <div className="w-1 h-2 bg-[#660707] rounded-full animate-bounce" />
           </div>
         </div>
 

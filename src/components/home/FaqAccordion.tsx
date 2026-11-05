@@ -34,15 +34,15 @@ export function FaqAccordion() {
   ];
 
   return (
-    <section id="faq" className="py-24 bg-neutral-950 text-white border-t border-neutral-900 scroll-mt-20">
+    <section id="faq" className="py-24 bg-[#f9f5ea] text-[#141414] border-t border-[#e5e0cb] scroll-mt-20">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-900 border border-neutral-800 text-xs font-mono text-amber-400 mb-3">
-            <HelpCircle className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#fefff5] border border-[#e5e0cb] text-xs font-mono text-[#736e4e] mb-3 shadow-sm font-medium">
+            <HelpCircle className="w-3.5 h-3.5 text-[#660707]" />
             <span>COMMONLY ASKED QUESTIONS</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-serif font-black tracking-tight">
-            Frequently Asked Questions<span className="text-amber-400">.</span>
+          <h2 className="text-3xl sm:text-5xl font-serif font-black tracking-tight text-[#141414]">
+            Frequently Asked Questions<span className="text-[#660707]">.</span>
           </h2>
         </div>
 
@@ -50,22 +50,22 @@ export function FaqAccordion() {
           {faqs.map((faq, idx) => (
             <div
               key={idx}
-              className="bg-neutral-900/40 rounded-xl border border-neutral-800/80 overflow-hidden transition-colors"
+              className="bg-[#fefff5] rounded-xl border border-[#e5e0cb] overflow-hidden shadow-sm hover:border-[#141414]/30 transition-colors"
             >
               <button
                 onClick={() => setOpenIdx(openIdx === idx ? null : idx)}
-                className="w-full p-5 text-left flex items-center justify-between gap-4 hover:bg-neutral-900/60 transition-colors"
+                className="w-full p-5 text-left flex items-center justify-between gap-4 hover:bg-[#f8f3dd]/40 transition-colors cursor-pointer"
               >
-                <span className="text-sm sm:text-base font-medium text-white">{faq.q}</span>
+                <span className="text-sm sm:text-base font-medium text-[#141414]">{faq.q}</span>
                 <ChevronDown
-                  className={`w-5 h-5 text-neutral-400 shrink-0 transition-transform duration-300 ${
-                    openIdx === idx ? "rotate-180 text-amber-400" : ""
+                  className={`w-5 h-5 text-[#736e4e] shrink-0 transition-transform duration-300 ${
+                    openIdx === idx ? "rotate-180 text-[#660707]" : ""
                   }`}
                 />
               </button>
 
               {openIdx === idx && (
-                <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-neutral-400 font-sans leading-relaxed border-t border-neutral-800/40">
+                <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-[#3a392d] font-sans leading-relaxed border-t border-[#e5e0cb]/60">
                   {faq.a}
                 </div>
               )}

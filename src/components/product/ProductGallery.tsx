@@ -25,10 +25,10 @@ export function ProductGallery({ images, title }: ProductGalleryProps) {
             <button
               key={idx}
               onClick={() => setSelectedIdx(idx)}
-              className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden border-2 transition-all shrink-0 ${
+              className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer ${
                 selectedIdx === idx
-                  ? "border-amber-400 ring-2 ring-amber-400/20"
-                  : "border-neutral-800 hover:border-neutral-600 opacity-60 hover:opacity-100"
+                  ? "border-[#660707] ring-2 ring-[#660707]/20 shadow-md"
+                  : "border-[#e5e0cb] hover:border-[#141414] opacity-70 hover:opacity-100"
               }`}
             >
               <Image
@@ -44,7 +44,7 @@ export function ProductGallery({ images, title }: ProductGalleryProps) {
       )}
 
       {/* Main Large Display Canvas */}
-      <div className="relative aspect-[4/5] flex-1 rounded-2xl overflow-hidden bg-neutral-900 border border-neutral-800 shadow-2xl">
+      <div className="relative aspect-[4/5] flex-1 rounded-2xl overflow-hidden bg-[#fefff5] border border-[#e5e0cb] shadow-lg">
         <Image
           src={currentImage.url}
           alt={currentImage.altText || title}
@@ -57,7 +57,7 @@ export function ProductGallery({ images, title }: ProductGalleryProps) {
 
         {/* Brand Stamp */}
         <div className="absolute top-4 left-4">
-          <span className="bg-neutral-950/70 backdrop-blur-md text-neutral-300 font-mono text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full border border-neutral-800">
+          <span className="bg-[#fefff5]/90 backdrop-blur-md text-[#141414] font-mono text-[10px] tracking-wider uppercase px-3 py-1 rounded-full border border-[#e5e0cb] shadow-xs font-medium">
             Cast Optical Acrylic
           </span>
         </div>
