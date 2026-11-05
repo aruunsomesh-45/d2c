@@ -2,7 +2,6 @@ import { getProducts } from "@/lib/shopify/products";
 import { VanteHero } from "@/components/home/VanteHero";
 import { ConvexAcrylicShowcase } from "@/components/home/ConvexAcrylicShowcase";
 import { BestsellersSection } from "@/components/home/BestsellersSection";
-import { BrandStory } from "@/components/home/BrandStory";
 import { SeenInTheWild } from "@/components/home/SeenInTheWild";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { ContactSection } from "@/components/home/ContactSection";
@@ -22,9 +21,6 @@ export default async function HomePage() {
 
       {/* Complete Product Collection & Bestsellers */}
       <BestsellersSection products={products} />
-
-      {/* Brand Craftsmanship & Material Comparison */}
-      <BrandStory />
 
       {/* Community Gallery & Customer Reviews */}
       <SeenInTheWild />
