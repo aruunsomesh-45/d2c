@@ -64,6 +64,7 @@ export function BrandStory() {
                 src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80"
                 alt="Architectural acrylic mirror craftsmanship"
                 fill
+                suppressHydrationWarning
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-transparent to-transparent opacity-80" />

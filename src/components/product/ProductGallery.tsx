@@ -35,6 +35,7 @@ export function ProductGallery({ images, title }: ProductGalleryProps) {
                 src={img.url}
                 alt={img.altText || `${title} thumbnail ${idx + 1}`}
                 fill
+                suppressHydrationWarning
                 className="object-cover"
               />
             </button>
@@ -49,6 +50,7 @@ export function ProductGallery({ images, title }: ProductGalleryProps) {
           alt={currentImage.altText || title}
           fill
           priority
+          suppressHydrationWarning
           sizes="(max-width: 1024px) 100vw, 50vw"
           className="object-cover transition-all duration-300"
         />

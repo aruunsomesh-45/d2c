@@ -107,6 +107,7 @@ export function CartDrawer() {
                       src={item.imageUrl}
                       alt={item.title}
                       fill
+                      suppressHydrationWarning
                       className="object-cover"
                     />
                   </div>

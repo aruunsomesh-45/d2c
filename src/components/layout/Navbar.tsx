@@ -83,7 +83,10 @@ export function Navbar() {
             >
               <ShoppingBag className="w-4 h-4 text-neutral-300 group-hover:text-white transition-colors" />
               <span className="text-xs font-mono hidden sm:inline">BAG</span>
-              <span className="bg-white text-neutral-950 font-bold text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-mono transition-transform group-hover:scale-110">
+              <span
+                suppressHydrationWarning
+                className="bg-white text-neutral-950 font-bold text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-mono transition-transform group-hover:scale-110"
+              >
                 {totalQuantity}
               </span>
             </button>

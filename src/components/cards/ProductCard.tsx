@@ -59,6 +59,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
       <Link
         href={`/products/${product.handle}`}
         className="relative block aspect-[4/5] w-full overflow-hidden bg-neutral-950"
+        suppressHydrationWarning
       >
         {/* Main Base Image */}
         <Image
@@ -67,6 +68,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           priority={priority}
+          suppressHydrationWarning
           className={`object-cover transition-opacity duration-500 ${
             isHovered && hoverImage !== mainImage ? "opacity-0" : "opacity-100"
           }`}
@@ -79,6 +81,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
             alt={`${product.title} alternate view`}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            suppressHydrationWarning
             className={`object-cover transition-opacity duration-500 absolute inset-0 ${
               isHovered ? "opacity-100 scale-105" : "opacity-0 scale-100"
             }`}

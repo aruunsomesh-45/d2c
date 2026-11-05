@@ -183,7 +183,7 @@ export function Footer() {
       {/* Bottom Legal / Checkout Bar */}
       <div className="border-t border-neutral-900 py-8 bg-neutral-950">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono text-neutral-500">
-          <p>© {new Date().getFullYear()} juztmirrors. All rights reserved. Crafted in India.</p>
+          <p suppressHydrationWarning>© {new Date().getFullYear()} juztmirrors. All rights reserved. Crafted in India.</p>
           <div className="flex items-center gap-3">
             <span>Powered by Shopify</span>
             <span>•</span>
