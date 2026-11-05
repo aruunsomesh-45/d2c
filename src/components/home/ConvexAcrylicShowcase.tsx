@@ -289,7 +289,7 @@ export function ConvexAcrylicShowcase() {
                         activeConvex.image
                       )
                     }
-                    className="flex-1 bg-white hover:bg-[#fefff5] text-[#920914] py-3 px-4 rounded-xl font-mono text-xs font-bold tracking-widest uppercase transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                    className="flex-1 btn-glass-convex text-[#920914] py-3 px-4 rounded-xl font-mono text-xs font-bold tracking-widest uppercase flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {addedItem === activeConvex.variantId ? (
                       <>
@@ -305,7 +305,7 @@ export function ConvexAcrylicShowcase() {
                   </button>
                   <Link
                     href={`/products/${activeConvex.handle}`}
-                    className="p-3 bg-black/40 hover:bg-black/60 text-white rounded-xl border border-white/20 flex items-center justify-center transition-colors"
+                    className="p-3 btn-glass text-white rounded-xl flex items-center justify-center"
                     title="View details"
                   >
                     <Eye className="w-4 h-4" />
@@ -401,7 +401,7 @@ export function ConvexAcrylicShowcase() {
                           e.stopPropagation();
                           handleQuickAdd(item.title, item.variantId, item.handle, item.price, item.image);
                         }}
-                        className="text-[#fefff5] hover:text-[#f8f3dd] bg-[#222222] hover:bg-[#660707] px-3 py-1.5 rounded-lg border border-neutral-700 transition-colors flex items-center gap-1.5 cursor-pointer text-[11px]"
+                        className="text-[#fefff5] btn-glass px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer text-[11px]"
                       >
                         {addedItem === item.variantId ? (
                           <Check className="w-3 h-3 text-emerald-400" />
@@ -456,13 +456,13 @@ export function ConvexAcrylicShowcase() {
             <div className="flex items-center gap-2 pr-1">
               <Link
                 href="/collections/convex-selfie"
-                className="bg-[#920914] hover:bg-[#b2101e] text-white px-4 py-2 rounded-full font-mono text-xs font-semibold tracking-wider transition-all shadow-sm"
+                className="btn-glass-accent text-white px-4 py-2 rounded-full font-mono text-xs font-semibold tracking-wider"
               >
                 SHOP CONVEX
               </Link>
               <Link
                 href="/collections/all"
-                className="bg-[#fefff5] hover:bg-[#f8f3dd] text-[#141414] px-4 py-2 rounded-full font-mono text-xs font-semibold tracking-wider transition-all shadow-sm"
+                className="btn-glass-light text-[#141414] px-4 py-2 rounded-full font-mono text-xs font-semibold tracking-wider"
               >
                 SHOP ACRYLIC
               </Link>

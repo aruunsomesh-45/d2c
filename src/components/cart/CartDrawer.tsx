@@ -197,7 +197,7 @@ export function CartDrawer() {
               <button
                 onClick={proceedToCheckout}
                 disabled={isCheckingOut}
-                className="w-full bg-[#141414] hover:bg-[#660707] text-[#fefff5] py-3.5 rounded-xl font-mono text-xs font-bold tracking-widest uppercase transition-all duration-200 flex items-center justify-center gap-2 group disabled:opacity-70 shadow-lg cursor-pointer"
+                className="w-full btn-glass text-[#fefff5] py-3.5 rounded-xl font-mono text-xs font-bold tracking-widest uppercase flex items-center justify-center gap-2 group disabled:opacity-70 cursor-pointer"
               >
                 {isCheckingOut ? (
                   <>

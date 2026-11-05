@@ -214,7 +214,7 @@ export function ContactSection() {
                 ref={submitBtnRef}
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#141414] hover:bg-[#660707] text-[#fefff5] py-4 px-6 rounded-xl font-mono text-xs font-bold tracking-widest uppercase transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg disabled:opacity-60"
+                className="w-full btn-glass text-[#fefff5] py-4 px-6 rounded-xl font-mono text-xs font-bold tracking-widest uppercase flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {loading ? (
                   <span>TRANSMITTING MESSAGE...</span>

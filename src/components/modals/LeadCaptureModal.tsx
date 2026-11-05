@@ -172,7 +172,7 @@ export function LeadCaptureModal() {
         {/* Close Button */}
         <button
           onClick={handleClose}
-          className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-[#f8f3dd] hover:bg-[#141414] text-[#141414] hover:text-[#fefff5] border border-[#e5e0cb] flex items-center justify-center transition-all duration-200 cursor-pointer shadow-sm group"
+          className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full btn-glass-light text-[#141414] hover:text-[#660707] flex items-center justify-center cursor-pointer group"
           aria-label="Close modal"
         >
           <X className="w-4 h-4 transition-transform group-hover:rotate-90 duration-200" />
@@ -242,7 +242,7 @@ export function LeadCaptureModal() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full mt-2 py-4 px-6 rounded-xl bg-[#141414] hover:bg-[#660707] text-[#fefff5] font-mono text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2 transition-all duration-300 shadow-md hover:shadow-xl active:scale-[0.99] cursor-pointer group disabled:opacity-70"
+                  className="w-full mt-2 py-4 px-6 rounded-xl btn-glass font-mono text-xs uppercase tracking-widest font-bold flex items-center justify-center gap-2 cursor-pointer group disabled:opacity-70 text-[#fefff5]"
                 >
                   {isLoading ? (
                     <span className="inline-block w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
@@ -301,7 +301,7 @@ export function LeadCaptureModal() {
                 <button
                   type="button"
                   onClick={handleCopyCode}
-                  className="px-4 py-2.5 rounded-xl bg-[#141414] hover:bg-[#660707] text-[#fefff5] text-xs font-mono font-bold tracking-wider flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl btn-glass text-[#fefff5] text-xs font-mono font-bold tracking-wider flex items-center gap-1.5 cursor-pointer"
                 >
                   {copied ? (
                     <>
@@ -320,7 +320,7 @@ export function LeadCaptureModal() {
               <button
                 type="button"
                 onClick={handleShopNow}
-                className="w-full py-3.5 px-6 rounded-xl bg-[#141414] hover:bg-[#660707] text-[#fefff5] font-mono text-xs uppercase tracking-widest font-bold transition-all shadow-md cursor-pointer"
+                className="w-full py-3.5 px-6 rounded-xl btn-glass font-mono text-xs uppercase tracking-widest font-bold cursor-pointer text-[#fefff5]"
               >
                 EXPLORE COLLECTION NOW →
               </button>

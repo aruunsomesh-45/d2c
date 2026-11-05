@@ -137,7 +137,7 @@ export function VariantSelector({ product }: VariantSelectorProps) {
       <div className="space-y-3 pt-2">
         <div className="flex gap-4 items-center">
           {/* Quantity Controls */}
-          <div className="flex items-center border border-[#e5e0cb] rounded-xl bg-[#fefff5] px-2 py-2 shadow-xs">
+          <div className="flex items-center btn-glass-light rounded-xl px-2 py-2">
             <button
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               className="p-1.5 text-[#736e4e] hover:text-[#141414] transition-colors cursor-pointer"
@@ -158,10 +158,10 @@ export function VariantSelector({ product }: VariantSelectorProps) {
           {/* Add to Bag */}
           <button
             onClick={handleAddToCart}
-            className={`flex-1 py-4 px-6 rounded-xl font-mono text-xs font-bold tracking-widest uppercase transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-lg ${
+            className={`flex-1 py-4 px-6 rounded-xl font-mono text-xs font-bold tracking-widest uppercase flex items-center justify-center gap-2 cursor-pointer ${
               added
-                ? "bg-[#736e4e] text-[#fefff5]"
-                : "bg-[#141414] hover:bg-[#660707] text-[#fefff5]"
+                ? "btn-glass-accent text-[#fefff5]"
+                : "btn-glass text-[#fefff5]"
             }`}
           >
             {added ? (
@@ -181,7 +181,7 @@ export function VariantSelector({ product }: VariantSelectorProps) {
         {/* Buy Now Instant Checkout */}
         <button
           onClick={handleBuyNow}
-          className="w-full bg-[#660707] hover:bg-[#141414] text-[#fefff5] py-4 px-6 rounded-xl font-mono text-xs font-black tracking-widest uppercase transition-all duration-200 flex items-center justify-center gap-2 shadow-xl cursor-pointer"
+          className="w-full btn-glass-accent text-[#fefff5] py-4 px-6 rounded-xl font-mono text-xs font-black tracking-widest uppercase flex items-center justify-center gap-2 cursor-pointer"
         >
           <Zap className="w-4 h-4 fill-[#fefff5] text-[#fefff5]" />
           <span>BUY NOW (SHOPIFY CHECKOUT)</span>
@@ -207,7 +207,7 @@ export function VariantSelector({ product }: VariantSelectorProps) {
           </div>
           <button
             type="submit"
-            className="px-4 py-2.5 bg-[#141414] hover:bg-[#660707] text-[#fefff5] text-xs font-mono rounded-xl transition-colors cursor-pointer"
+            className="px-4 py-2.5 btn-glass text-[#fefff5] text-xs font-mono rounded-xl cursor-pointer"
           >
             Check
           </button>

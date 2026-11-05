@@ -148,10 +148,10 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           ref={buttonRef}
           onClick={handleQuickAdd}
           disabled={!product.availableForSale && !defaultVariant}
-          className={`absolute bottom-3 right-3 z-10 p-2.5 rounded-full transition-all duration-300 flex items-center justify-center cursor-pointer ${
+          className={`absolute bottom-3 right-3 z-10 p-2.5 rounded-full flex items-center justify-center cursor-pointer transition-all duration-300 ${
             added
-              ? "bg-[#736e4e] text-[#fefff5] scale-110 shadow-md"
-              : "bg-[#141414] text-[#fefff5] hover:bg-[#660707] shadow-xl opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
+              ? "btn-glass-accent text-[#fefff5] scale-110"
+              : "btn-glass text-[#fefff5] opacity-95 sm:opacity-0 sm:group-hover:opacity-100"
           }`}
           aria-label={`Add ${product.title} to bag`}
         >
