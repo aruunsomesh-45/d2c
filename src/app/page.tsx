@@ -16,11 +16,11 @@ export default async function HomePage() {
       {/* 3D Vante Video Ribbon Scroll Hero */}
       <VanteHero />
 
+      {/* Complete Product Carousel Stream */}
+      <BestsellersSection products={products} />
+
       {/* Editorial Dual Category Showcase: Convex (Left) vs Acrylic (Right) */}
       <ConvexAcrylicShowcase />
-
-      {/* Complete Product Collection & Bestsellers */}
-      <BestsellersSection products={products} />
 
       {/* Community Gallery & Customer Reviews */}
       <SeenInTheWild />
