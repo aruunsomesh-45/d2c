@@ -9,12 +9,13 @@ export function HeroSection() {
   return (
     <section className="relative min-h-[85vh] sm:min-h-[90vh] flex items-center justify-center overflow-hidden bg-neutral-950 text-white">
       {/* Background Ambient Glow & Visual */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0" suppressHydrationWarning>
         <Image
           src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=2000&q=85"
           alt="juztmirrors luxury aesthetic mirror hero context"
           fill
           priority
+          suppressHydrationWarning
           className="object-cover opacity-25 filter grayscale contrast-125 scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/70 to-neutral-950/50" />

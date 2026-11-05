@@ -57,14 +57,18 @@ export function Navbar() {
             </button>
 
             {/* Brand Logo with circular favicon avatar */}
-            <a href="#hero-track" className="group flex items-center gap-2.5 sm:gap-3">
-              <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden shadow-sm shrink-0 ring-1 ring-[#58050e]/30">
+            <a href="#hero-track" className="group flex items-center gap-2.5 sm:gap-3" suppressHydrationWarning>
+              <div
+                suppressHydrationWarning
+                className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden shadow-sm shrink-0 ring-1 ring-[#58050e]/30"
+              >
                 <Image
                   src="/icon.png"
                   alt="juztmirrors circular emblem"
                   fill
                   priority
                   sizes="36px"
+                  suppressHydrationWarning
                   className="object-cover"
                 />
               </div>
@@ -164,9 +168,16 @@ export function Navbar() {
           <div className="relative w-4/5 max-w-sm bg-[#faf9f6] text-[#222222] h-full p-6 flex flex-col justify-between border-r border-[#e9e3d8] shadow-2xl z-10">
             <div>
               <div className="flex items-center justify-between pb-6 border-b border-[#e9e3d8]">
-                <div className="flex items-center gap-2.5">
-                  <div className="relative w-7 h-7 rounded-full overflow-hidden shadow-sm">
-                    <Image src="/icon.png" alt="juztmirrors" fill className="object-cover" />
+                <div className="flex items-center gap-2.5" suppressHydrationWarning>
+                  <div className="relative w-7 h-7 rounded-full overflow-hidden shadow-sm" suppressHydrationWarning>
+                    <Image
+                      src="/icon.png"
+                      alt="juztmirrors"
+                      fill
+                      sizes="28px"
+                      suppressHydrationWarning
+                      className="object-cover"
+                    />
                   </div>
                   <span className="font-serif text-2xl font-bold tracking-tight text-[#111111]">
                     juztmirrors
