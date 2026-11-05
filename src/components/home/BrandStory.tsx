@@ -6,7 +6,7 @@ import { Check, X, Shield, Sparkles, Feather, Hammer } from "lucide-react";
 
 export function BrandStory() {
   return (
-    <section id="story" className="py-24 bg-neutral-950 text-white border-t border-neutral-900 overflow-hidden">
+    <section id="story" className="py-24 bg-neutral-950 text-white border-t border-neutral-900 overflow-hidden scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Intro Split */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">

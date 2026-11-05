@@ -12,28 +12,28 @@ export function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      setIsScrolled(window.scrollY > 40);
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const navLinks = [
-    { label: "ALL MIRRORS", href: "/collections/all" },
-    { label: "CONVEX & SELFIE", href: "/collections/convex-selfie" },
-    { label: "BEVERAGE POP", href: "/collections/beverage-silhouettes" },
-    { label: "ORGANIC WAVY", href: "/collections/organic-wavy" },
-    { label: "OUR STORY", href: "/#story" },
-    { label: "CONTACT", href: "/contact" },
+    { label: "VANTE HERO", href: "#hero-track" },
+    { label: "ALL MIRRORS", href: "#collection" },
+    { label: "CRAFTSMANSHIP", href: "#story" },
+    { label: "COMMUNITY", href: "#reviews" },
+    { label: "FAQ", href: "#faq" },
+    { label: "CONTACT", href: "#contact" },
   ];
 
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
           isScrolled
-            ? "bg-neutral-950/85 backdrop-blur-md border-b border-neutral-800/80 py-3 shadow-lg"
-            : "bg-neutral-950/60 backdrop-blur-sm border-b border-neutral-800/40 py-4"
+            ? "bg-[#0a0a0b]/90 backdrop-blur-md border-b border-neutral-800/80 py-3 shadow-2xl"
+            : "bg-transparent py-4"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
@@ -47,38 +47,38 @@ export function Navbar() {
           </button>
 
           {/* Brand Logo */}
-          <Link href="/" className="group flex items-baseline gap-1">
+          <a href="#hero-track" className="group flex items-baseline gap-1">
             <span className="font-serif text-2xl sm:text-3xl font-extrabold tracking-tighter text-white group-hover:text-neutral-200 transition-colors">
               juztmirrors<span className="text-amber-400">.</span>
             </span>
-            <span className="hidden sm:inline-block text-[10px] uppercase font-mono tracking-widest text-neutral-400 border border-neutral-800 px-1.5 py-0.5 rounded ml-2">
-              STUDIO
+            <span className="hidden sm:inline-block text-[10px] uppercase font-mono tracking-widest text-neutral-400 border border-neutral-800 px-1.5 py-0.5 rounded ml-2 bg-neutral-900/60 backdrop-blur-sm">
+              VANTE 3D
             </span>
-          </Link>
+          </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-7 text-xs font-mono tracking-widest text-neutral-300">
+          <nav className="hidden md:flex items-center space-x-6 text-[11px] font-mono tracking-widest text-neutral-300">
             {navLinks.map((link) => (
-              <Link
+              <a
                 key={link.href}
                 href={link.href}
                 className="hover:text-white transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1px] after:bg-white hover:after:w-full after:transition-all after:duration-200"
               >
                 {link.label}
-              </Link>
+              </a>
             ))}
           </nav>
 
           {/* Right Actions */}
           <div className="flex items-center space-x-4">
-            <div className="hidden lg:flex items-center text-xs font-mono text-neutral-400 bg-neutral-900 border border-neutral-800 px-2.5 py-1 rounded-full">
+            <div className="hidden lg:flex items-center text-xs font-mono text-neutral-400 bg-neutral-900/80 backdrop-blur-md border border-neutral-800 px-2.5 py-1 rounded-full">
               <span>🇮🇳 INR (₹)</span>
             </div>
 
             {/* Cart Button */}
             <button
               onClick={openCart}
-              className="relative flex items-center gap-2 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 text-white px-3.5 py-2 rounded-full transition-all group"
+              className="relative flex items-center gap-2 bg-neutral-900/80 hover:bg-neutral-800 backdrop-blur-md border border-neutral-800 hover:border-neutral-700 text-white px-3.5 py-2 rounded-full transition-all group cursor-pointer shadow-lg"
               aria-label="View shopping bag"
             >
               <ShoppingBag className="w-4 h-4 text-neutral-300 group-hover:text-white transition-colors" />
@@ -98,16 +98,16 @@ export function Navbar() {
             className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-4/5 max-w-sm bg-neutral-950 text-white h-full p-6 flex flex-col justify-between border-r border-neutral-800 shadow-2xl z-10">
+          <div className="relative w-4/5 max-w-sm bg-[#0a0a0b] text-white h-full p-6 flex flex-col justify-between border-r border-neutral-800 shadow-2xl z-10">
             <div>
               <div className="flex items-center justify-between pb-6 border-b border-neutral-800">
-                <Link
-                  href="/"
+                <a
+                  href="#hero-track"
                   onClick={() => setMobileMenuOpen(false)}
                   className="font-serif text-2xl font-bold tracking-tight"
                 >
                   juztmirrors<span className="text-amber-400">.</span>
-                </Link>
+                </a>
                 <button
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-neutral-400 hover:text-white p-1"
@@ -118,15 +118,15 @@ export function Navbar() {
 
               <div className="mt-8 flex flex-col space-y-4">
                 {navLinks.map((link) => (
-                  <Link
+                  <a
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between py-2 text-sm font-mono tracking-wider text-neutral-300 hover:text-white border-b border-neutral-900"
+                    className="flex items-center justify-between py-2.5 text-sm font-mono tracking-wider text-neutral-300 hover:text-white border-b border-neutral-900"
                   >
                     <span>{link.label}</span>
                     <ArrowRight className="w-4 h-4 text-neutral-600" />
-                  </Link>
+                  </a>
                 ))}
               </div>
             </div>

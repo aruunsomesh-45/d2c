@@ -34,7 +34,7 @@ export function FaqAccordion() {
   ];
 
   return (
-    <section id="faq" className="py-24 bg-neutral-950 text-white border-t border-neutral-900">
+    <section id="faq" className="py-24 bg-neutral-950 text-white border-t border-neutral-900 scroll-mt-20">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-900 border border-neutral-800 text-xs font-mono text-amber-400 mb-3">

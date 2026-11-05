@@ -88,7 +88,7 @@ export const MOCK_PRODUCTS: ShopifyProduct[] = [
       edges: [
         {
           node: {
-            url: "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=1200&q=80",
+            url: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=80",
             altText: "Diet Coke Silhouette Mirror living room",
           },
         },
@@ -399,7 +399,7 @@ export const CATEGORIES = [
     handle: "beverage-silhouettes",
     description: "Laser-cut pop silhouettes crafted from mirror acrylic with precision graphic detailing.",
     count: 8,
-    image: "https://images.unsplash.com/photo-1540518614846-7ede433c4ef4?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80",
   },
   {
     title: "Organic Wavy",
