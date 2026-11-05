@@ -146,7 +146,7 @@ void main(){
         muted: true,
         loop: true,
         playsInline: true,
-        preload: "auto",
+        preload: "metadata",
         src: R2 + src,
       });
       v.setAttribute("playsinline", "");
@@ -237,17 +237,26 @@ void main(){
     /* ---------- scroll ---------- */
     let target = 0;
     let p = 0;
+    let ticking = false;
 
     const readScroll = () => {
       if (!track) return;
-      const rect = track.getBoundingClientRect();
       const totalScrollable = track.offsetHeight - window.innerHeight;
       if (totalScrollable <= 0) return;
+      const rect = track.getBoundingClientRect();
       const currentScroll = -rect.top;
       target = clamp(currentScroll / totalScrollable);
+      ticking = false;
     };
 
-    window.addEventListener("scroll", readScroll, { passive: true });
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(readScroll);
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
     readScroll();
 
     /* ---------- pose ---------- */
@@ -397,11 +406,16 @@ void main(){
 
     stage.addEventListener("pointermove", handlePointerMove);
 
-    /* ---------- loop ---------- */
-    let animId: number;
+    /* ---------- loop & offscreen observer ---------- */
+    let animId: number = 0;
+    let isIntersecting = true;
+
     function loop() {
-      p += (target - p) * 0.09;
-      if (Math.abs(target - p) < 0.00005) p = target;
+      if (!isIntersecting) return;
+
+      // Snappy, responsive lerp tracking scroll without lag
+      p += (target - p) * 0.22;
+      if (Math.abs(target - p) < 0.0001) p = target;
 
       for (const c of cards) {
         if (c.mesh.visible && c.v.paused) {
@@ -415,15 +429,37 @@ void main(){
       animId = requestAnimationFrame(loop);
     }
 
-    loop();
+    // IntersectionObserver: automatically pauses videos and RAF loop when user scrolls past hero
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        isIntersecting = entry.isIntersecting;
+        if (!isIntersecting) {
+          cards.forEach((c) => {
+            if (!c.v.paused) c.v.pause();
+          });
+          cancelAnimationFrame(animId);
+        } else {
+          cancelAnimationFrame(animId);
+          animId = requestAnimationFrame(loop);
+        }
+      },
+      { rootMargin: "200px 0px" }
+    );
+
+    observer.observe(track);
+    animId = requestAnimationFrame(loop);
 
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", readScroll);
+      window.removeEventListener("scroll", onScroll);
       stage.removeEventListener("pointermove", handlePointerMove);
       cards.forEach((c) => {
         c.v.pause();
+        c.v.src = "";
+        c.v.load();
         c.tex.dispose();
         c.geo.dispose();
         c.mat.dispose();
@@ -435,12 +471,20 @@ void main(){
   const scrollToCollection = () => {
     const el = document.getElementById("collection");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+      if (typeof window !== "undefined" && (window as unknown as { __lenis?: { scrollTo: (target: HTMLElement, opts: object) => void } }).__lenis) {
+        (window as unknown as { __lenis: { scrollTo: (target: HTMLElement, opts: object) => void } }).__lenis.scrollTo(el, { offset: -65 });
+      } else {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
     }
   };
 
   const scrollDownAQuarter = () => {
-    window.scrollBy({ top: window.innerHeight * 1.5, behavior: "smooth" });
+    if (typeof window !== "undefined" && (window as unknown as { __lenis?: { scrollTo: (target: number) => void } }).__lenis) {
+      (window as unknown as { __lenis: { scrollTo: (target: number) => void } }).__lenis.scrollTo(window.scrollY + window.innerHeight * 1.5);
+    } else {
+      window.scrollBy({ top: window.innerHeight * 1.5, behavior: "smooth" });
+    }
   };
 
   return (

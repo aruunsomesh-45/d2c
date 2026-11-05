@@ -15,24 +15,33 @@ export function Navbar() {
   const [showAnnouncement, setShowAnnouncement] = useState(true);
 
   useEffect(() => {
-    let lastScrollY = window.scrollY;
+    let lastScrollY = typeof window !== "undefined" ? window.scrollY : 0;
+    let ticking = false;
 
-    const handleScroll = () => {
+    const updateScroll = () => {
       const currentScrollY = window.scrollY;
-      setIsScrolled(currentScrollY > 20);
+      const scrolled = currentScrollY > 20;
+      setIsScrolled((prev) => (prev !== scrolled ? scrolled : prev));
 
-      // When near the top of the page / navbar, always display the discount bar
-      if (currentScrollY <= 30) {
-        setShowAnnouncement(true);
-      } else if (currentScrollY > lastScrollY && currentScrollY > 60) {
-        // Scrolling DOWN -> hide discount section
-        setShowAnnouncement(false);
-      } else if (currentScrollY < lastScrollY - 2) {
-        // Scrolling UP -> reveal discount section again
-        setShowAnnouncement(true);
+      if (currentScrollY <= 40) {
+        setShowAnnouncement((prev) => (!prev ? true : prev));
+      } else if (currentScrollY > lastScrollY + 4 && currentScrollY > 70) {
+        // Scrolling DOWN -> hide discount bar
+        setShowAnnouncement((prev) => (prev ? false : prev));
+      } else if (currentScrollY < lastScrollY - 4) {
+        // Scrolling UP -> reveal discount bar
+        setShowAnnouncement((prev) => (!prev ? true : prev));
       }
 
       lastScrollY = currentScrollY;
+      ticking = false;
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateScroll);
+        ticking = true;
+      }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });

@@ -11,8 +11,9 @@ interface BestsellersSectionProps {
 export function BestsellersSection({ products }: BestsellersSectionProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Duplicate items for a seamless, continuous infinite loop stream
-  const loopProducts = [...products, ...products];
+  // Take the top 10 bestselling mirrors and duplicate once for a seamless, ultra-smooth infinite loop
+  const displayProducts = products.slice(0, 10);
+  const loopProducts = [...displayProducts, ...displayProducts];
 
   return (
     <section

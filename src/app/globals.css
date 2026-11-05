@@ -22,6 +22,14 @@ html.lenis body {
   pointer-events: none;
 }
 
+/* Section Rendering Performance Optimization */
+#reviews,
+#faq,
+#contact {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 650px;
+}
+
 :root {
   /* Maison N°3 Signature Boutique Palette */
   --maison-bg: #f8f3dd;
@@ -53,8 +61,14 @@ body {
 
 /* Vante Hero Styles */
 .vante-track {
-  height: 650vh;
+  height: 500vh;
   position: relative;
+}
+
+@media (max-width: 768px) {
+  .vante-track {
+    height: 380vh;
+  }
 }
 
 .vante-stage {
@@ -64,6 +78,7 @@ body {
   height: 100svh;
   overflow: hidden;
   background: var(--bg);
+  contain: paint;
 }
 
 .hl {
