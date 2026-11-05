@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { LeadCaptureModal } from "@/components/modals/LeadCaptureModal";
 
 export const metadata: Metadata = {
   title: "juztmirrors. — Contemporary Sculptural & Pop-Art Acrylic Mirrors",
@@ -52,12 +54,15 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col bg-[#f8f3dd] text-[#141414] selection:bg-[#660707] selection:text-[#fefff5] font-sans" suppressHydrationWarning>
-        <CartProvider>
-          <Navbar />
-          <CartDrawer />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </CartProvider>
+        <SmoothScrollProvider>
+          <CartProvider>
+            <Navbar />
+            <CartDrawer />
+            <LeadCaptureModal />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </CartProvider>
+        </SmoothScrollProvider>
       </body>
     </html>
   );

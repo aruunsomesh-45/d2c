@@ -12,12 +12,30 @@ export function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isScrolled, setIsScrolled] = useState(false);
+  const [showAnnouncement, setShowAnnouncement] = useState(true);
 
   useEffect(() => {
+    let lastScrollY = window.scrollY;
+
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30);
+      const currentScrollY = window.scrollY;
+      setIsScrolled(currentScrollY > 20);
+
+      // When near the top of the page / navbar, always display the discount bar
+      if (currentScrollY <= 30) {
+        setShowAnnouncement(true);
+      } else if (currentScrollY > lastScrollY && currentScrollY > 60) {
+        // Scrolling DOWN -> hide discount section
+        setShowAnnouncement(false);
+      } else if (currentScrollY < lastScrollY - 2) {
+        // Scrolling UP -> reveal discount section again
+        setShowAnnouncement(true);
+      }
+
+      lastScrollY = currentScrollY;
     };
-    window.addEventListener("scroll", handleScroll);
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -42,8 +60,8 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 w-full shadow-xs">
-        {/* Persistent Top Discount & Policy Ticker Bar */}
-        <AnnouncementBar />
+        {/* Dynamic Discount & Policy Ticker Bar: auto-hides on scroll down, shows on scroll up / navbar */}
+        <AnnouncementBar isVisible={showAnnouncement} />
 
         {/* Main Sticky Luxury Navbar */}
         <div

@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import gsap from "gsap";
 import { ShopifyProduct } from "@/types/shopify";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
@@ -17,6 +18,8 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const { addToCart } = useCart();
   const [isHovered, setIsHovered] = useState(false);
   const [added, setAdded] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const images = product.images.edges.map((e) => e.node);
   const mainImage = images[0]?.url || "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80";
@@ -28,11 +31,41 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
   const defaultVariant = product.variants.edges[0]?.node;
 
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+    if (cardRef.current) {
+      gsap.to(cardRef.current, {
+        y: -5,
+        duration: 0.35,
+        ease: "power2.out",
+      });
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    if (cardRef.current) {
+      gsap.to(cardRef.current, {
+        y: 0,
+        duration: 0.35,
+        ease: "power2.out",
+      });
+    }
+  };
+
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
     if (!defaultVariant) return;
+
+    if (buttonRef.current) {
+      gsap.fromTo(
+        buttonRef.current,
+        { scale: 0.75 },
+        { scale: 1, duration: 0.45, ease: "back.out(2.5)" }
+      );
+    }
 
     addToCart({
       variantId: defaultVariant.id,
@@ -51,9 +84,10 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
   return (
     <div
-      className="group relative flex flex-col bg-[#fefff5] rounded-2xl overflow-hidden border border-[#e5e0cb] hover:border-[#141414]/40 shadow-sm hover:shadow-xl transition-all duration-300"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      ref={cardRef}
+      className="group relative flex flex-col bg-[#fefff5] rounded-2xl overflow-hidden border border-[#e5e0cb] hover:border-[#141414]/40 shadow-sm hover:shadow-xl transition-shadow duration-300 will-change-transform"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       {/* Visual Image Canvas */}
       <Link
@@ -111,6 +145,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
         {/* Quick Add Button overlay */}
         <button
+          ref={buttonRef}
           onClick={handleQuickAdd}
           disabled={!product.availableForSale && !defaultVariant}
           className={`absolute bottom-3 right-3 z-10 p-2.5 rounded-full transition-all duration-300 flex items-center justify-center cursor-pointer ${

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
+import gsap from "gsap";
 import { Send, CheckCircle2, AlertCircle, Mail, MessageSquare, MapPin, Sparkles } from "lucide-react";
 
 export function ContactSection() {
@@ -15,9 +16,17 @@ export function ContactSection() {
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const submitBtnRef = useRef<HTMLButtonElement>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitBtnRef.current) {
+      gsap.fromTo(
+        submitBtnRef.current,
+        { scale: 0.96 },
+        { scale: 1, duration: 0.35, ease: "back.out(2)" }
+      );
+    }
     setLoading(true);
     setSuccessMessage(null);
     setErrorMessage(null);
@@ -202,6 +211,7 @@ export function ContactSection() {
               </div>
 
               <button
+                ref={submitBtnRef}
                 type="submit"
                 disabled={loading}
                 className="w-full bg-[#141414] hover:bg-[#660707] text-[#fefff5] py-4 px-6 rounded-xl font-mono text-xs font-bold tracking-widest uppercase transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg disabled:opacity-60"
