@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { ShoppingBag, Menu, X, ArrowRight } from "lucide-react";
 
@@ -12,14 +11,14 @@ export function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
+      setIsScrolled(window.scrollY > 30);
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const navLinks = [
-    { label: "VANTE HERO", href: "#hero-track" },
+    { label: "HERO 3D", href: "#hero-track" },
     { label: "ALL MIRRORS", href: "#collection" },
     { label: "CRAFTSMANSHIP", href: "#story" },
     { label: "COMMUNITY", href: "#reviews" },
@@ -30,10 +29,10 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
           isScrolled
-            ? "bg-[#0a0a0b]/90 backdrop-blur-md border-b border-neutral-800/80 py-3 shadow-2xl"
-            : "bg-transparent py-4"
+            ? "bg-[#0a0a0b]/95 backdrop-blur-md border-b border-neutral-800/80 py-3 shadow-2xl"
+            : "bg-[#0a0a0b]/85 backdrop-blur-md border-b border-white/5 py-3.5"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
@@ -43,21 +42,24 @@ export function Navbar() {
             className="md:hidden text-neutral-300 hover:text-white p-2 -ml-2 transition-colors"
             aria-label="Open navigation menu"
           >
-            <Menu className="w-6 h-6" />
+            <Menu className="w-5 h-5" />
           </button>
 
           {/* Brand Logo */}
-          <a href="#hero-track" className="group flex items-baseline gap-1">
-            <span className="font-serif text-2xl sm:text-3xl font-extrabold tracking-tighter text-white group-hover:text-neutral-200 transition-colors">
+          <a href="#hero-track" className="group flex items-center gap-2.5">
+            <svg className="w-5 h-4 fill-white" viewBox="0 0 22 18">
+              <path d="M11 0l11 18h-6.200L11 9.600 6.200 18H0z" />
+            </svg>
+            <span className="font-serif text-xl sm:text-2xl font-black tracking-tight text-white group-hover:text-neutral-200 transition-colors">
               juztmirrors<span className="text-amber-400">.</span>
             </span>
-            <span className="hidden sm:inline-block text-[10px] uppercase font-mono tracking-widest text-neutral-400 border border-neutral-800 px-1.5 py-0.5 rounded ml-2 bg-neutral-900/60 backdrop-blur-sm">
-              VANTE 3D
+            <span className="hidden sm:inline-block text-[9px] uppercase font-mono tracking-widest text-neutral-400 border border-neutral-800 px-1.5 py-0.5 rounded bg-neutral-900/80">
+              VANTE
             </span>
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-6 text-[11px] font-mono tracking-widest text-neutral-300">
+          <nav className="hidden md:flex items-center space-x-7 text-[11px] font-mono tracking-widest text-neutral-300">
             {navLinks.map((link) => (
               <a
                 key={link.href}
@@ -70,18 +72,22 @@ export function Navbar() {
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center space-x-4">
-            <div className="hidden lg:flex items-center text-xs font-mono text-neutral-400 bg-neutral-900/80 backdrop-blur-md border border-neutral-800 px-2.5 py-1 rounded-full">
-              <span>🇮🇳 INR (₹)</span>
-            </div>
+          <div className="flex items-center space-x-3.5">
+            <a
+              href="#contact"
+              className="hidden lg:flex items-center gap-2 text-xs font-mono tracking-wider text-neutral-300 hover:text-white border border-neutral-700 hover:border-white px-3.5 py-1.5 rounded-full transition-all"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>LET'S TALK</span>
+            </a>
 
             {/* Cart Button */}
             <button
               onClick={openCart}
-              className="relative flex items-center gap-2 bg-neutral-900/80 hover:bg-neutral-800 backdrop-blur-md border border-neutral-800 hover:border-neutral-700 text-white px-3.5 py-2 rounded-full transition-all group cursor-pointer shadow-lg"
+              className="relative flex items-center gap-2 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 text-white px-3.5 py-1.5 rounded-full transition-all group cursor-pointer shadow-lg"
               aria-label="View shopping bag"
             >
-              <ShoppingBag className="w-4 h-4 text-neutral-300 group-hover:text-white transition-colors" />
+              <ShoppingBag className="w-3.5 h-3.5 text-neutral-300 group-hover:text-white transition-colors" />
               <span className="text-xs font-mono hidden sm:inline">BAG</span>
               <span
                 suppressHydrationWarning

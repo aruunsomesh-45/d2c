@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { ArrowDown } from "lucide-react";
 
 const R2 = "https://pub-86dc5b5484314368ac5436a674b0d919.r2.dev/";
 const WORK: [string, string][] = [
@@ -28,8 +29,7 @@ export function VanteHero() {
   const l1Ref = useRef<HTMLDivElement>(null);
   const l2Ref = useRef<HTMLDivElement>(null);
   const capRef = useRef<HTMLDivElement>(null);
-  const hintRef = useRef<HTMLDivElement>(null);
-  const pagerRef = useRef<HTMLDivElement>(null);
+  const scrollPromptRef = useRef<HTMLDivElement>(null);
   const crossRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
   const ruleRef = useRef<HTMLDivElement>(null);
@@ -65,7 +65,7 @@ export function VanteHero() {
         const ph = mix(PH0, PH1, t);
         const cs = Math.cos(ph);
         const u = 2 * t - 1;
-        // a shallow arc close to the camera, then long runs far behind it
+        // shallow arc close to camera, then long runs far behind it
         const depth = cs > 0 ? 7.6 + 16.4 * cs ** 0.9 : 7.6 + 2.2 * cs;
         const edge = 0.84 + 0.5 * span(0.14 - t, 0, 0.14) + 0.8 * span(t, 0.84, 1);
         pts.push(
@@ -301,27 +301,38 @@ void main(){
       c.rect = g;
     }
 
-    const RIB_A = 0.14;
-    const RIB_B = 0.63;
+    const RIB_A = 0.05;
+    const RIB_B = 0.65;
 
     function render() {
       const pp = p;
-      // headline runs right across the page in opposite directions
-      const rise = 1 - out(span(pp, 0, 0.12));
-      const run = mix(-50, 76, span(pp, 0, 0.58));
 
-      if (l1Ref.current) l1Ref.current.style.transform = `translate3d(${run}vw,${rise * 34}vh,0)`;
-      if (l2Ref.current) l2Ref.current.style.transform = `translate3d(${-run}vw,${rise * 34}vh,0)`;
+      // PROPER SCREEN: Headline starts centered, fully legible, and glides outward on scroll
+      const sweep = span(pp, 0, 0.55);
+      const run1 = mix(0, 65, sweep);
+      const run2 = mix(0, -65, sweep);
+      const textOpacity = 1 - span(pp, 0.32, 0.54);
 
-      const capA = 1 - span(pp, 0.52, 0.57);
-      if (capRef.current) {
-        capRef.current.style.opacity = `${capA}`;
-        capRef.current.style.transform = `translate(-50%,calc(-50% + ${rise * 34}vh))`;
+      if (l1Ref.current) {
+        l1Ref.current.style.transform = `translate3d(${run1}vw, 0, 0)`;
+        l1Ref.current.style.opacity = `${textOpacity}`;
+      }
+      if (l2Ref.current) {
+        l2Ref.current.style.transform = `translate3d(${run2}vw, 0, 0)`;
+        l2Ref.current.style.opacity = `${textOpacity}`;
       }
 
-      const intro = 1 - span(pp, 0, 0.05);
-      if (hintRef.current) hintRef.current.style.opacity = `${intro}`;
-      if (pagerRef.current) pagerRef.current.style.opacity = `${intro}`;
+      const capOpacity = 1 - span(pp, 0.15, 0.42);
+      if (capRef.current) {
+        capRef.current.style.opacity = `${capOpacity}`;
+      }
+
+      if (scrollPromptRef.current) {
+        const promptOpacity = 1 - span(pp, 0, 0.08);
+        scrollPromptRef.current.style.opacity = `${promptOpacity}`;
+      }
+
+      const intro = 1 - span(pp, 0, 0.06);
       if (crossRef.current) crossRef.current.style.opacity = `${intro}`;
       if (glowRef.current) glowRef.current.style.opacity = `${intro}`;
 
@@ -330,20 +341,22 @@ void main(){
         ruleRef.current.style.top = "50%";
       }
 
-      // ribbon, then the grid
+      // 3D Ribbon positioning: starts visible in the depth, then rushes forward and lands in grid
       const pr = span(pp, RIB_A, RIB_B);
-      const head = mix(0, PATH_L + cards.length * STEP, pr);
+      const initialHead = CARD_W * 3.8;
+      const totalHead = PATH_L + cards.length * STEP;
+      const head = mix(initialHead, totalHead, pr);
 
       for (const c of cards) {
         const s = head - c.i * STEP;
         const end = PATH_L - CARD_W;
         if (s < end) {
-          c.mesh.visible = s > CARD_W;
+          c.mesh.visible = s > 0.1;
           c.rect = null;
           if (c.mesh.visible) poseRibbon(c, head);
         } else if (c.i < cols * rows) {
           // each card flies to its slot the moment it leaves the rail
-          const st = mix(RIB_A, RIB_B, (end + c.i * STEP) / (PATH_L + cards.length * STEP));
+          const st = mix(RIB_A, RIB_B, (end + c.i * STEP) / totalHead);
           const q = out(span(pp, st, st + 0.13));
           c.mesh.visible = q > 0.001;
           if (c.mesh.visible) poseGrid(c, q);
@@ -426,9 +439,14 @@ void main(){
     }
   };
 
+  const scrollDownAQuarter = () => {
+    window.scrollBy({ top: window.innerHeight * 1.5, behavior: "smooth" });
+  };
+
   return (
     <div id="hero-track" ref={trackRef} className="vante-track">
       <div ref={stageRef} className="vante-stage" id="stage">
+        {/* Main Centered Headline */}
         <h1 aria-label="Craft in motion">
           <div ref={l1Ref} className="hl" id="l1" aria-hidden="true">
             <span>CRAFT IN</span>
@@ -438,57 +456,49 @@ void main(){
           </div>
         </h1>
 
+        {/* Center Pill Caption */}
         <div ref={capRef} id="cap">
-          Exploring ideas through daily design practice.
+          Aesthetic Reflections • Sculptural Acrylic Mirrors
         </div>
 
+        {/* Subtle Ambient Background Elements */}
         <div ref={glowRef} id="glow" />
         <div ref={crossRef} id="cross">
           <i>+</i>
         </div>
         <div ref={ruleRef} id="rule" />
 
+        {/* 3D WebGL Canvas */}
         <canvas ref={canvasRef} id="gl" />
 
-        <div ref={hintRef} id="hint" onClick={scrollToCollection}>
-          START A PROJECT &nbsp;→
+        {/* Scroll Call to Action Indicator */}
+        <div
+          ref={scrollPromptRef}
+          onClick={scrollDownAQuarter}
+          className="absolute bottom-16 sm:bottom-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-pointer z-20 group transition-all"
+        >
+          <span className="text-[10px] font-mono tracking-widest uppercase text-neutral-400 group-hover:text-amber-400 transition-colors">
+            SCROLL TO EXPLORE 3D RIBBON
+          </span>
+          <div className="w-5 h-8 rounded-full border border-neutral-700 group-hover:border-amber-400 flex items-start justify-center p-1 transition-colors">
+            <div className="w-1 h-2 bg-amber-400 rounded-full animate-bounce" />
+          </div>
         </div>
 
-        <header className="vante-top">
-          <div className="vante-logo">
-            <svg viewBox="0 0 22 18">
-              <path d="M11 0l11 18h-6.200L11 9.600 6.200 18H0z" />
-            </svg>
-            VANTE
-          </div>
-          <div ref={pagerRef} id="pager">
-            <span onClick={() => window.scrollBy({ top: -300, behavior: "smooth" })}>←</span>
-            <span onClick={() => window.scrollBy({ top: 300, behavior: "smooth" })}>→</span>
-          </div>
-          <nav className="vante-acts">
-            <a href="#contact">
-              <i />
-              LET'S TALK
-            </a>
-            <a href="#collection">
-              MENU<b />
-            </a>
-          </nav>
-        </header>
-
+        {/* Clean Editorial Footer */}
         <footer className="vante-bot">
           <p>
-            Concepts, explorations and interface experiments shared openly as part of our creative
-            process.
+            Concepts, explorations and sculptural interface experiments handcrafted in India.
           </p>
           <div className="mid">
-            VISUALS<s>/</s>FILM<s>/</s>MUSIC<s>/</s>EXPERIMENTS
+            VISUALS<s>/</s>SCULPTURES<s>/</s>REFLECTIONS<s>/</s>STUDIO
           </div>
           <div className="r" onClick={scrollToCollection} style={{ cursor: "pointer" }}>
-            VIEW SHOWREEL
+            VIEW COLLECTION
           </div>
         </footer>
 
+        {/* Floating Tooltip */}
         <div ref={nameRef} id="name" />
       </div>
     </div>

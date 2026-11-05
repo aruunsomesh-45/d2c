@@ -5,7 +5,7 @@ import { Sparkles, ShieldCheck, Truck } from "lucide-react";
 
 export function AnnouncementBar() {
   return (
-    <div className="bg-neutral-950 text-neutral-300 text-xs py-2.5 border-b border-neutral-800 overflow-hidden select-none">
+    <div className="bg-[#050505] text-neutral-400 text-[11px] font-mono py-2 border-b border-neutral-800/80 overflow-hidden select-none">
       <div className="max-w-7xl mx-auto px-4 flex items-center justify-between sm:justify-center gap-6">
         <div className="flex items-center gap-2">
           <Truck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
