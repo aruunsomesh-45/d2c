@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
+import { LocaleProvider } from "@/components/localization/LocaleProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { LeadCaptureModal } from "@/components/modals/LeadCaptureModal";
+import { playfairDisplay, dmSans, notoSansDevanagari } from "./fonts";
 
 export const metadata: Metadata = {
   title: "juztmirrors. — Contemporary Sculptural & Pop-Art Acrylic Mirrors",
@@ -26,6 +28,13 @@ export const metadata: Metadata = {
     "juztmirrors",
     "fluxtheory",
   ],
+  alternates: {
+    canonical: "https://juztmirrors.com",
+    languages: {
+      en: "https://juztmirrors.com",
+      hi: "https://juztmirrors.com/hi",
+    },
+  },
   openGraph: {
     title: "juztmirrors. — Contemporary Sculptural Mirrors",
     description:
@@ -49,20 +58,30 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap"
+          rel="stylesheet"
+        />
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link
+          href="https://api.fontshare.com/v2/css?f[]=gambarino@400&f[]=general-sans@400,500,600,700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-[#f8f3dd] text-[#141414] selection:bg-[#660707] selection:text-[#fefff5] font-sans" suppressHydrationWarning>
-        <SmoothScrollProvider>
-          <CartProvider>
-            <Navbar />
-            <CartDrawer />
-            <LeadCaptureModal />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </CartProvider>
-        </SmoothScrollProvider>
+      <body
+        className={`min-h-screen flex flex-col bg-[#EDEBDD] text-[#1B1717] selection:bg-[#810100] selection:text-[#EDEBDD] font-sans ${playfairDisplay.variable} ${dmSans.variable} ${notoSansDevanagari.variable}`}
+        suppressHydrationWarning
+      >
+        <LocaleProvider>
+          <SmoothScrollProvider>
+            <CartProvider>
+              <Navbar />
+              <CartDrawer />
+              <LeadCaptureModal />
+              <main className="relative z-[1] bg-[#EDEBDD] text-[#1B1717] flex-1 min-h-screen">{children}</main>
+              <Footer />
+            </CartProvider>
+          </SmoothScrollProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

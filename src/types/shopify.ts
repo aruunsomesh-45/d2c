@@ -31,6 +31,9 @@ export interface ShopifyProduct {
   descriptionHtml?: string;
   availableForSale: boolean;
   productType?: string;
+  subtitle?: string;
+  mirrorDetails?: string[];
+  careInstructions?: string[];
   tags?: string[];
   priceRange: {
     minVariantPrice: MoneyV2;

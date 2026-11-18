@@ -1,0 +1,278 @@
+export interface StoryPhotoItem {
+  id: string;
+  caption: string;
+  gradient: string;
+  src?: string;
+  aspectRatio: "3/4" | "4/5" | "1/1" | "4/3";
+  restRotation: number; // between -4 and 4 degrees
+  colSpan: number; // column span in a 6-column grid
+  colStart?: number; // column start
+  yOffset: number; // vertical stagger in px
+  href?: string;
+  alt: string;
+}
+
+export interface StoryChapterData {
+  id: string;
+  number: string; // "1/4", "2/4", "3/4", "4/4"
+  headline: string;
+  paragraph: string;
+  showShopLink?: boolean;
+  layoutVariant: "arrangementA" | "arrangementB";
+  photos: StoryPhotoItem[];
+}
+
+export const STORY_CHAPTERS: StoryChapterData[] = [
+  {
+    id: "chapter-1",
+    number: "1/4",
+    headline: "RAW OPTICAL CLARITY",
+    paragraph:
+      "Engineered from high-impact polymer sheets and optical grade resin, surfaces reflect with zero spatial warp. Every curve is precision calibrated to expand the room and catch ambient light.",
+    showShopLink: false,
+    layoutVariant: "arrangementA",
+    photos: [
+      {
+        id: "p1-1",
+        caption: "Studio specimen 01 — Optical test",
+        gradient: "from-stone-900 to-neutral-800",
+        src: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80",
+        aspectRatio: "3/4",
+        restRotation: -2.8,
+        colSpan: 3,
+        colStart: 1,
+        yOffset: 0,
+        alt: "Studio specimen optical test reflection",
+        href: "/collections/all",
+      },
+      {
+        id: "p1-2",
+        caption: "Beveled polymer edge detail",
+        gradient: "from-neutral-800 to-stone-900",
+        src: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=900&q=80",
+        aspectRatio: "4/5",
+        restRotation: 3.4,
+        colSpan: 3,
+        colStart: 4,
+        yOffset: 40,
+        alt: "Beveled polymer edge detail",
+        href: "/collections/all",
+      },
+      {
+        id: "p1-3",
+        caption: "Ambient luminescence study",
+        gradient: "from-zinc-900 to-neutral-900",
+        src: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
+        aspectRatio: "1/1",
+        restRotation: -1.6,
+        colSpan: 4,
+        colStart: 2,
+        yOffset: -10,
+        alt: "Ambient luminescence study",
+        href: "/collections/all",
+      },
+      {
+        id: "p1-4",
+        caption: "Reflection calibration 160°",
+        gradient: "from-stone-800 to-zinc-950",
+        src: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80",
+        aspectRatio: "4/5",
+        restRotation: 2.2,
+        colSpan: 3,
+        colStart: 4,
+        yOffset: 35,
+        alt: "Reflection calibration print",
+        href: "/collections/all",
+      },
+    ],
+  },
+  {
+    id: "chapter-2",
+    number: "2/4",
+    headline: "SCULPTURAL TENSION",
+    paragraph:
+      "A dialogue between brutalist geometric silhouettes and fluid metallic mirages. Each silhouette rejects the standard rectangle, transforming architectural interiors into living optical sculpture.",
+    showShopLink: false,
+    layoutVariant: "arrangementB",
+    photos: [
+      {
+        id: "p2-1",
+        caption: "Form study — Faceted obsidian",
+        gradient: "from-neutral-900 to-zinc-800",
+        src: "/images/hero/hero-tv-stack.jpg",
+        aspectRatio: "4/3",
+        restRotation: 2.6,
+        colSpan: 4,
+        colStart: 1,
+        yOffset: 15,
+        alt: "Form study faceted silhouette",
+        href: "/collections/acrylic-mirrors",
+      },
+      {
+        id: "p2-2",
+        caption: "Concave lens curvature test",
+        gradient: "from-stone-900 to-neutral-950",
+        src: "/images/hero/hero-convex-mirror.jpg",
+        aspectRatio: "3/4",
+        restRotation: -3.2,
+        colSpan: 3,
+        colStart: 4,
+        yOffset: 50,
+        alt: "Concave lens curvature test",
+        href: "/collections/convex-mirrors",
+      },
+      {
+        id: "p2-3",
+        caption: "Material refraction index",
+        gradient: "from-zinc-800 to-stone-900",
+        src: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80",
+        aspectRatio: "3/4",
+        restRotation: 1.8,
+        colSpan: 3,
+        colStart: 1,
+        yOffset: -15,
+        alt: "Material refraction index photograph",
+        href: "/collections/acrylic-mirrors",
+      },
+      {
+        id: "p2-4",
+        caption: "Monochrome surface depth",
+        gradient: "from-stone-950 to-neutral-900",
+        src: "/images/hero/editorial-black.jpg",
+        aspectRatio: "4/5",
+        restRotation: -2.1,
+        colSpan: 4,
+        colStart: 3,
+        yOffset: 45,
+        alt: "Monochrome surface depth",
+        href: "/collections/all",
+      },
+    ],
+  },
+  {
+    id: "chapter-3",
+    number: "3/4",
+    headline: "LIGHT IN MOTION",
+    paragraph:
+      "Mirrors that shift mood as daylight travels across the space. When the viewing angle pivots, the panoramic field widens, exposing unseen details and transforming ambient room tones.",
+    showShopLink: false,
+    layoutVariant: "arrangementA",
+    photos: [
+      {
+        id: "p3-1",
+        caption: "Sunlight graze on matte frame",
+        gradient: "from-zinc-900 to-stone-850",
+        src: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80",
+        aspectRatio: "3/4",
+        restRotation: -2.4,
+        colSpan: 3,
+        colStart: 1,
+        yOffset: 0,
+        alt: "Sunlight graze on mirror frame",
+        href: "/collections/all",
+      },
+      {
+        id: "p3-2",
+        caption: "Convex 360 mount prototype",
+        gradient: "from-stone-900 to-neutral-900",
+        src: "/images/hero/editorial-red.jpg",
+        aspectRatio: "4/5",
+        restRotation: 3.1,
+        colSpan: 3,
+        colStart: 4,
+        yOffset: 45,
+        alt: "Convex mount prototype print",
+        href: "/collections/convex-mirrors",
+      },
+      {
+        id: "p3-3",
+        caption: "Interior studio curation",
+        gradient: "from-neutral-900 to-zinc-950",
+        src: "/images/hero/hero-convex-bookstore.jpg",
+        aspectRatio: "1/1",
+        restRotation: -1.7,
+        colSpan: 4,
+        colStart: 2,
+        yOffset: -10,
+        alt: "Interior curation print",
+        href: "/collections/all",
+      },
+      {
+        id: "p3-4",
+        caption: "Mercury fluid specimen",
+        gradient: "from-stone-850 to-neutral-900",
+        src: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80",
+        aspectRatio: "4/5",
+        restRotation: 2.3,
+        colSpan: 3,
+        colStart: 4,
+        yOffset: 30,
+        alt: "Mercury fluid specimen print",
+        href: "/collections/all",
+      },
+    ],
+  },
+  {
+    id: "chapter-4",
+    number: "4/4",
+    headline: "TIMELESS FORM STUDY",
+    paragraph:
+      "Crafted for longevity without weight or fragile glass hazards. Every piece is an architectural sculpture engineered to redefine perspective and anchor modern living spaces.",
+    showShopLink: true,
+    layoutVariant: "arrangementB",
+    photos: [
+      {
+        id: "p4-1",
+        caption: "Monolith gallery installation",
+        gradient: "from-neutral-900 to-stone-900",
+        src: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=80",
+        aspectRatio: "4/5",
+        restRotation: 2.5,
+        colSpan: 4,
+        colStart: 1,
+        yOffset: 10,
+        alt: "Monolith gallery installation print",
+        href: "/collections/all",
+      },
+      {
+        id: "p4-2",
+        caption: "Total reflection survey",
+        gradient: "from-stone-900 to-zinc-800",
+        src: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80",
+        aspectRatio: "3/4",
+        restRotation: -3.3,
+        colSpan: 3,
+        colStart: 4,
+        yOffset: 55,
+        alt: "Total reflection survey print",
+        href: "/collections/all",
+      },
+      {
+        id: "p4-3",
+        caption: "Aura convex silhouette",
+        gradient: "from-zinc-900 to-neutral-900",
+        src: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=900&q=80",
+        aspectRatio: "1/1",
+        restRotation: 1.4,
+        colSpan: 3,
+        colStart: 1,
+        yOffset: -15,
+        alt: "Aura convex silhouette print",
+        href: "/collections/convex-mirrors",
+      },
+      {
+        id: "p4-4",
+        caption: "Architectural reflection finial",
+        gradient: "from-stone-950 to-neutral-950",
+        src: "/images/hero/hero-editorial-owl.jpg",
+        aspectRatio: "4/5",
+        restRotation: -2.2,
+        colSpan: 4,
+        colStart: 3,
+        yOffset: 40,
+        alt: "Architectural reflection print",
+        href: "/collections/all",
+      },
+    ],
+  },
+];

@@ -2,38 +2,155 @@ import { ShopifyProduct } from "@/types/shopify";
 
 export const MOCK_PRODUCTS: ShopifyProduct[] = [
   {
-    id: "gid://shopify/Product/9729747190017",
-    title: "Aesthetic Convex Traffic Mirror",
-    handle: "convex-mirror",
-    description: "Wide-angle panoramic convex selfie mirror engineered from shatterproof polycarbonate and optical-grade acrylic. Fitted with an industrial matte black casing and 360-degree ball-and-socket swivel wall mount.",
+    id: "gid://shopify/Product/9729747190016",
+    title: "Black Dome Mirror [Matte Black]",
+    handle: "black-dome-mirror",
+    subtitle: "Acrylic wall decor | Made in India",
+    description: "A round convex acrylic mirror finished in matte black, made to turn a quiet corner into a conversation. Its curved surface bends the room into a wide, fisheye view, so every glance feels a little more cinematic. Shatterproof, featherlight and made for walls and gallery corners. Designed for people who treat decor as a mood.",
     availableForSale: true,
-    productType: "Convex / Selfie",
-    tags: ["Bestseller", "Convex", "Selfie", "Trending"],
+    productType: "Acrylic wall decor | Made in India",
+    tags: ["Bestseller", "Convex", "Dome", "Matte Black", "Trending"],
     priceRange: {
-      minVariantPrice: { amount: "1999", currencyCode: "INR" },
-      maxVariantPrice: { amount: "3399", currencyCode: "INR" },
+      minVariantPrice: { amount: "1299", currencyCode: "INR" },
+      maxVariantPrice: { amount: "1899", currencyCode: "INR" },
     },
     compareAtPriceRange: {
-      minVariantPrice: { amount: "2999", currencyCode: "INR" },
+      minVariantPrice: { amount: "1999", currencyCode: "INR" },
     },
+    mirrorDetails: [
+      "High-grade shatterproof acrylic mirror",
+      "Convex dome (fisheye) reflection",
+      "Matte black finish rim",
+      "No drilling needed, adhesive pads included",
+    ],
+    careInstructions: [
+      "Wipe with a soft microfibre cloth",
+      "Avoid alcohol and ammonia cleaners",
+      "Keep away from direct heat",
+    ],
     images: {
       edges: [
         {
           node: {
+            url: "/images/hero/hero-convex-mirror.jpg",
+            altText: "Black Dome Mirror [Matte Black] in room context",
+          },
+        },
+        {
+          node: {
             url: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80",
-            altText: "Aesthetic Convex Traffic Mirror in room context",
+            altText: "Black Dome Mirror wide fisheye perspective",
           },
         },
         {
           node: {
             url: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80",
-            altText: "Convex mirror reflection aesthetic selfie",
+            altText: "Black Dome Mirror aesthetic reflection",
           },
         },
         {
           node: {
             url: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=1200&q=80",
-            altText: "Convex mirror studio aesthetic",
+            altText: "Black Dome Mirror wall gallery layout",
+          },
+        },
+      ],
+    },
+    variants: {
+      edges: [
+        {
+          node: {
+            id: "gid://shopify/ProductVariant/51037139435770",
+            title: "12in / Matte Black",
+            availableForSale: true,
+            selectedOptions: [
+              { name: "Size", value: "12in" },
+              { name: "Finish", value: "Matte Black" },
+            ],
+            price: { amount: "1299", currencyCode: "INR" },
+            compareAtPrice: { amount: "1999", currencyCode: "INR" },
+          },
+        },
+        {
+          node: {
+            id: "gid://shopify/ProductVariant/51037139435771",
+            title: "16in / Matte Black",
+            availableForSale: true,
+            selectedOptions: [
+              { name: "Size", value: "16in" },
+              { name: "Finish", value: "Matte Black" },
+            ],
+            price: { amount: "1599", currencyCode: "INR" },
+            compareAtPrice: { amount: "2399", currencyCode: "INR" },
+          },
+        },
+        {
+          node: {
+            id: "gid://shopify/ProductVariant/51037139435772",
+            title: "18in / Matte Black",
+            availableForSale: true,
+            selectedOptions: [
+              { name: "Size", value: "18in" },
+              { name: "Finish", value: "Matte Black" },
+            ],
+            price: { amount: "1899", currencyCode: "INR" },
+            compareAtPrice: { amount: "2799", currencyCode: "INR" },
+          },
+        },
+      ],
+    },
+  },
+  {
+    id: "gid://shopify/Product/9729747190017",
+    title: "Black Dome Mirror [Matte Black]",
+    handle: "convex-mirror",
+    subtitle: "Acrylic wall decor | Made in India",
+    description: "A round convex acrylic mirror finished in matte black, made to turn a quiet corner into a conversation. Its curved surface bends the room into a wide, fisheye view, so every glance feels a little more cinematic. Shatterproof, featherlight and made for walls and gallery corners. Designed for people who treat decor as a mood.",
+    availableForSale: true,
+    productType: "Acrylic wall decor | Made in India",
+    tags: ["Bestseller", "Convex", "Dome", "Matte Black", "Trending"],
+    priceRange: {
+      minVariantPrice: { amount: "1299", currencyCode: "INR" },
+      maxVariantPrice: { amount: "1899", currencyCode: "INR" },
+    },
+    compareAtPriceRange: {
+      minVariantPrice: { amount: "1999", currencyCode: "INR" },
+    },
+    mirrorDetails: [
+      "High-grade shatterproof acrylic mirror",
+      "Convex dome (fisheye) reflection",
+      "Matte black finish rim",
+      "No drilling needed, adhesive pads included",
+    ],
+    careInstructions: [
+      "Wipe with a soft microfibre cloth",
+      "Avoid alcohol and ammonia cleaners",
+      "Keep away from direct heat",
+    ],
+    images: {
+      edges: [
+        {
+          node: {
+            url: "/images/hero/hero-convex-mirror.jpg",
+            altText: "Black Dome Mirror [Matte Black] in room context",
+          },
+        },
+        {
+          node: {
+            url: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=80",
+            altText: "Black Dome Mirror wide fisheye perspective",
+          },
+        },
+        {
+          node: {
+            url: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80",
+            altText: "Black Dome Mirror aesthetic reflection",
+          },
+        },
+        {
+          node: {
+            url: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=1200&q=80",
+            altText: "Black Dome Mirror wall gallery layout",
           },
         },
       ],
@@ -43,27 +160,40 @@ export const MOCK_PRODUCTS: ShopifyProduct[] = [
         {
           node: {
             id: "gid://shopify/ProductVariant/51037139435777",
-            title: "18-inch Diameter / Matte Black",
+            title: "12in / Matte Black",
             availableForSale: true,
             selectedOptions: [
-              { name: "Size", value: "18-inch" },
-              { name: "Rim Color", value: "Matte Black" },
+              { name: "Size", value: "12in" },
+              { name: "Finish", value: "Matte Black" },
             ],
-            price: { amount: "1999", currencyCode: "INR" },
-            compareAtPrice: { amount: "2999", currencyCode: "INR" },
+            price: { amount: "1299", currencyCode: "INR" },
+            compareAtPrice: { amount: "1999", currencyCode: "INR" },
           },
         },
         {
           node: {
             id: "gid://shopify/ProductVariant/51037139435778",
-            title: "24-inch Diameter / Neon Orange Rim",
+            title: "16in / Matte Black",
             availableForSale: true,
             selectedOptions: [
-              { name: "Size", value: "24-inch" },
-              { name: "Rim Color", value: "Neon Orange" },
+              { name: "Size", value: "16in" },
+              { name: "Finish", value: "Matte Black" },
             ],
-            price: { amount: "2999", currencyCode: "INR" },
-            compareAtPrice: { amount: "3999", currencyCode: "INR" },
+            price: { amount: "1599", currencyCode: "INR" },
+            compareAtPrice: { amount: "2399", currencyCode: "INR" },
+          },
+        },
+        {
+          node: {
+            id: "gid://shopify/ProductVariant/51037139435779",
+            title: "18in / Matte Black",
+            availableForSale: true,
+            selectedOptions: [
+              { name: "Size", value: "18in" },
+              { name: "Finish", value: "Matte Black" },
+            ],
+            price: { amount: "1899", currencyCode: "INR" },
+            compareAtPrice: { amount: "2799", currencyCode: "INR" },
           },
         },
       ],
@@ -383,6 +513,26 @@ export const TESTIMONIALS = [
     review: "The squiggly velvet mirror is so luxurious in person! Fabric is soft, stitches are seamless, and it makes every outfit selfie look like a magazine shoot.",
     productTitle: "Velvet Squiggly Floor Mirror",
     image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    id: "5",
+    customerName: "Tanvi Patel",
+    handle: "@tanvi.spaces",
+    location: "Ahmedabad",
+    rating: 5,
+    review: "The arched wavy mirror adds so much personality to my vanity corner. High quality optical acrylic with zero distortion, fast dispatch, and flawless packaging.",
+    productTitle: "Amoeba Organic Wavy Mirror",
+    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    id: "6",
+    customerName: "Devrat Joshi",
+    handle: "@devrat_arch",
+    location: "Hyderabad",
+    rating: 5,
+    review: "As an architect, I was skeptical about acrylic reflections, but juztmirrors proved me wrong. Distortion-free optical clarity, 5x lighter than glass, and effortless zero-damage mounting.",
+    productTitle: "Aesthetic Convex Traffic Mirror",
+    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
   },
 ];
 

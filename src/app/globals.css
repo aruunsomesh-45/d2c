@@ -1,4 +1,115 @@
+@import url('https://api.fontshare.com/v2/css?f[]=gambarino@400&f[]=general-sans@400,500,600,700&display=swap');
 @import "tailwindcss";
+
+@theme {
+  --font-serif: "Gambarino", Georgia, serif;
+  --font-sans: "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Gambarino", Georgia, serif;
+
+  --color-grayscale-1: #fcfcfc;
+  --color-grayscale-2: #f9f9f9;
+  --color-grayscale-3: #f0f0f0;
+  --color-grayscale-4: #e8e8e8;
+  --color-grayscale-5: #e0e0e0;
+  --color-grayscale-6: #d9d9d9;
+  --color-grayscale-7: #cecece;
+  --color-grayscale-8: #bbbbbb;
+  --color-grayscale-9: #8d8d8d;
+  --color-grayscale-10: #838383;
+  --color-grayscale-11: #646464;
+  --color-grayscale-12: #18181b;
+  --color-green-9: #16a34a;
+}
+
+:root {
+  --color-cotton: #EDEBDD;
+  --color-cherry-red: #810100;
+  --color-maroon: #630000;
+  --color-noir-black: #1B1717;
+
+  --color-page: var(--color-cotton);
+  --color-surface: #F5F3E9;
+  --color-surface-dark: var(--color-noir-black);
+  --color-text: var(--color-noir-black);
+  --color-text-muted: #5D5552;
+  --color-brand: var(--color-cherry-red);
+  --color-brand-deep: var(--color-maroon);
+  --color-border: #C9C4B5;
+  --color-on-dark: var(--color-cotton);
+  --color-on-brand: var(--color-cotton);
+  --color-focus: var(--color-cherry-red);
+
+  --font-display: var(--font-display, "Playfair Display", Georgia, serif);
+  --font-body: var(--font-body, "DM Sans", Arial, sans-serif);
+
+  --crew-bg: #EDEBDD;
+  /* Wordmark System Tokens */
+  --wm-size: clamp(44px, 10vw, 176px);
+  --wm-weight: 500;
+}
+
+.dark {
+  --crew-bg: #EDEBDD;
+}
+
+.font-display,
+.font-serif {
+  font-family: var(--font-display), "Playfair Display", Georgia, serif;
+}
+
+.font-body,
+.font-sans {
+  font-family: var(--font-body), "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  font-family: var(--font-body), "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 400;
+  background-color: #EDEBDD;
+  color: #1B1717;
+}
+
+/* Global brand typography: Cotton (#EDEBDD) as primary text color */
+.text-white {
+  color: #EDEBDD !important;
+}
+
+/* Headings inherit color or take section text */
+h1, h2, h3, h4, h5, h6 {
+  color: inherit;
+  font-family: var(--font-display), "Playfair Display", Georgia, serif;
+}
+
+.font-sans {
+  font-family: var(--font-sans), "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.font-devanagari {
+  font-family: var(--font-devanagari), "Noto Sans Devanagari", sans-serif;
+}
+
+/* Localized typography: adjust line-height for Devanagari glyphs */
+:lang(hi) {
+  font-family: var(--font-devanagari), var(--font-sans), sans-serif;
+}
+
+:lang(hi) h1,
+:lang(hi) h2,
+:lang(hi) h3,
+:lang(hi) h4,
+:lang(hi) h5,
+:lang(hi) h6 {
+  line-height: 1.25;
+}
+
+:lang(hi) p,
+:lang(hi) span,
+:lang(hi) a,
+:lang(hi) button,
+:lang(hi) input,
+:lang(hi) textarea {
+  line-height: 1.5;
+}
 
 /* Lenis Smooth Scroll System */
 html.lenis,
@@ -30,98 +141,105 @@ html.lenis body {
   contain-intrinsic-size: 1px 650px;
 }
 
-/* Glassmorphism Button System */
+:root {
+  /* Official 4-Colour Brand Design System */
+  --color-graphite: #1C1D20;
+  --color-cloud: #F2F4F1;
+  --color-yellow: #FFC928;
+  --color-taupe: #C5B99F;
+
+  /* Master Design Tokens */
+  --color-background: #F2F4F1;
+  --color-surface: #F2F4F1;
+  --color-primary: #1C1D20;
+  --color-accent: #FFC928;
+  --color-text: #1C1D20;
+  --color-muted: #C5B99F;
+
+  --font-display: "Gambarino", Georgia, serif;
+  --font-body: "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Semantic Theme Aliases */
+  --bg: #F2F4F1;
+  --ink: #1C1D20;
+  --accent: #FFC928;
+  --neutral: #C5B99F;
+  --line: #C5B99F;
+  --background: #F2F4F1;
+  --foreground: #1C1D20;
+}
+
+/* Glassmorphism & UI Button System */
 .btn-glass {
   position: relative;
-  background: rgba(20, 20, 20, 0.85);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.22), inset 0 1px 1px 0 rgba(255, 255, 255, 0.22);
+  background: #1C1D20;
+  color: #F2F4F1;
+  border: 1px solid #1C1D20;
+  box-shadow: 0 4px 16px 0 rgba(28, 29, 32, 0.2);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-glass:hover {
-  background: rgba(102, 7, 7, 0.92);
-  border-color: rgba(255, 255, 255, 0.35);
-  box-shadow: 0 12px 36px 0 rgba(102, 7, 7, 0.4), inset 0 1px 2px 0 rgba(255, 255, 255, 0.32);
+  background: #FFC928;
+  color: #1C1D20;
+  border-color: #FFC928;
+  box-shadow: 0 6px 20px 0 rgba(255, 201, 40, 0.35);
   transform: translateY(-2px);
 }
 
 .btn-glass:active {
   transform: translateY(0);
-  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.2);
 }
 
 .btn-glass-light {
   position: relative;
-  background: rgba(254, 255, 245, 0.78);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(229, 224, 203, 0.9);
-  box-shadow: 0 8px 24px -4px rgba(20, 20, 20, 0.08), inset 0 1px 1px 0 rgba(255, 255, 255, 0.85);
+  background: #F2F4F1;
+  color: #1C1D20;
+  border: 1px solid #C5B99F;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-glass-light:hover {
-  background: rgba(254, 255, 245, 0.94);
-  border-color: rgba(102, 7, 7, 0.4);
-  box-shadow: 0 12px 28px -4px rgba(102, 7, 7, 0.16), inset 0 1px 2px 0 rgba(255, 255, 255, 1);
+  background: #FFC928;
+  color: #1C1D20;
+  border-color: #FFC928;
   transform: translateY(-2px);
 }
 
 .btn-glass-accent {
   position: relative;
-  background: rgba(102, 7, 7, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 8px 30px 0 rgba(102, 7, 7, 0.38), inset 0 1px 1px 0 rgba(255, 255, 255, 0.3);
+  background: #FFC928;
+  color: #1C1D20;
+  border: 1px solid #FFC928;
+  font-weight: 700;
+  box-shadow: 0 4px 16px 0 rgba(255, 201, 40, 0.25);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-glass-accent:hover {
-  background: rgba(135, 9, 9, 0.96);
-  border-color: rgba(255, 255, 255, 0.42);
-  box-shadow: 0 12px 38px 0 rgba(102, 7, 7, 0.48), inset 0 1px 2px 0 rgba(255, 255, 255, 0.4);
+  background: #1C1D20;
+  color: #FFC928;
+  border-color: #1C1D20;
   transform: translateY(-2px);
 }
 
 .btn-glass-convex {
   position: relative;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 8px 25px 0 rgba(0, 0, 0, 0.2), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
+  background: #F2F4F1;
+  border: 1px solid #C5B99F;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-glass-convex:hover {
-  background: rgba(254, 255, 245, 1);
-  box-shadow: 0 12px 30px 0 rgba(0, 0, 0, 0.3), inset 0 1px 2px 0 rgba(255, 255, 255, 1);
+  background: #FFC928;
+  border-color: #FFC928;
   transform: translateY(-2px);
 }
 
-:root {
-  /* Maison N°3 Signature Boutique Palette */
-  --maison-bg: #f8f3dd;
-  --maison-surface: #fefff5;
-  --maison-subtle: #f9f5ea;
-  --maison-ink: #141414;
-  --maison-muted: #736e4e;
-  --maison-body: #3a392d;
-  --maison-accent: #660707;
-  --maison-border: #e5e0cb;
-  --maison-dark: #141414;
-
-  /* Global Theme Aliases */
-  --bg: #f8f3dd;
-  --ink: #141414;
-  --mid: #736e4e;
-  --line: rgba(20, 20, 20, 0.12);
-  --background: #f8f3dd;
-  --foreground: #141414;
+html,
+body {
+  max-width: 100vw;
+  overflow-x: clip;
 }
 
 body {
@@ -129,224 +247,6 @@ body {
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
-
-/* Vante Hero Styles */
-.vante-track {
-  height: 500vh;
-  position: relative;
-}
-
-@media (max-width: 768px) {
-  .vante-track {
-    height: 380vh;
-  }
-}
-
-.vante-stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-  background: var(--bg);
-  contain: paint;
-}
-
-.hl {
-  position: absolute;
-  left: 0;
-  right: 0;
-  font-weight: 400;
-  font-size: clamp(42px, 7.5vw, 135px);
-  line-height: 1;
-  letter-spacing: -0.055em;
-  white-space: nowrap;
-  text-align: center;
-  will-change: transform, opacity;
-  pointer-events: none;
-  z-index: 10;
-}
-
-#l1 {
-  top: calc(50% - 0.75em);
-}
-
-#l2 {
-  top: calc(50% + 0.35em);
-}
-
-#l1 span, #l2 span {
-  display: inline-block;
-}
-
-#cap {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  font-size: clamp(9px, 0.75vw, 12px);
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink);
-  pointer-events: none;
-  background: rgba(254, 255, 245, 0.88);
-  backdrop-filter: blur(8px);
-  padding: 6px 18px;
-  border-radius: 99px;
-  border: 1px solid var(--maison-border);
-  box-shadow: 0 4px 12px rgba(20, 20, 20, 0.05);
-  white-space: nowrap;
-  z-index: 12;
-  will-change: opacity;
-}
-
-#gl {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  z-index: 1;
-}
-
-#glow {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 45%;
-  background: linear-gradient(rgba(20, 20, 20, 0.04), rgba(20, 20, 20, 0));
-  pointer-events: none;
-  z-index: 2;
-}
-
-#cross {
-  position: absolute;
-  left: 32px;
-  right: 32px;
-  top: 37.5%;
-  height: 1px;
-  background: var(--line);
-  pointer-events: none;
-  z-index: 2;
-}
-
-#cross i {
-  position: absolute;
-  left: 50%;
-  top: -0.62em;
-  margin-left: -0.3em;
-  font: 400 13px 'IBM Plex Mono', monospace;
-  color: var(--mid);
-  background: var(--bg);
-  padding: 0 0.3em;
-  line-height: 1.2;
-}
-
-.vante-bot {
-  position: absolute;
-  left: 32px;
-  right: 32px;
-  bottom: 24px;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: end;
-  font-size: 12px;
-  line-height: 1.35;
-  pointer-events: none;
-  z-index: 20;
-}
-
-.vante-bot p {
-  color: var(--mid);
-  max-width: 22em;
-}
-
-.vante-bot .mid {
-  font: 400 11px 'IBM Plex Mono', monospace;
-  letter-spacing: 0.08em;
-  color: var(--ink);
-}
-
-.vante-bot .mid s {
-  text-decoration: none;
-  color: var(--mid);
-  margin: 0 0.8em;
-}
-
-.vante-bot .r {
-  justify-self: end;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  font: 400 11px 'IBM Plex Mono', monospace;
-  letter-spacing: 0.08em;
-  pointer-events: auto;
-  color: var(--ink);
-  transition: color 0.2s;
-}
-
-.vante-bot .r:hover {
-  color: var(--maison-accent);
-}
-
-.vante-bot .r:after {
-  content: "";
-  width: 22px;
-  height: 1px;
-  background: currentColor;
-}
-
-#rule {
-  position: absolute;
-  left: 3.5vw;
-  right: 3.5vw;
-  top: 50%;
-  height: 1px;
-  background: var(--line);
-  transform-origin: left;
-  transform: scaleX(0);
-  z-index: 2;
-}
-
-#name {
-  position: absolute;
-  left: 0;
-  top: 0;
-  padding: 6px 12px;
-  background: var(--ink);
-  color: var(--maison-surface);
-  border-radius: 99px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.16s;
-  white-space: nowrap;
-  z-index: 30;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-}
-
-@media (max-width: 760px) {
-  .vante-bot {
-    left: 18px;
-    right: 18px;
-    bottom: 18px;
-    grid-template-columns: 1fr auto;
-  }
-  .vante-bot .mid {
-    display: none;
-  }
-  .vante-bot p {
-    max-width: 17em;
-    font-size: 11px;
-  }
 }
 
 /* Custom minimal scrollbar */
@@ -356,16 +256,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--maison-bg);
+  background: var(--color-cloud);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #ded8c4;
+  background: var(--color-taupe);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b5ad95;
+  background: var(--color-graphite);
 }
 
 /* Continuous Infinite Product Loop Marquee */
@@ -393,6 +293,31 @@ body {
   animation-play-state: paused;
 }
 
+/* Continuous Infinite Testimonials Marquee Track */
+@keyframes testimonial-loop-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.testimonial-loop-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: testimonial-loop-scroll 45s linear infinite;
+}
+
+.testimonial-loop-track.paused {
+  animation-play-state: paused !important;
+}
+
+.testimonial-loop-track:hover {
+  animation-play-state: paused;
+}
+
 /* Continuous Top Announcement / Discount Marquee Ticker */
 @keyframes ticker-marquee {
   0% {
@@ -414,9 +339,76 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .product-loop-track {
+  .product-loop-track,
+  .testimonial-loop-track {
     animation: none;
     overflow-x: auto;
+  }
+}
+
+
+/* ==========================================================================
+   A4 Professional Print Styles for Customer Tax Invoices
+   ========================================================================== */
+@page {
+  size: A4 portrait;
+  margin: 10mm 12mm;
+}
+
+@media print {
+  html, body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 11pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide non-invoice elements */
+  header.sticky,
+  nav,
+  footer,
+  aside,
+  .print\:hidden,
+  [data-lenis-prevent] {
+    display: none !important;
+  }
+
+  #invoice-document {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-footer-group;
   }
 }

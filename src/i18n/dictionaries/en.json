@@ -1,0 +1,203 @@
+{
+  "common": {
+    "brandName": "juztmirrors.",
+    "tagline": "Handcrafted optical-grade cast acrylic mirrors & wide-angle convex selfie lenses. Precision laser-crafted in Bengaluru, India.",
+    "allRightsReserved": "All rights reserved. Precision-crafted in Bengaluru, India.",
+    "freeExpressDelivery": "Free Express Delivery Across India",
+    "transitGuarantee": "100% Free Transit Damage Guarantee",
+    "contactConcierge": "Contact Concierge Desk",
+    "backToHome": "BACK TO HOME",
+    "learnMore": "Learn More",
+    "exploreCollection": "Explore Collection",
+    "viewAll": "View All Mirrors",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "close": "Close",
+    "open": "Open"
+  },
+  "nav": {
+    "home": "Home",
+    "shop": "Shop",
+    "aboutUs": "About Us",
+    "blogs": "Blogs",
+    "contactUs": "Contact Us",
+    "searchPlaceholder": "Search mirrors (e.g. Convex, Diet Coke, Wavy, 3mm acrylic)...",
+    "cart": "Cart",
+    "account": "Account",
+    "menu": "Menu"
+  },
+  "hero": {
+    "tagline": "AESTHETIC ACRYLIC & CONVEX MIRRORS",
+    "headline": "CONTEMPORARY SCULPTURAL & POP-ART REFLECTIONS",
+    "subtitle": "Precision laser-cut optical acrylic mirrors, distortion-free wide angle selfie lenses, and iconic pop-culture silhouettes for discerning interiors.",
+    "ctaShop": "Shop The Collection",
+    "ctaCustom": "Custom Studio Commission",
+    "badgeTransit": "100% Transit Safe",
+    "badgeHandmade": "Bengaluru Studio Crafted"
+  },
+  "crew": {
+    "badge": "DESIGN STUDIO",
+    "intro": "MEET THE SCULPTURAL COLLECTIVE",
+    "headline": "MIRROR SILHOUETTES CRAFTED FOR MODERN SPACES",
+    "subtitle": "From optical selfie convexes to liquid organic waves — explore handcrafted statement pieces."
+  },
+  "cta": {
+    "badge": "LIMITED RELEASES",
+    "heading": "Ready to Transform Your Wall?",
+    "subheading": "Every mirror is laser-contoured from shatterproof cast acrylic, hand-inspected, and shipped in multi-layer shockproof transit crates.",
+    "button": "Explore All Pieces"
+  },
+  "sections": {
+    "bestsellers": "Bestselling Studio Pieces",
+    "bestsellersSub": "Our most coveted optical acrylic mirrors & convex lenses",
+    "convexVsAcrylic": "Convex Lenses vs Cast Acrylic",
+    "convexTitle": "Optical Convex Mirrors",
+    "convexDesc": "Ultra-wide 160° panoramic field-of-view engineered with distortion-calibrated optical curves.",
+    "acrylicTitle": "Laser-Cut Acrylic Silhouettes",
+    "acrylicDesc": "Pop-culture icons and organic undulating silhouettes precision laser-cut from high-impact optical acrylic.",
+    "seenInWild": "Seen in the Wild",
+    "seenInWildSub": "Living inside India's premier homes, creative studios & cafe feature walls",
+    "customerReviews": "Customer Reflections",
+    "faqBadge": "COMMONLY ASKED QUESTIONS",
+    "faqTitle": "Frequently Asked Questions",
+    "conciergeBadge": "STUDIO CONCIERGE & COMMISSIONS",
+    "conciergeTitle": "Let's Build Your Dream Reflection",
+    "conciergeDesc": "Whether you want a custom dimension pop silhouette for your cafe, need personalized wedding mirror guestbooks, or have questions regarding ongoing orders — our design studio responds within 24 hours."
+  },
+  "product": {
+    "addToCart": "Add to Bag",
+    "buyNow": "Buy Now",
+    "soldOut": "Sold Out",
+    "selectVariant": "Select Variant",
+    "specifications": "Specifications & Dimensions",
+    "material": "Material & Thickness",
+    "mounting": "Mounting & Installation",
+    "careInstructions": "Care & Cleaning",
+    "thickness": "Thickness",
+    "dimensions": "Dimensions",
+    "weight": "Weight",
+    "inStock": "In Stock — Ready to Dispatch",
+    "madeToOrder": "Made to Order — Dispatches in 3-5 Days",
+    "freeDeliveryBadge": "Free Delivery Across India",
+    "damageProtection": "100% Transit Damage Replacement",
+    "completeTheLook": "Complete The Look",
+    "relatedProducts": "Complementary Studio Mirrors"
+  },
+  "cart": {
+    "title": "Your Bag",
+    "itemCount": "item",
+    "itemsCount": "items",
+    "emptyTitle": "Your bag is empty",
+    "emptyDesc": "Discover optical convex mirrors and sculptural silhouettes crafted in our studio.",
+    "continueShopping": "Continue Shopping",
+    "subtotal": "Subtotal",
+    "taxesAndShipping": "Taxes included. Free delivery across India on orders over ₹2,499.",
+    "freeShippingQualified": "You have unlocked FREE express shipping!",
+    "freeShippingRemaining": "Add {amount} more for free express shipping",
+    "checkout": "Proceed to Secure Checkout",
+    "checkoutProcessing": "Preparing Checkout...",
+    "remove": "Remove",
+    "guarantee": "Razorpay Secured • Free Transit Insurance"
+  },
+  "footer": {
+    "siteIndex": "Site Index",
+    "allMirrors": "All Mirrors",
+    "convexSelfie": "Convex & Selfie Lenses",
+    "beverageSilhouettes": "Beverage Silhouettes",
+    "organicWavy": "Organic Wavy Profiles",
+    "popCulture": "Pop-Culture & Music",
+    "faq": "Mounting Guide & FAQs",
+    "story": "The juztmirrors Story",
+    "social": "Social Networks",
+    "socialDesc": "Follow our design journey, architectural releases & generative mirror experiments.",
+    "getInTouch": "Get in Touch",
+    "email": "concierge@juztmirrors.com",
+    "phone": "+91 98765 43210",
+    "hours": "Mon–Sat, 10 AM – 7 PM IST",
+    "address": "Laser Craft Unit 4B, Industrial Estate, Bengaluru, Karnataka — 560001",
+    "legal": "Legal & Compliance",
+    "privacyPolicy": "Privacy Policy (DPDP 2023)",
+    "termsOfService": "Terms of Service",
+    "refundPolicy": "Refund & Cancellation Policy",
+    "shippingPolicy": "Shipping & Delivery Policy",
+    "grievanceDesk": "Grievance Redressal Desk",
+    "gstin": "GSTIN: 29AABCJ1234F1Z5",
+    "subscribeOffer": "RECEIVE 10% OFF YOUR FIRST MIRROR",
+    "subscribeDesc": "Join our inner circle for limited-edition release drops, private studio access & interior architectural insights.",
+    "emailPlaceholder": "Enter your email address",
+    "claimVoucher": "Claim 10% Off Voucher",
+    "customCommissionTab": "Custom Commission",
+    "voucherTab": "10% Off Voucher",
+    "customQuote": "Request Custom Quote",
+    "selectCustomType": "Select mirror type...",
+    "rights": "All rights reserved. Precision-crafted in Bengaluru, India.",
+    "razorpaySecured": "Razorpay Secured"
+  },
+  "contact": {
+    "badge": "Studio Concierge",
+    "title": "Let's Build Your Dream Reflection",
+    "subtitle": "Whether you want a custom dimension pop silhouette for your cafe, need personalized wedding mirror guestbooks, or have questions regarding ongoing orders — our design studio responds within 24 hours.",
+    "directEmail": "Direct Email",
+    "whatsApp": "WhatsApp Studio Desk",
+    "studioWorkshop": "Studio Workshop",
+    "oneQuestionLabel": "One question at a time",
+    "step": "Step",
+    "of": "of",
+    "back": "Back to previous question",
+    "continue": "Continue",
+    "submit": "Submit Inquiry",
+    "transmitting": "Transmitting Inquiry...",
+    "successTitle": "Inquiry Received",
+    "successMessage": "Our design studio concierge will review your mirror specifications and reach out within 24 hours with digital previews, material guidance, and pricing.",
+    "submitAnother": "Submit Another Project",
+    "step1Label": "What kind of mirror are you looking for?",
+    "step1Helper": "Tap the collection or format that best fits your project.",
+    "step2Label": "Where will your mirror live?",
+    "step2Helper": "Select the primary space for your mirror.",
+    "step3Label": "Where should we send your preview?",
+    "step3Helper": "Enter your email for customized sketches, material guidance & quotes.",
+    "emailPlaceholder": "Enter your email address",
+    "options": {
+      "convex": "Convex Selfie Lens",
+      "pop": "Pop-Culture Silhouette",
+      "custom": "Custom Studio Commission",
+      "commercial": "Commercial / Cafe Installation",
+      "order": "Other / Order Inquiry",
+      "bedroom": "Home Bedroom / Vanity",
+      "living": "Living Room Feature Wall",
+      "cafe": "Cafe / Restaurant / Bar",
+      "retail": "Retail Store / Creative Studio",
+      "event": "Event / Commercial Space"
+    }
+  },
+  "faqs": [
+    {
+      "q": "Why does an acrylic mirror distort, and how can distortion be prevented during installation?",
+      "a": "Because acrylic is flexible, any slight curve or unevenness in the wall causes a \"funhouse mirror\" warp. To prevent distortion, choose a thicker sheet (like 3 mm to 6 mm) and mount it flat against a completely smooth, rigid substrate such as MDF or plywood."
+    },
+    {
+      "q": "Is an acrylic mirror truly shatterproof and safe for child-friendly or high-traffic spaces?",
+      "a": "Acrylic is highly impact-resistant and up to 10 to 17 times more impact-tolerant than standard glass. It does not shatter into dangerous, sharp shards, making it ideal for daycares, schools, gyms, and commercial fitness centers."
+    },
+    {
+      "q": "How should acrylic mirrors be cleaned without scratching or clouding the surface?",
+      "a": "Never use ammonia-based window sprays (like Windex or standard glass cleaners), alcohol, or paper towels, which cause micro-scratches. Use a clean microfiber cloth with lukewarm water and mild dish soap, or dedicated plastic polishes (such as Novus or Brillianize)."
+    },
+    {
+      "q": "What thickness should be selected for full-length wall mirrors versus small crafts?",
+      "a": "For small crafts, signage, and laser-cut lettering, 1 mm to 2 mm sheets are lightweight and easy to process. For larger wall installations, gym panels, or public facilities, choose 3 mm to 6 mm sheets to maintain a flat, premium reflection."
+    },
+    {
+      "q": "How do convex mirrors improve safety in parking lots, warehouses, and blind intersections?",
+      "a": "A convex mirror features an outward-curving surface that extends the viewing angle (typically up to 160°). This eliminates blind spots and lets drivers, pedestrians, and forklift operators see approaching traffic before turning corners."
+    },
+    {
+      "q": "What is the difference between acrylic and polycarbonate lenses for convex security mirrors?",
+      "a": "Acrylic convex mirrors offer superior optical clarity and natural UV stability for indoor retail or standard outdoor use. Polycarbonate convex mirrors offer virtually unbreakable impact resistance, making them ideal for heavy industrial loading docks or areas prone to vandalism."
+    },
+    {
+      "q": "How do I determine the correct convex mirror size for my viewing distance?",
+      "a": "A practical industry guideline is approximately 1 inch of mirror diameter for every 1 foot of viewing distance. For example, a 16-to-18-inch mirror covers viewing areas up to 15–20 feet away (hallways/small shops), while a 26-to-36-inch mirror is best suited for driveway exits or large warehouse intersections."
+    }
+  ]
+}

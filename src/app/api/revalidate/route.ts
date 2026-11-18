@@ -4,10 +4,10 @@ import { revalidatePath } from "next/cache";
 export async function POST(req: NextRequest) {
   try {
     const token = req.nextUrl.searchParams.get("secret");
-    const expectedSecret = process.env.REVALIDATION_SECRET_TOKEN || "juztmirrors_live_revalidate_2026";
+    const expectedSecret = process.env.REVALIDATION_SECRET_TOKEN;
 
-    if (token !== expectedSecret) {
-      return NextResponse.json({ message: "Invalid secret token" }, { status: 401 });
+    if (!expectedSecret || !token || token !== expectedSecret) {
+      return NextResponse.json({ message: "Unauthorized: Invalid or missing secret token" }, { status: 401 });
     }
 
     // Revalidate storefront routes
