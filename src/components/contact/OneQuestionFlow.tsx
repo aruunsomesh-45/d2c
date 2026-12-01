@@ -214,12 +214,12 @@ export function OneQuestionFlow() {
   if (isSuccess) {
     return (
       <div className="bg-[#F5F3E9] border border-[#C9C4B5] rounded-3xl p-8 sm:p-12 shadow-sm max-w-[480px] w-full mx-auto text-center text-[#1B1717] animate-in fade-in zoom-in-95 duration-300">
-        <div className="w-16 h-16 rounded-full bg-[#810100]/15 border border-[#810100]/40 text-[#810100] flex items-center justify-center mx-auto mb-6 shadow-xs">
-          <CheckCircle2 className="w-8 h-8 text-[#810100]" />
+        <div className="w-14 h-14 rounded-2xl bg-[#810100]/10 border border-[#810100]/30 text-[#810100] flex items-center justify-center mx-auto mb-6 shadow-xs">
+          <CheckCircle2 className="w-7 h-7 text-[#810100]" />
         </div>
 
         <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1B1717] tracking-tight mb-3">
-          Quote Request Sent<span className="text-[#810100]">.</span>
+          Quote Request Sent
         </h3>
 
         <p className="font-sans text-xs sm:text-sm text-[#5D5552] leading-relaxed mb-6">
@@ -267,8 +267,8 @@ export function OneQuestionFlow() {
               Step {currentStep + 1} of {totalSteps}
             </span>
 
-            {/* 3 Progress Dots */}
-            <div className="flex items-center gap-1.5" aria-hidden="true">
+            {/* Step indicator bar */}
+            <div className="flex items-center gap-1.5 w-24" aria-hidden="true">
               {QUESTIONS_CONFIG.map((_, idx) => {
                 const isDone = idx < currentStep;
                 const isCurrent = idx === currentStep;
@@ -276,12 +276,10 @@ export function OneQuestionFlow() {
                 return (
                   <span
                     key={idx}
-                    className={`h-2 transition-all duration-300 rounded-full ${
-                      isCurrent
-                        ? "w-6 bg-[#810100]"
-                        : isDone
-                        ? "w-2 bg-[#810100]/60"
-                        : "w-2 bg-[#C9C4B5]"
+                    className={`h-1 flex-1 transition-all duration-300 rounded-xs ${
+                      isCurrent || isDone
+                        ? "bg-[#810100]"
+                        : "bg-[#C9C4B5]"
                     }`}
                   />
                 );
@@ -307,9 +305,9 @@ export function OneQuestionFlow() {
 
           {/* Answer Area */}
           <div className="space-y-4">
-            {/* Step 1 & 2: Single Choice Pill Buttons */}
+            {/* Step 1 & 2: Single Choice Option Cards */}
             {question.type === "single_choice" && question.options && (
-              <div className="flex flex-wrap justify-center gap-2 sm:gap-2.5">
+              <div className="flex flex-col gap-2 sm:gap-2.5">
                 {question.options.map((opt) => {
                   const isSelected = answers[question.id] === opt;
                   return (
@@ -317,13 +315,14 @@ export function OneQuestionFlow() {
                       key={opt}
                       type="button"
                       onClick={() => handleSingleChoiceSelect(opt)}
-                      className={`px-4 py-2.5 rounded-full text-xs sm:text-sm font-sans transition-all duration-150 cursor-pointer select-none text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#810100] ${
+                      className={`w-full px-4 py-3 rounded-xl text-xs sm:text-sm font-sans transition-all duration-150 cursor-pointer select-none text-left flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#810100] ${
                         isSelected
-                          ? "bg-[#810100] text-[#EDEBDD] font-semibold border border-[#810100] shadow-sm scale-102"
+                          ? "bg-[#810100] text-[#EDEBDD] font-semibold border border-[#810100] shadow-sm"
                           : "bg-[#EDEBDD] hover:bg-[#EDEBDD]/80 text-[#1B1717] border border-[#C9C4B5]"
                       }`}
                     >
-                      {opt}
+                      <span>{opt}</span>
+                      <ArrowRight className={`w-3.5 h-3.5 transition-transform ${isSelected ? "text-[#EDEBDD] translate-x-0.5" : "text-[#5D5552]"}`} />
                     </button>
                   );
                 })}

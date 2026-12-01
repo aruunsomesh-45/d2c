@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Sparkles, ArrowRight, Palette, Sliders, ShieldCheck } from "lucide-react";
+import { ArrowRight, Palette, Sliders, ShieldCheck } from "lucide-react";
 
 export function PersonalisationFeature() {
   return (
@@ -17,39 +17,21 @@ export function PersonalisationFeature() {
           <div className="lg:col-span-6 relative">
             <div className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-[#C9C4B5] bg-[#F5F3E9] shadow-lg">
               <Image
-                src="/images/editorial-red.jpg"
-                alt="Bespoke acrylic mirror crafting and laser vector details"
+                src="/images/cool-people-live-here.jpg"
+                alt="Custom quote acrylic mirror with 'Cool People Live Here' lettering in living room"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover object-center"
+                suppressHydrationWarning
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1B1717]/60 via-transparent to-transparent pointer-events-none" />
-
-              {/* Floating Commission Card */}
-              <div className="absolute bottom-5 left-5 right-5 p-4 sm:p-5 rounded-2xl bg-[#EDEBDD]/95 backdrop-blur-md border border-[#C9C4B5] shadow-xl">
-                <div className="flex items-center justify-between text-xs font-mono font-semibold text-[#810100] uppercase mb-1">
-                  <span>ATELIER COMMISSIONS</span>
-                  <span>STARTS AT ₹1,499</span>
-                </div>
-                <h4 className="font-serif text-base sm:text-lg font-bold text-[#1B1717]">
-                  Custom Silhouette &amp; Code Mirrors
-                </h4>
-                <p className="font-sans text-xs text-[#5D5552] mt-1 leading-relaxed">
-                  24h digital 3D vector proof • Laser precision acrylic cutting • Choice of clear, tinted, or frosted rims.
-                </p>
-              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1B1717]/30 via-transparent to-transparent pointer-events-none" />
             </div>
           </div>
 
           {/* Right Column: Identity & Customisation Story */}
           <div className="lg:col-span-6 flex flex-col items-start space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1B1717]/5 border border-[#1B1717]/15 text-[11px] sm:text-xs font-sans text-[#810100] tracking-widest uppercase font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-[#810100]" />
-              <span>IDENTITY &amp; PERSONALISATION</span>
-            </div>
-
             <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#1B1717] leading-tight">
-              Your Space Should Look Like You<span className="text-[#810100]">.</span>
+              Your Space Should Look Like You
             </h2>
 
             <p className="font-sans text-base text-[#5D5552] leading-relaxed font-normal">
@@ -69,7 +51,7 @@ export function PersonalisationFeature() {
                   Curated pop-culture silhouettes, fluid waves, and contemporary motifs in standard sizes ready for immediate dispatch.
                 </p>
                 <Link
-                  href="/collections/pop-culture"
+                  href="/collections/on-repeat-artist-edition"
                   className="inline-flex items-center gap-1.5 text-xs font-sans font-semibold text-[#810100] hover:underline mt-3"
                 >
                   <span>Browse themed mirrors</span>

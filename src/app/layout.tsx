@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
-import { LocaleProvider } from "@/components/localization/LocaleProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { LeadCaptureModal } from "@/components/modals/LeadCaptureModal";
-import { playfairDisplay, dmSans, notoSansDevanagari } from "./fonts";
+import { playfairDisplay, dmSans } from "./fonts";
 
 export const metadata: Metadata = {
   title: "juztmirrors. — Contemporary Sculptural & Pop-Art Acrylic Mirrors",
@@ -30,10 +29,6 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://juztmirrors.com",
-    languages: {
-      en: "https://juztmirrors.com",
-      hi: "https://juztmirrors.com/hi",
-    },
   },
   openGraph: {
     title: "juztmirrors. — Contemporary Sculptural Mirrors",
@@ -68,20 +63,18 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`min-h-screen flex flex-col bg-[#EDEBDD] text-[#1B1717] selection:bg-[#810100] selection:text-[#EDEBDD] font-sans ${playfairDisplay.variable} ${dmSans.variable} ${notoSansDevanagari.variable}`}
+        className={`min-h-screen flex flex-col bg-[#EDEBDD] text-[#1B1717] selection:bg-[#810100] selection:text-[#EDEBDD] font-sans ${playfairDisplay.variable} ${dmSans.variable}`}
         suppressHydrationWarning
       >
-        <LocaleProvider>
-          <SmoothScrollProvider>
-            <CartProvider>
-              <Navbar />
-              <CartDrawer />
-              <LeadCaptureModal />
-              <main className="relative z-[1] bg-[#EDEBDD] text-[#1B1717] flex-1 min-h-screen">{children}</main>
-              <Footer />
-            </CartProvider>
-          </SmoothScrollProvider>
-        </LocaleProvider>
+        <SmoothScrollProvider>
+          <CartProvider>
+            <Navbar />
+            <CartDrawer />
+            <LeadCaptureModal />
+            <main className="relative bg-[#EDEBDD] text-[#1B1717] flex-1 min-h-screen">{children}</main>
+            <Footer />
+          </CartProvider>
+        </SmoothScrollProvider>
       </body>
     </html>
   );

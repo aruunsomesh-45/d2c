@@ -1,120 +1,408 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight, Sparkles } from "lucide-react";
+import gsap from "gsap";
+import { CustomEase } from "gsap/CustomEase";
+import { ArrowRight } from "lucide-react";
+import { HERO_FRAME_COUNT, HERO_LIFESTYLE_IMAGES, sizedImageUrl } from "@/lib/heroImages";
+import "./hero.css";
 
-export function Hero() {
+gsap.registerPlugin(CustomEase);
+if (!CustomEase.get("hop")) CustomEase.create("hop", "0.9, 0, 0.1, 1");
+if (!CustomEase.get("exit")) CustomEase.create("exit", "0.76, 0, 0.24, 1");
+
+const ROTATING_WORDS = ["ART", "REFLECTION", "STYLE", "IDENTITY", "SPACES", "EXPRESSION"];
+const FRAME_COUNT = ROTATING_WORDS.length;
+const HERO_IMAGE = "/images/hero/hero-convex-mirror.jpg";
+
+/* Master timeline (seconds). Everything before LAND_AT runs from position 0.
+   0 .. LAND_AT      counter, rotating word, image cycle and the card's travel along bottom edge finish together
+   LAND_AT .. +HOLD  the card holds in the bottom-right corner over the counter
+   PANEL_AT          the preloader panel slides up and out (0.8s)
+   EXPAND_AT         the card expands to full screen (1.0s), 0.45s into the panel exit
+   TEXT_AT           after the expansion: hero text and footer fade in (0.7s), then scrolling unlocks */
+const INTRO_DELAY = 0.1;
+const LAND_AT = 2; // counter hits 100
+const HOLD = 0.12;
+const PANEL_AT = LAND_AT + HOLD;
+const PANEL_DURATION = 0.55;
+const EXPAND_AT = PANEL_AT + 0.3;
+const EXPAND_DURATION = 0.7;
+const TEXT_AT = EXPAND_AT + EXPAND_DURATION;
+const TEXT_DURATION = 0.45;
+const FORCE_FINISH_MS = 15000;
+
+const FONT_TIMEOUT_MS = 2500;
+const IMAGE_TIMEOUT_MS = 4000;
+const INTRO_LOCK_CLASS = "hero-intro-running";
+
+/** Set once the intro has completed, so client navigation back to "/" skips it. A full page load replays it. */
+let introPlayed = false;
+
+type Nodes = {
+  hero: HTMLElement;
+  preloader: HTMLElement;
+  counter: HTMLElement;
+  word: HTMLElement;
+  travel: HTMLElement;
+  frames: HTMLImageElement[];
+  titles: HTMLElement[];
+  scrim: HTMLElement;
+  footer: HTMLElement;
+  nav: HTMLElement | null;
+};
+
+function readNodes(root: HTMLElement): Nodes | null {
+  const q = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector);
+  const hero = q(".hero");
+  const preloader = q(".preloader");
+  const counter = q(".preloader-counter");
+  const word = q(".rotating-word");
+  const travel = q(".hero-header-img");
+  const scrim = q(".hero-scrim");
+  const footer = q(".hero-footer");
+  if (!hero || !preloader || !counter || !word || !travel || !scrim || !footer) return null;
+  return {
+    hero,
+    preloader,
+    counter,
+    word,
+    travel,
+    frames: Array.from(travel.querySelectorAll<HTMLImageElement>("img")),
+    titles: Array.from(hero.querySelectorAll<HTMLElement>(".hero-header-row h1")),
+    scrim,
+    footer,
+    nav: document.querySelector<HTMLElement>("[data-hero-nav]"),
+  };
+}
+
+/** Shows exactly one image in the stack, by index. Opacity only, no src swaps. */
+function showFrame(frames: HTMLImageElement[], index: number) {
+  frames.forEach((img, i) => {
+    img.style.opacity = i === index ? "1" : "0";
+  });
+}
+
+/** Resolves when fonts are ready, or after a timeout, so a slow font never traps the preloader. */
+function waitForFonts(): Promise<void> {
+  const ready = document.fonts ? document.fonts.ready.then(() => undefined) : Promise.resolve();
+  return Promise.race([ready, new Promise<void>((r) => setTimeout(r, FONT_TIMEOUT_MS))]);
+}
+
+/** Loads and decodes every URL. A failed image counts as done, and the whole wait is capped by a timeout. */
+function preloadImages(urls: string[]): Promise<void> {
+  const loads = Array.from(new Set(urls)).map(
+    (src) =>
+      new Promise<void>((resolve) => {
+        const img = new Image();
+        img.decoding = "async";
+        const done = () => resolve();
+        img.onload = () => {
+          if (typeof img.decode === "function") img.decode().then(done, done);
+          else done();
+        };
+        img.onerror = done;
+        img.src = src;
+      })
+  );
+  return Promise.race([
+    Promise.all(loads).then(() => undefined),
+    new Promise<void>((r) => setTimeout(r, IMAGE_TIMEOUT_MS)),
+  ]);
+}
+
+/** Settled state: image is the fullscreen background, footer and nav visible, scrim on. No motion. */
+function settle(n: Nodes) {
+  n.preloader.style.display = "none";
+  n.hero.classList.add("is-settled", "is-expanded");
+  showFrame(n.frames, FRAME_COUNT - 1);
+  n.word.textContent = ROTATING_WORDS[FRAME_COUNT - 1];
+  gsap.set(n.titles, { opacity: 1 });
+  gsap.set(n.scrim, { opacity: 1 });
+  gsap.set(n.footer, { opacity: 1, y: 0 });
+  if (n.nav) gsap.set(n.nav, { yPercent: 0 });
+}
+
+/** Keeps the hero's top padding equal to the real height of the fixed header. */
+function syncNavHeight(n: Nodes) {
+  if (!n.nav) return;
+  n.hero.style.setProperty("--hero-nav-h", `${n.nav.getBoundingClientRect().height}px`);
+}
+
+function buildFrames(images: string[]): string[] {
+  const pool = images.length ? images : HERO_LIFESTYLE_IMAGES;
+  const nonHeroPool = pool.filter((src) => !src.includes("hero-convex-mirror.jpg"));
+  const cleanPool = nonHeroPool.length ? nonHeroPool : pool;
+
+  const result: string[] = [];
+  for (let i = 0; i < FRAME_COUNT - 1; i++) {
+    result.push(sizedImageUrl(cleanPool[i % cleanPool.length]));
+  }
+  // The last frame is always the hero image
+  result.push(sizedImageUrl(HERO_IMAGE));
+  return result;
+}
+
+export function Hero({ images }: { images: string[] }) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const introMode = useRef<"run" | "skip" | null>(null);
+  const frames = useMemo(() => buildFrames(images), [images]);
+
+  // Runs before paint: decides between the intro and the settled state, and sets the start positions.
+  useLayoutEffect(() => {
+    const root = wrapperRef.current;
+    if (!root) return;
+    const n = readNodes(root);
+    if (!n) return;
+
+    // Always open the hero from the top. Without this, the browser restores the last scroll position,
+    // so the page can load far down at the CTA sections.
+    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+
+    syncNavHeight(n);
+    const onResize = () => syncNavHeight(n);
+    window.addEventListener("resize", onResize);
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (introPlayed || reduced) {
+      introMode.current = "skip";
+      settle(n);
+      return () => window.removeEventListener("resize", onResize);
+    }
+
+    introMode.current = "run";
+    gsap.set(n.titles, { opacity: 0 });
+    gsap.set(n.footer, { opacity: 0, y: 20 });
+    if (n.nav) gsap.set(n.nav, { yPercent: -110 });
+    // Park the card just off the left edge (right edge at 0) until build() runs
+    const initialWidth = 0.2 * window.innerWidth;
+    gsap.set(n.travel, { x: -initialWidth, y: 0 });
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  // Runs once fonts and images are ready. One master timeline drives the whole intro.
+  // Mount-only on purpose: a re-run would revert the settled page's inline styles.
+  useEffect(() => {
+    if (introMode.current !== "run") return;
+    const root = wrapperRef.current;
+    if (!root) return;
+    const n = readNodes(root);
+    if (!n) return;
+
+    document.documentElement.classList.add(INTRO_LOCK_CLASS);
+
+    let cancelled = false;
+    let finished = false;
+    let tl: gsap.core.Timeline | null = null;
+    const ctx = gsap.context(() => {}, root);
+
+    const finishIntro = () => {
+      if (finished) return;
+      finished = true;
+      introPlayed = true;
+      // Hand the image over to normal flow: clear the intro's inline geometry, then settle with CSS.
+      gsap.set(n.travel, { clearProps: "position,top,left,bottom,right,width,height,zIndex,borderRadius,transform" });
+      if (n.nav) gsap.set(n.nav, { clearProps: "transform" });
+      settle(n);
+      document.documentElement.classList.remove(INTRO_LOCK_CLASS);
+    };
+
+    const build = () => {
+      const img = n.travel;
+
+      // Ensure frame 0 and word 0 are active at start
+      showFrame(n.frames, 0);
+      n.word.textContent = ROTATING_WORDS[0];
+
+      const vw = window.innerWidth / 100;
+      const offsetRight = 2.3 * vw;
+      const cardWidth = 20 * vw;
+
+      // Starts just off the left edge (right edge at x = 0)
+      const startX = -cardWidth;
+      // Stops in bottom-right corner 2.3vw from right edge
+      const endX = window.innerWidth - offsetRight - cardWidth;
+
+      const counterObj = { value: 0 };
+      const stepObj = { value: 0 };
+      let lastCount = -1;
+      let lastStep = -1;
+
+      const setStep = (val: number) => {
+        const step = Math.min(FRAME_COUNT - 1, Math.floor(val));
+        if (step !== lastStep) {
+          lastStep = step;
+          showFrame(n.frames, step);
+          n.word.textContent = ROTATING_WORDS[step];
+        }
+      };
+
+      setStep(0);
+
+      tl = gsap.timeline({ delay: INTRO_DELAY, onComplete: finishIntro });
+      tl
+        // 0 to LAND_AT: counter smoothly updates from 0 to 100
+        .to(
+          counterObj,
+          {
+            value: 100,
+            duration: LAND_AT,
+            ease: "none",
+            onUpdate: () => {
+              const v = Math.round(counterObj.value);
+              if (v !== lastCount) {
+                lastCount = v;
+                n.counter.textContent = String(v); // no leading zeros: 21, 43, 80, 100
+              }
+            },
+          },
+          0
+        )
+        // Image & changing word step together in lockstep (5 swaps over LAND_AT)
+        .to(
+          stepObj,
+          {
+            value: FRAME_COUNT - 0.001,
+            duration: LAND_AT,
+            ease: "none",
+            onUpdate: () => setStep(stepObj.value),
+          },
+          0
+        )
+        // Moves strictly along the bottom edge (bottom 2.3vw) from just off left edge to bottom-right corner
+        .fromTo(
+          img,
+          { x: startX, y: 0 },
+          { x: endX, y: 0, duration: LAND_AT, ease: "power1.inOut" },
+          0
+        )
+
+        // LAND_AT: stops in bottom-right corner 2.3vw from right edge, on top of the counter (z-index 1002).
+        .call(
+          () => {
+            const rect = img.getBoundingClientRect();
+            gsap.set(img, {
+              x: 0,
+              y: 0,
+              position: "fixed",
+              top: rect.top,
+              left: rect.left,
+              bottom: "auto",
+              right: "auto",
+              width: rect.width,
+              height: rect.height,
+              zIndex: 1002, // card z-index strictly above the counter (1000)
+              borderRadius: 0,
+            });
+          },
+          undefined,
+          LAND_AT
+        )
+
+        // PANEL_AT: the whole preloader panel (title, counter, copy) slides up and out, revealing the page.
+        .to(n.preloader, { yPercent: -100, duration: PANEL_DURATION, ease: "exit" }, PANEL_AT)
+
+        // EXPAND_AT: the card grows from the bottom-right to the full screen and becomes the hero background.
+        .to(
+          img,
+          {
+            top: 0,
+            left: 0,
+            width: () => window.innerWidth,
+            height: () => window.innerHeight,
+            borderRadius: 0,
+            duration: EXPAND_DURATION,
+            ease: "exit",
+            immediateRender: false,
+          },
+          EXPAND_AT
+        )
+        .to(n.scrim, { opacity: 1, duration: EXPAND_DURATION, ease: "power2.out" }, EXPAND_AT)
+        .call(() => n.hero.classList.add("is-expanded"), undefined, EXPAND_AT)
+
+        // TEXT_AT: only after the expansion finishes, the hero text, footer and nav fade in together.
+        .to(n.titles, { opacity: 1, duration: TEXT_DURATION, ease: "power2.out" }, TEXT_AT)
+        .to(n.footer, { opacity: 1, y: 0, duration: TEXT_DURATION, ease: "power2.out" }, TEXT_AT);
+
+      if (n.nav) tl.to(n.nav, { yPercent: 0, duration: TEXT_DURATION, ease: "power2.out" }, TEXT_AT);
+    };
+
+    const forceTimer = window.setTimeout(() => {
+      if (finished) return;
+      if (tl) tl.progress(1);
+      else finishIntro();
+    }, FORCE_FINISH_MS);
+
+    Promise.all([waitForFonts(), preloadImages(frames)])
+      .then(() => {
+        if (cancelled) return;
+        ctx.add(build);
+      })
+      .catch(() => {
+        if (!cancelled) finishIntro();
+      });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(forceTimer);
+      tl?.kill();
+      ctx.revert();
+      document.documentElement.classList.remove(INTRO_LOCK_CLASS);
+    };
+  }, []); // Intentionally mount-only: frames are captured at mount, see the note above.
+
   return (
-    <section
-      aria-label="Welcome to JUST MIRRORS"
-      className="relative w-full bg-[#EDEBDD] text-[#1B1717] pt-8 sm:pt-14 pb-14 sm:pb-20 lg:pb-24 px-4 sm:px-8 lg:px-14 overflow-hidden border-b border-[#C9C4B5]"
-    >
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-          {/* Left Column: Editorial Headline & Conversion CTAs */}
-          <div className="lg:col-span-6 flex flex-col items-start z-10">
-            {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1B1717]/5 border border-[#1B1717]/15 text-[11px] sm:text-xs font-sans text-[#810100] mb-5 tracking-widest uppercase font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-[#810100]" />
-              <span>MIRRORS FOR YOUR KIND OF SPACE</span>
-            </div>
+    <div ref={wrapperRef} className="hero-intro">
+      {/* Preloader: decorative, hidden from assistive tech */}
+      <div className="preloader" aria-hidden="true">
+        <div className="preloader-header">
+          <p className="preloader-title">JUST MIRRORS</p>
+          <p className="preloader-title rotating-word">ART</p>
+        </div>
+        <p className="preloader-counter">0</p>
+        <p className="preloader-label">
+          ACRYLIC DECOR MIRRORS
+          <br />
+          LOADING COLLECTION
+        </p>
+      </div>
 
-            {/* H1 Headline (Playfair Display) */}
-            <h1 className="font-serif text-[42px] sm:text-[54px] lg:text-[68px] leading-[1.02] tracking-tight text-[#1B1717] font-semibold mb-5 sm:mb-6">
-              Make your room look like you<span className="text-[#810100]">.</span>
-            </h1>
+      <section className="hero" aria-label="JUST MIRRORS">
+        {/* The card: one element, moved across the preloader to the bottom-right, then expanded to the hero background. */}
+        <div className="hero-header-img" aria-hidden="true">
+          {frames.map((src, i) => (
+            // Plain <img> on purpose: the URLs must match the ones preloaded and decoded before the intro.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={`${i}-${src}`} src={src} alt="" decoding="async" draggable={false} />
+          ))}
+        </div>
 
-            {/* Supporting Copy (DM Sans) */}
-            <p className="font-sans text-base sm:text-lg text-[#5D5552] leading-relaxed max-w-xl mb-8 sm:mb-10 font-normal">
-              Expressive acrylic mirrors for corners that deserve a little more character. Shatterproof, featherlight, and crafted to turn ordinary walls into personal, Pinterest-worthy spaces.
-            </p>
-
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4 w-full sm:w-auto">
-              {/* Primary CTA (Cherry Red -> Maroon on hover) */}
-              <Link
-                href="/collections/all"
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 sm:py-4 rounded-xl bg-[#810100] hover:bg-[#630000] text-[#EDEBDD] font-sans font-semibold text-sm sm:text-[15px] tracking-wide transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98] min-h-[48px]"
-              >
-                <span>Shop all mirrors</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-
-              {/* Secondary CTA (Noir Black outline) */}
-              <Link
-                href="#collections"
-                className="inline-flex items-center justify-center px-6 py-3.5 sm:py-4 rounded-xl bg-transparent hover:bg-[#1B1717] text-[#1B1717] hover:text-[#EDEBDD] border border-[#1B1717] font-sans font-semibold text-sm sm:text-[15px] tracking-wide transition-all duration-200 active:scale-[0.98] min-h-[48px]"
-              >
-                <span>Find your style</span>
-              </Link>
-            </div>
-
-            {/* Trust highlights under CTA */}
-            <div className="mt-8 pt-6 border-t border-[#C9C4B5] w-full grid grid-cols-3 gap-2 text-left">
-              <div>
-                <p className="font-serif text-lg sm:text-xl font-bold text-[#1B1717]">100%</p>
-                <p className="font-sans text-[11px] sm:text-xs text-[#5D5552]">Shatterproof Acrylic</p>
-              </div>
-              <div>
-                <p className="font-serif text-lg sm:text-xl font-bold text-[#1B1717]">No Drill</p>
-                <p className="font-sans text-[11px] sm:text-xs text-[#5D5552]">Adhesive Mounting</p>
-              </div>
-              <div>
-                <p className="font-serif text-lg sm:text-xl font-bold text-[#1B1717]">Free Ship</p>
-                <p className="font-sans text-[11px] sm:text-xs text-[#5D5552]">Pan-India Express</p>
-              </div>
-            </div>
+        <div className="hero-header">
+          <div className="hero-header-row hero-header-row--1">
+            <h1>REFRAME</h1>
           </div>
-
-          {/* Right Column: High-Quality In-Room Lifestyle Media */}
-          <div className="lg:col-span-6 relative">
-            <div className="relative w-full aspect-[4/5] sm:aspect-[5/5] lg:aspect-[4/5] rounded-2xl overflow-hidden shadow-2xl border border-[#C9C4B5]/60 bg-[#F5F3E9]">
-              <Image
-                src="/images/hero/hero-convex-bookstore.jpg"
-                alt="Convex acrylic mirror styled in a contemporary aesthetic room corner"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover object-center"
-              />
-
-              {/* Subtle ambient gradient overlay at bottom */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1B1717]/60 via-transparent to-transparent pointer-events-none" />
-
-              {/* Featured In-Room Floating Tag */}
-              <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 p-4 rounded-xl bg-[#EDEBDD]/95 backdrop-blur-md border border-[#C9C4B5] shadow-lg flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-[#810100] font-bold block">
-                    FEATURED STATEMENT PIECE
-                  </span>
-                  <p className="font-serif text-sm sm:text-base font-semibold text-[#1B1717]">
-                    Black Dome Convex Mirror [16in]
-                  </p>
-                  <p className="font-sans text-xs text-[#5D5552]">
-                    ₹1,299 • Matte Black Rim
-                  </p>
-                </div>
-                <Link
-                  href="/products/black-dome-mirror"
-                  className="px-3.5 py-2 rounded-lg bg-[#810100] hover:bg-[#630000] text-[#EDEBDD] font-sans text-xs font-semibold tracking-wider transition-colors shrink-0"
-                >
-                  View
-                </Link>
-              </div>
-            </div>
-
-            {/* Decorative accent stamp badge */}
-            <div className="hidden sm:flex absolute -top-4 -right-4 w-20 h-20 rounded-full bg-[#810100] text-[#EDEBDD] flex-col items-center justify-center p-2 shadow-xl border-2 border-[#EDEBDD] rotate-12 select-none">
-              <span className="font-sans text-[9px] font-bold tracking-widest uppercase text-center leading-tight">
-                STUDIO CRAFT
-              </span>
-              <span className="font-serif italic text-xs font-bold">2026</span>
-            </div>
+          <div className="hero-header-row hero-header-row--2">
+            <h1>SELF &amp;</h1>
+          </div>
+          <div className="hero-header-row hero-header-row--3">
+            <h1>SPACE</h1>
           </div>
         </div>
-      </div>
-    </section>
+
+        <div className="hero-scrim" aria-hidden="true" />
+
+        <div className="hero-footer">
+          <p className="hero-copy">
+            Shatterproof acrylic mirrors for rooms with a point of view. Handcrafted, featherlight, and ready to hang.
+          </p>
+          <Link href="/collections/all" className="hero-cta">
+            <span>Shop all mirrors</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+    </div>
   );
 }

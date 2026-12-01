@@ -8,7 +8,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { cn } from "@/helpers/classname-helper";
+import { cn } from "@/lib/utils";
 
 export type ReceiptPrinterStage = "processing" | "printing" | "complete";
 export type ReceiptFeedMotion = "smooth" | "stepped";

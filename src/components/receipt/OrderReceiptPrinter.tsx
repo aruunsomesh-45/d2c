@@ -56,15 +56,15 @@ export function OrderReceiptPrinter({ invoice }: OrderReceiptPrinterProps) {
     <div className="w-full flex flex-col items-center justify-center my-6 sm:my-10">
       {/* Printer Wrapper */}
       <ReceiptPrinter.Root stage={stage} feedMotion="stepped" className="w-full max-w-[380px] sm:max-w-md">
-        <ReceiptPrinter.Machine className="border border-white/15 bg-[#121316] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.9),0_0_30px_rgba(255,201,40,0.1)]">
+        <ReceiptPrinter.Machine className="border border-[#C9C4B5]/40 bg-[#1B1717] shadow-xl">
           <ReceiptPrinter.Header>
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FFC928] animate-pulse" />
-              <span className="font-mono text-[11px] font-bold tracking-widest text-[#FFC928] uppercase">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#810100] animate-pulse" />
+              <span className="font-mono text-[11px] font-bold tracking-widest text-[#EDEBDD] uppercase">
                 JUZTMIRRORS THERMAL POS
               </span>
             </div>
-            <span className="font-mono text-[10px] text-neutral-400 uppercase tracking-wider">
+            <span className="font-mono text-[10px] text-[#EDEBDD]/60 uppercase tracking-wider">
               RZP-PAY-2026
             </span>
           </ReceiptPrinter.Header>
@@ -80,7 +80,7 @@ export function OrderReceiptPrinter({ invoice }: OrderReceiptPrinterProps) {
             {/* Store Branding Header */}
             <div className="text-center border-b border-dashed border-[#121316]/30 pb-3 mb-3">
               <h3 className="font-serif text-lg font-bold tracking-tight text-[#121316]">
-                juztmirrors<span className="text-[#FFC928]">.</span>
+                juztmirrors<span className="text-[#810100]">.</span>
               </h3>
               <p className="text-[10px] uppercase tracking-wider text-[#121316]/70 mt-0.5">
                 Optical Acrylic Design Studio
@@ -232,15 +232,15 @@ export function OrderReceiptPrinter({ invoice }: OrderReceiptPrinterProps) {
         <button
           type="button"
           onClick={handleReplay}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white text-xs font-sans font-medium backdrop-blur-md transition-all cursor-pointer shadow-xs"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F5F3E9] hover:bg-[#EDEBDD] border border-[#C9C4B5] text-[#1B1717] text-xs font-sans font-medium transition-all cursor-pointer shadow-xs"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-[#FFC928]" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#810100]" />
           <span>Re-print Animation</span>
         </button>
 
         <Link
           href={invoiceUrl}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#FFC928] to-[#FFD700] text-[#07080A] text-xs font-sans font-bold shadow-[0_0_20px_rgba(255,201,40,0.3)] border border-[#FFC928] transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#810100] hover:bg-[#630000] text-[#EDEBDD] text-xs font-sans font-bold shadow-xs transition-all"
         >
           <FileText className="w-3.5 h-3.5" />
           <span>View Tax Invoice</span>
@@ -250,9 +250,9 @@ export function OrderReceiptPrinter({ invoice }: OrderReceiptPrinterProps) {
           href={downloadUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white text-xs font-sans font-medium backdrop-blur-md transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F5F3E9] hover:bg-[#EDEBDD] border border-[#C9C4B5] text-[#1B1717] text-xs font-sans font-medium transition-all shadow-xs"
         >
-          <Download className="w-3.5 h-3.5 text-[#FFC928]" />
+          <Download className="w-3.5 h-3.5 text-[#810100]" />
           <span>Download PDF</span>
         </a>
       </div>

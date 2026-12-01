@@ -201,25 +201,23 @@ export const MOCK_PRODUCTS: ShopifyProduct[] = [
   },
   {
     id: "gid://shopify/Product/9729747190018",
-    title: "Diet Coke Silhouette Acrylic Mirror",
+    title: "Diet Coke Mirror",
     handle: "diet-coke-mirror",
-    description: "The viral pop-art silhouette mirror crafted from 3mm cast laser-cut acrylic with high-definition reflective chrome finish. Precision diamond-cut edges with flush wall standoff mounts.",
+    description: "A silver can, a flash of red, and you in the middle—sized at 36 × 16 inches. Cut in the silhouette of a tall silver can with bold red Diet Coke lettering.",
     availableForSale: true,
-    productType: "Beverage Silhouette",
-    tags: ["Viral", "Beverage Silhouette", "Pop-Art"],
+    productType: "The Originals",
+    tags: ["Viral", "Beverage Silhouette", "Pop-Art", "The Originals"],
     priceRange: {
-      minVariantPrice: { amount: "1899", currencyCode: "INR" },
-      maxVariantPrice: { amount: "2799", currencyCode: "INR" },
-    },
-    compareAtPriceRange: {
       minVariantPrice: { amount: "2499", currencyCode: "INR" },
+      maxVariantPrice: { amount: "2499", currencyCode: "INR" },
     },
+    compareAtPriceRange: null,
     images: {
       edges: [
         {
           node: {
             url: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1200&q=80",
-            altText: "Diet Coke Silhouette Mirror living room",
+            altText: "juztmirrors Diet Coke shaped wall mirror 36x16 inches with red Diet Coke lettering",
           },
         },
         {
@@ -235,27 +233,250 @@ export const MOCK_PRODUCTS: ShopifyProduct[] = [
         {
           node: {
             id: "gid://shopify/ProductVariant/51037139435779",
-            title: "24 × 12 inches / Silver Chrome",
+            title: "36 × 16 in / Silver Chrome",
             availableForSale: true,
             selectedOptions: [
-              { name: "Size", value: "24 × 12 inches" },
+              { name: "Size", value: "36 × 16 in" },
               { name: "Finish", value: "Silver Chrome" },
             ],
-            price: { amount: "1899", currencyCode: "INR" },
-            compareAtPrice: { amount: "2499", currencyCode: "INR" },
+            price: { amount: "2499", currencyCode: "INR" },
+            compareAtPrice: null,
           },
         },
+      ],
+    },
+  },
+  {
+    id: "gid://shopify/Product/9729747190023",
+    title: "Classic Convex",
+    handle: "classic-convex-mirror",
+    description: "A little curve brings the whole room into view—compact 12-inch diameter convex mirror finished with a slim black outer rim.",
+    availableForSale: true,
+    productType: "The Originals",
+    tags: ["Convex", "The Originals", "Matte Black"],
+    priceRange: {
+      minVariantPrice: { amount: "999", currencyCode: "INR" },
+      maxVariantPrice: { amount: "999", currencyCode: "INR" },
+    },
+    compareAtPriceRange: null,
+    images: {
+      edges: [
         {
           node: {
-            id: "gid://shopify/ProductVariant/51037139435780",
-            title: "48 × 24 inches / Silver Chrome",
+            url: "/images/hero/hero-convex-mirror.jpg",
+            altText: "juztmirrors Classic Convex 12 inch round mirror with black rim mounted on wall",
+          },
+        },
+      ],
+    },
+    variants: {
+      edges: [
+        {
+          node: {
+            id: "gid://shopify/ProductVariant/51037139435790",
+            title: "12 in diameter / Black Rim",
+            availableForSale: true,
+            selectedOptions: [
+              { name: "Size", value: "12 in" },
+              { name: "Finish", value: "Matte Black" },
+            ],
+            price: { amount: "999", currencyCode: "INR" },
+          },
+        },
+      ],
+    },
+  },
+  {
+    id: "gid://shopify/Product/9729747190024",
+    title: "The Weeknd — Artist Edition Convex Mirror",
+    handle: "the-weeknd-artist-edition-convex-mirror",
+    description: "XO hearts, cassette tapes, and an After Hours-red rim on an 18-inch wide-angle convex mirror.",
+    availableForSale: true,
+    productType: "On Repeat — Artist Edition",
+    tags: ["Artist Edition", "Convex", "Pop-Culture", "Cherry Red", "Price TBA"],
+    priceRange: {
+      minVariantPrice: { amount: "0", currencyCode: "INR" },
+      maxVariantPrice: { amount: "0", currencyCode: "INR" },
+    },
+    compareAtPriceRange: null,
+    images: {
+      edges: [
+        {
+          node: {
+            url: "/images/editorial-red.jpg",
+            altText: "juztmirrors The Weeknd 18 inch convex mirror with After Hours-red rim, XO hearts and cassette artwork",
+          },
+        },
+      ],
+    },
+    variants: {
+      edges: [
+        {
+          node: {
+            id: "gid://shopify/ProductVariant/51037139435791",
+            title: "18 in diameter / After Hours Red",
+            availableForSale: true,
+            selectedOptions: [
+              { name: "Size", value: "18 in" },
+              { name: "Finish", value: "Cherry Red" },
+            ],
+            price: { amount: "0", currencyCode: "INR" },
+          },
+        },
+      ],
+    },
+  },
+  {
+    id: "gid://shopify/Product/9729747190025",
+    title: "BTS — Artist Edition Convex Mirror",
+    handle: "bts-artist-edition-convex-mirror",
+    description: "A purple frame with room for seven eras of fandom on an 18-inch convex mirror.",
+    availableForSale: true,
+    productType: "On Repeat — Artist Edition",
+    tags: ["Artist Edition", "Convex", "Pop-Culture", "Price TBA"],
+    priceRange: {
+      minVariantPrice: { amount: "0", currencyCode: "INR" },
+      maxVariantPrice: { amount: "0", currencyCode: "INR" },
+    },
+    compareAtPriceRange: null,
+    images: {
+      edges: [
+        {
+          node: {
+            url: "/images/hero/hero-convex-bookstore.jpg",
+            altText: "juztmirrors BTS 18 inch convex wall mirror with purple frame and seven-era artwork",
+          },
+        },
+      ],
+    },
+    variants: {
+      edges: [
+        {
+          node: {
+            id: "gid://shopify/ProductVariant/51037139435792",
+            title: "18 in diameter / Purple Era Rim",
+            availableForSale: true,
+            selectedOptions: [
+              { name: "Size", value: "18 in" },
+            ],
+            price: { amount: "0", currencyCode: "INR" },
+          },
+        },
+      ],
+    },
+  },
+  {
+    id: "gid://shopify/Product/9729747190026",
+    title: "Sabrina Carpenter — Artist Edition Convex Mirror",
+    handle: "sabrina-carpenter-artist-edition-convex-mirror",
+    description: "Cherries, kiss marks, and a little Espresso around the rim of an 18-inch convex mirror.",
+    availableForSale: true,
+    productType: "On Repeat — Artist Edition",
+    tags: ["Artist Edition", "Convex", "Pop-Culture", "Price TBA"],
+    priceRange: {
+      minVariantPrice: { amount: "0", currencyCode: "INR" },
+      maxVariantPrice: { amount: "0", currencyCode: "INR" },
+    },
+    compareAtPriceRange: null,
+    images: {
+      edges: [
+        {
+          node: {
+            url: "/images/editorial-black.jpg",
+            altText: "juztmirrors Sabrina Carpenter 18 inch convex mirror with warm rim, cherries and kiss mark graphics",
+          },
+        },
+      ],
+    },
+    variants: {
+      edges: [
+        {
+          node: {
+            id: "gid://shopify/ProductVariant/51037139435793",
+            title: "18 in diameter / Espresso Rim",
+            availableForSale: true,
+            selectedOptions: [
+              { name: "Size", value: "18 in" },
+            ],
+            price: { amount: "0", currencyCode: "INR" },
+          },
+        },
+      ],
+    },
+  },
+  {
+    id: "gid://shopify/Product/9729747190027",
+    title: "Custom Quote Convex Mirror",
+    handle: "custom-quote-convex-mirror",
+    description: "Say it, we make it—an inside joke, a favourite phrase, or your café name on an 18-inch convex mirror.",
+    availableForSale: true,
+    productType: "The Custom Edit",
+    tags: ["Custom", "Convex", "The Custom Edit"],
+    priceRange: {
+      minVariantPrice: { amount: "1499", currencyCode: "INR" },
+      maxVariantPrice: { amount: "1499", currencyCode: "INR" },
+    },
+    compareAtPriceRange: null,
+    images: {
+      edges: [
+        {
+          node: {
+            url: "/images/hero-bg.jpg",
+            altText: "juztmirrors 18 inch Custom Quote Convex Mirror with red rim and personalised text",
+          },
+        },
+      ],
+    },
+    variants: {
+      edges: [
+        {
+          node: {
+            id: "gid://shopify/ProductVariant/51037139435794",
+            title: "18 in diameter / Custom Rim",
+            availableForSale: true,
+            selectedOptions: [
+              { name: "Size", value: "18 in" },
+            ],
+            price: { amount: "1499", currencyCode: "INR" },
+          },
+        },
+      ],
+    },
+  },
+  {
+    id: "gid://shopify/Product/9729747190028",
+    title: "Instagram Custom Mirror",
+    handle: "instagram-custom-mirror",
+    description: "Made for your feed—your own handle at the top, your reflection in the post, sized at 4 × 2 ft.",
+    availableForSale: true,
+    productType: "The Custom Edit",
+    tags: ["Custom", "Full Length", "The Custom Edit"],
+    priceRange: {
+      minVariantPrice: { amount: "2999", currencyCode: "INR" },
+      maxVariantPrice: { amount: "2999", currencyCode: "INR" },
+    },
+    compareAtPriceRange: null,
+    images: {
+      edges: [
+        {
+          node: {
+            url: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=80",
+            altText: "juztmirrors 4x2 ft Instagram Custom Mirror with personalised handle header in a cafe",
+          },
+        },
+      ],
+    },
+    variants: {
+      edges: [
+        {
+          node: {
+            id: "gid://shopify/ProductVariant/51037139435795",
+            title: "4 × 2 ft (48 × 24 in) / Custom @Handle",
             availableForSale: true,
             selectedOptions: [
               { name: "Size", value: "48 × 24 inches" },
-              { name: "Finish", value: "Silver Chrome" },
             ],
-            price: { amount: "2799", currencyCode: "INR" },
-            compareAtPrice: { amount: "3799", currencyCode: "INR" },
+            price: { amount: "2999", currencyCode: "INR" },
           },
         },
       ],

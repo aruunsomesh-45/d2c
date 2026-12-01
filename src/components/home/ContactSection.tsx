@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { Mail, MessageSquare, MapPin, Sparkles } from "lucide-react";
+import { Mail, MessageSquare, MapPin } from "lucide-react";
 import { OneQuestionFlow } from "@/components/contact/OneQuestionFlow";
 import { InstagramIcon } from "@/components/icons/InstagramIcon";
 
@@ -14,12 +14,8 @@ export function ContactSection() {
           {/* Info Side */}
           <div className="lg:col-span-5 space-y-6 sm:space-y-8">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1B1717]/5 border border-[#1B1717]/15 text-[11px] sm:text-xs font-sans text-[#810100] mb-3 tracking-widest uppercase font-semibold">
-                <Sparkles className="w-3.5 h-3.5 text-[#810100]" />
-                <span>STUDIO CONCIERGE &amp; COMMISSIONS</span>
-              </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-semibold tracking-tight text-[#1B1717] leading-tight">
-                Let&apos;s Build Your Dream Reflection<span className="text-[#810100]">.</span>
+                Let&apos;s Build Your Dream Reflection
               </h2>
               <p className="mt-3 text-sm sm:text-base text-[#5D5552] font-sans font-normal leading-relaxed">
                 Whether you want a custom dimension pop silhouette for your cafe, need personalized wedding mirror guestbooks, or have questions regarding ongoing orders — our design studio responds within 24 hours.
@@ -29,7 +25,6 @@ export function ContactSection() {
             {/* Dedicated Custom Mirror Option Card */}
             <div className="p-5 sm:p-6 rounded-2xl bg-[#F5F3E9] border border-[#C9C4B5] shadow-xs relative overflow-hidden">
               <div className="flex items-center gap-2 text-[#810100] text-xs font-mono uppercase tracking-wider font-bold mb-2">
-                <Sparkles className="w-4 h-4 text-[#810100]" />
                 <span>Bespoke Custom Mirror Studio</span>
               </div>
               <h3 className="text-base sm:text-lg font-serif font-bold text-[#1B1717] mb-1.5">
@@ -40,19 +35,19 @@ export function ContactSection() {
               </p>
               <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-[#1B1717]">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#810100]" />
+                  <span className="text-[#810100] font-bold">—</span>
                   <span>Any Size: 12&quot; to 72&quot;</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#810100]" />
+                  <span className="text-[#810100] font-bold">—</span>
                   <span>Custom Shapes &amp; Vectors</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#810100]" />
+                  <span className="text-[#810100] font-bold">—</span>
                   <span>Matte, Tinted &amp; Neon Rims</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#810100]" />
+                  <span className="text-[#810100] font-bold">—</span>
                   <span>24h 3D CAD Mockup</span>
                 </div>
               </div>
@@ -109,6 +104,7 @@ export function ContactSection() {
                     alt="LinkedIn"
                     width={20}
                     height={20}
+                    suppressHydrationWarning
                     className="w-4 h-4 object-contain rounded-xs transition-transform group-hover:scale-110"
                   />
                   <span className="font-medium">LinkedIn</span>
@@ -126,26 +122,10 @@ export function ContactSection() {
                     alt="Reddit"
                     width={20}
                     height={20}
+                    suppressHydrationWarning
                     className="w-4 h-4 object-contain rounded-full transition-transform group-hover:scale-110"
                   />
                   <span className="font-medium">Reddit</span>
-                </a>
-
-                <a
-                  href="https://threads.net"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2 text-[#5D5552] hover:text-[#810100] transition-colors text-xs font-sans group cursor-pointer"
-                  aria-label="JuztMirrors on Threads"
-                >
-                  <Image
-                    src="/icons/threads.png"
-                    alt="Threads"
-                    width={20}
-                    height={20}
-                    className="w-4 h-4 object-contain rounded-xs transition-transform group-hover:scale-110"
-                  />
-                  <span className="font-medium">Threads</span>
                 </a>
 
                 <a

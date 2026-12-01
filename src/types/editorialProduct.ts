@@ -15,12 +15,22 @@ export interface EditorialProduct {
   title: string;
   subtitle?: string;
   description: string;
+  shortDescription?: string;
+  designStory?: string;
+  sku?: string;
+  isPriceTba?: boolean;
+  metaTitle?: string;
+  metaDescription?: string;
   sellingPrice: number;
   originalPrice: number | null;
   currency: string;
   images: {
     url: string;
     altText: string;
+    /** Crop applied when the slot reuses one of the product's own photos (1 = full frame). */
+    zoom?: number;
+    /** object-position for the crop, e.g. "30% 40%". */
+    focus?: string;
   }[];
   mainImage: {
     url: string;
@@ -41,6 +51,20 @@ export interface EditorialProduct {
   stock: number;
   garmentDetails: string[];
   washCare: string[];
+  inTheBox?: string[];
+  dimensionsText?: string;
+  materialText?: string;
+  finishText?: string;
+  customInputLabel?: string;
+  customInputPlaceholder?: string;
+  shippingNote?: string;
+  returnsNote?: string;
+  userManual?: {
+    beforeMounting: string;
+    mounting: string;
+    care: string;
+  };
+  faqs?: { q: string; a: string }[];
   relatedProducts: {
     id: string;
     slug: string;

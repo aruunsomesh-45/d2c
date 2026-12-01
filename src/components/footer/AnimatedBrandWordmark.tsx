@@ -11,10 +11,10 @@ export function AnimatedBrandWordmark() {
     >
       <Link
         href="/"
-        className="block w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC928] cursor-pointer group text-center relative z-10"
+        className="block w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#810100] cursor-pointer group text-center relative z-10"
       >
         <div
-          className="w-full text-center font-sans uppercase text-[#FFC928] transition-colors duration-300 group-hover:text-[#EDEBDD]"
+          className="w-full text-center font-sans uppercase text-glassy-large transition-all duration-300 group-hover:scale-[1.01]"
           style={{
             fontSize: "clamp(48px, 11vw, 180px)",
             fontWeight: "700",

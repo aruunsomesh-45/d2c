@@ -19,6 +19,12 @@
   --color-grayscale-11: #646464;
   --color-grayscale-12: #18181b;
   --color-green-9: #16a34a;
+
+  /* shadcn UI compatibility tokens */
+  --color-border: #C9C4B5;
+  --color-background: #EDEBDD;
+  --color-foreground: #1B1717;
+  --color-muted-foreground: #5D5552;
 }
 
 :root {
@@ -78,37 +84,15 @@ body {
 h1, h2, h3, h4, h5, h6 {
   color: inherit;
   font-family: var(--font-display), "Playfair Display", Georgia, serif;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 .font-sans {
   font-family: var(--font-sans), "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-.font-devanagari {
-  font-family: var(--font-devanagari), "Noto Sans Devanagari", sans-serif;
-}
-
-/* Localized typography: adjust line-height for Devanagari glyphs */
-:lang(hi) {
-  font-family: var(--font-devanagari), var(--font-sans), sans-serif;
-}
-
-:lang(hi) h1,
-:lang(hi) h2,
-:lang(hi) h3,
-:lang(hi) h4,
-:lang(hi) h5,
-:lang(hi) h6 {
-  line-height: 1.25;
-}
-
-:lang(hi) p,
-:lang(hi) span,
-:lang(hi) a,
-:lang(hi) button,
-:lang(hi) input,
-:lang(hi) textarea {
-  line-height: 1.5;
 }
 
 /* Lenis Smooth Scroll System */
@@ -134,7 +118,6 @@ html.lenis body {
 }
 
 /* Section Rendering Performance Optimization */
-#reviews,
 #faq,
 #contact {
   content-visibility: auto;
@@ -170,70 +153,58 @@ html.lenis body {
 }
 
 /* Glassmorphism & UI Button System */
-.btn-glass {
-  position: relative;
-  background: #1C1D20;
-  color: #F2F4F1;
-  border: 1px solid #1C1D20;
-  box-shadow: 0 4px 16px 0 rgba(28, 29, 32, 0.2);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+/* Glassy Mirror Text Effect */
+.text-glassy {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(237, 235, 221, 0.65) 25%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 255, 255, 0.4) 75%,
+    rgba(237, 235, 221, 0.85) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.25))
+          drop-shadow(0 0 1px rgba(255, 255, 255, 0.6));
+  transition: filter 0.3s ease, opacity 0.3s ease;
 }
 
-.btn-glass:hover {
-  background: #FFC928;
-  color: #1C1D20;
-  border-color: #FFC928;
-  box-shadow: 0 6px 20px 0 rgba(255, 201, 40, 0.35);
-  transform: translateY(-2px);
+.text-glassy:hover {
+  filter: drop-shadow(0 3px 14px rgba(255, 255, 255, 0.45))
+          drop-shadow(0 0 2px rgba(255, 255, 255, 0.85));
 }
 
-.btn-glass:active {
-  transform: translateY(0);
+.text-glassy-large {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.3) 45%,
+    rgba(255, 255, 255, 0.75) 70%,
+    rgba(255, 255, 255, 0.15) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 4px 20px rgba(255, 255, 255, 0.18))
+          drop-shadow(0 0 1px rgba(255, 255, 255, 0.4));
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.btn-glass-light {
-  position: relative;
-  background: #F2F4F1;
-  color: #1C1D20;
-  border: 1px solid #C5B99F;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-glass-light:hover {
-  background: #FFC928;
-  color: #1C1D20;
-  border-color: #FFC928;
-  transform: translateY(-2px);
-}
-
-.btn-glass-accent {
-  position: relative;
-  background: #FFC928;
-  color: #1C1D20;
-  border: 1px solid #FFC928;
-  font-weight: 700;
-  box-shadow: 0 4px 16px 0 rgba(255, 201, 40, 0.25);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-glass-accent:hover {
-  background: #1C1D20;
-  color: #FFC928;
-  border-color: #1C1D20;
-  transform: translateY(-2px);
-}
-
-.btn-glass-convex {
-  position: relative;
-  background: #F2F4F1;
-  border: 1px solid #C5B99F;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.btn-glass-convex:hover {
-  background: #FFC928;
-  border-color: #FFC928;
-  transform: translateY(-2px);
+.text-glassy-large:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 255, 255, 0.55) 45%,
+    rgba(255, 255, 255, 0.9) 70%,
+    rgba(255, 255, 255, 0.3) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 6px 30px rgba(255, 255, 255, 0.35))
+          drop-shadow(0 0 2px rgba(255, 255, 255, 0.8));
 }
 
 html,

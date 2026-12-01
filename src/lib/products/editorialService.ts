@@ -1,6 +1,7 @@
 import { getProducts, getProductByHandle } from "@/lib/shopify/products";
 import { ShopifyProduct } from "@/types/shopify";
 import { EditorialProduct, EditorialVariant } from "@/types/editorialProduct";
+import { getProductPageSpec } from "./productPageSpecs";
 
 // Editorial fallback photography for mirrors with fewer than 4 images
 const EDITORIAL_LIFESTYLE_ASSETS: Record<string, string[]> = {
@@ -26,6 +27,42 @@ const EDITORIAL_LIFESTYLE_ASSETS: Record<string, string[]> = {
     "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=1600&q=85",
   ],
 };
+
+// Crops used when a slot repeats one of the product's own photos. Each repeat is zoomed and
+// framed differently, so it reads as a new detail shot instead of a duplicate.
+const SLOT_ZOOMS = [1, 1.25, 1.4, 1.15, 1.3];
+const SLOT_FOCUS = ["50% 50%", "25% 35%", "75% 65%", "50% 20%", "20% 75%"];
+
+type GallerySource = { url: string; altText: string };
+
+/**
+ * Returns exactly 5 gallery slots. Uses the product's own photos first; if there are fewer than 5,
+ * repeats them with a zoom and crop. Only a product with no photos at all uses the generic fallback.
+ */
+function fillGallerySlots(own: GallerySource[], title: string): EditorialProduct["images"] {
+  if (own.length >= 5) return own.map((img) => ({ ...img }));
+
+  if (own.length === 0) {
+    const bank = EDITORIAL_LIFESTYLE_ASSETS.default;
+    return Array.from({ length: 5 }, (_, i) => ({
+      url: bank[i % bank.length],
+      altText: `${title} editorial detail ${i + 1}`,
+    }));
+  }
+
+  const slots: EditorialProduct["images"] = own.map((img) => ({ ...img, zoom: 1, focus: "50% 50%" }));
+  while (slots.length < 5) {
+    const k = slots.length;
+    const src = own[k % own.length];
+    slots.push({
+      url: src.url,
+      altText: `${title} detail view ${k + 1}`,
+      zoom: SLOT_ZOOMS[k % SLOT_ZOOMS.length],
+      focus: SLOT_FOCUS[k % SLOT_FOCUS.length],
+    });
+  }
+  return slots;
+}
 
 export async function getEditorialProduct(handleOrId: string): Promise<EditorialProduct | null> {
   const allProducts = await getProducts(30);
@@ -58,17 +95,9 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
     altText: e.node.altText || rawProduct!.title,
   }));
 
-  // Ensure at least 4 images for the editorial layout
-  const lifestyleBank = EDITORIAL_LIFESTYLE_ASSETS[rawProduct.handle] || EDITORIAL_LIFESTYLE_ASSETS.default;
-  const mergedImages = [...rawImages];
-  let fillerIdx = 0;
-  while (mergedImages.length < 4) {
-    mergedImages.push({
-      url: lifestyleBank[fillerIdx % lifestyleBank.length],
-      altText: `${rawProduct.title} editorial detail ${mergedImages.length + 1}`,
-    });
-    fillerIdx++;
-  }
+  // The editorial layout needs 5 slots (1 main + 4 supporting). Missing slots are filled with
+  // zoomed, re-cropped copies of the product's OWN photos, never with unrelated stock images.
+  const mergedImages = fillGallerySlots(rawImages, rawProduct.title);
 
   // Parse variants
   const variants: EditorialVariant[] = rawProduct.variants.edges.map((e, idx) => {
@@ -82,7 +111,10 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
       title: v.title,
       size: parsedSize,
       price: Math.round(parseFloat(v.price.amount)),
-      compareAtPrice: v.compareAtPrice ? Math.round(parseFloat(v.compareAtPrice.amount)) : null,
+      compareAtPrice:
+        v.compareAtPrice && parseFloat(v.compareAtPrice.amount) > 0
+          ? Math.round(parseFloat(v.compareAtPrice.amount))
+          : null,
       currency: v.price.currencyCode || "INR",
       available: v.availableForSale,
     };
@@ -97,11 +129,13 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
   }));
 
   const sellingPrice = variants.length > 0 ? variants[0].price : Math.round(parseFloat(rawProduct.priceRange.minVariantPrice.amount));
-  const originalPrice = variants.length > 0 && variants[0].compareAtPrice
-    ? variants[0].compareAtPrice
-    : rawProduct.compareAtPriceRange
-    ? Math.round(parseFloat(rawProduct.compareAtPriceRange.minVariantPrice.amount))
-    : null;
+  const originalPrice =
+    variants.length > 0 && variants[0].compareAtPrice
+      ? variants[0].compareAtPrice
+      : rawProduct.compareAtPriceRange &&
+        parseFloat(rawProduct.compareAtPriceRange.minVariantPrice.amount) > 0
+      ? Math.round(parseFloat(rawProduct.compareAtPriceRange.minVariantPrice.amount))
+      : null;
 
   // Curate related products (3 products excluding current)
   const relatedList = allProducts
@@ -146,26 +180,53 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
         "Peel protective transport film only after mounting on the wall.",
       ];
 
-  const editorialImage = mergedImages[mergedImages.length - 1] || mergedImages[0];
+  const spec = getProductPageSpec(rawProduct.handle);
+  const isPriceTba =
+    sellingPrice <= 0 ||
+    Boolean(spec?.isPriceTba) ||
+    Boolean(rawProduct.tags?.includes("Price TBA"));
+
+  // The landscape banner shows the product's own photo, not a filler slot.
+  const editorialImage = rawImages[1] || rawImages[0] || mergedImages[0];
 
   return {
     id: rawProduct.id,
     slug: rawProduct.handle,
-    title: rawProduct.title,
-    subtitle: rawProduct.subtitle || rawProduct.productType || "Acrylic wall decor | Made in India",
-    description: rawProduct.description,
+    title: spec?.title || rawProduct.title,
+    subtitle: spec?.collection || rawProduct.subtitle || rawProduct.productType || "Acrylic wall decor | Made in India",
+    description: spec?.shortDescription || rawProduct.description,
+    shortDescription: spec?.shortDescription,
+    designStory: spec?.designStory || rawProduct.description,
+    sku: spec?.sku,
+    isPriceTba,
+    metaTitle: spec?.metaTitle,
+    metaDescription: spec?.metaDescription,
     sellingPrice,
     originalPrice,
     currency: rawProduct.priceRange.minVariantPrice.currencyCode || "INR",
-    images: mergedImages,
-    mainImage: mergedImages[0],
+    images: mergedImages.map((img, i) =>
+      i === 0 && spec?.imageAltText ? { ...img, altText: spec.imageAltText } : img
+    ),
+    mainImage: spec?.imageAltText
+      ? { ...mergedImages[0], altText: spec.imageAltText }
+      : mergedImages[0],
     editorialImage,
-    category: rawProduct.productType || "Contemporary Mirror",
+    category: spec?.collection || rawProduct.productType || "Contemporary Mirror",
     variants,
     sizes,
     stock: rawProduct.availableForSale ? 12 : 0,
     garmentDetails,
     washCare,
+    inTheBox: spec?.inTheBox,
+    dimensionsText: spec?.dimensions,
+    materialText: spec?.material,
+    finishText: spec?.finish,
+    customInputLabel: spec?.customInputLabel,
+    customInputPlaceholder: spec?.customInputPlaceholder,
+    shippingNote: spec?.shippingNote,
+    returnsNote: spec?.returnsNote,
+    userManual: spec?.userManual,
+    faqs: spec?.faqs,
     relatedProducts: relatedList,
     availability: rawProduct.availableForSale,
   };

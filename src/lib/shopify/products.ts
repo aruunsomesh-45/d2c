@@ -1,7 +1,26 @@
 import { shopifyFetch } from "./client";
-import { GET_PRODUCTS_QUERY, GET_PRODUCT_BY_HANDLE_QUERY, GET_COLLECTION_PRODUCTS_QUERY } from "./queries";
+import {
+  GET_PRODUCTS_QUERY,
+  GET_PRODUCT_BY_HANDLE_QUERY,
+  GET_COLLECTIONS_QUERY,
+  GET_COLLECTION_PRODUCTS_QUERY,
+} from "./queries";
 import { ShopifyProduct } from "@/types/shopify";
-import { MOCK_PRODUCTS } from "../mockData";
+
+export interface ShopifyCollectionSummary {
+  id: string;
+  title: string;
+  handle: string;
+  description: string;
+  image: {
+    url: string;
+    altText: string | null;
+  } | null;
+}
+
+// Shopify is the only source of products. The Storefront API returns only products that are
+// Active and published to this channel, so drafts and unpublished items never reach the site.
+// There is no mock catalog fallback: if a product is not in Shopify, it is not shown.
 
 export async function getProducts(limit: number = 20): Promise<ShopifyProduct[]> {
   try {
@@ -17,20 +36,10 @@ export async function getProducts(limit: number = 20): Promise<ShopifyProduct[]>
       revalidate: 60,
     });
 
-    const liveProducts = res.data?.products?.edges?.map((e) => e.node) || [];
-
-    if (liveProducts.length > 0) {
-      // Merge live products with mock products so the catalog has full variety
-      // Live products come first
-      const liveHandles = new Set(liveProducts.map((p) => p.handle));
-      const remainingMock = MOCK_PRODUCTS.filter((p) => !liveHandles.has(p.handle));
-      return [...liveProducts, ...remainingMock];
-    }
-
-    return MOCK_PRODUCTS;
+    return res.data?.products?.edges?.map((e) => e.node) || [];
   } catch (error) {
-    console.warn("Shopify fetch failed, falling back to cached catalog:", error);
-    return MOCK_PRODUCTS;
+    console.warn("Shopify product fetch failed:", error);
+    return [];
   }
 }
 
@@ -44,21 +53,41 @@ export async function getProductByHandle(handle: string): Promise<ShopifyProduct
       revalidate: 60,
     });
 
-    if (res.data?.product) {
-      return res.data.product;
-    }
+    return res.data?.product ?? null;
   } catch (error) {
     console.warn(`Shopify fetch for handle "${handle}" failed:`, error);
+    return null;
   }
+}
 
-  // Fallback to mock product
-  const mock = MOCK_PRODUCTS.find((p) => p.handle === handle);
-  return mock || null;
+export async function getCollections(limit: number = 10): Promise<ShopifyCollectionSummary[]> {
+  try {
+    const res = await shopifyFetch<{
+      collections: {
+        edges: {
+          node: ShopifyCollectionSummary;
+        }[];
+      };
+    }>({
+      query: GET_COLLECTIONS_QUERY,
+      variables: { first: limit },
+      revalidate: 60,
+    });
+
+    const edges = res.data?.collections?.edges ?? [];
+    return edges
+      .map((e) => e.node)
+      .filter((c) => c.handle !== "frontpage");
+  } catch (error) {
+    console.warn("Shopify collections fetch failed:", error);
+    return [];
+  }
 }
 
 export async function getCollectionProducts(handle: string): Promise<{
   title: string;
   description: string;
+  image: { url: string; altText: string | null } | null;
   products: ShopifyProduct[];
 }> {
   try {
@@ -66,6 +95,7 @@ export async function getCollectionProducts(handle: string): Promise<{
       collection: {
         title: string;
         description: string;
+        image: { url: string; altText: string | null } | null;
         products: {
           edges: {
             node: ShopifyProduct;
@@ -82,6 +112,7 @@ export async function getCollectionProducts(handle: string): Promise<{
       return {
         title: res.data.collection.title,
         description: res.data.collection.description,
+        image: res.data.collection.image,
         products: res.data.collection.products.edges.map((e) => e.node),
       };
     }
@@ -89,11 +120,11 @@ export async function getCollectionProducts(handle: string): Promise<{
     console.warn(`Shopify fetch for collection "${handle}" failed:`, error);
   }
 
-  // Fallback filter
-  const all = await getProducts();
+  // Collection not found in Shopify: show an empty page under a readable title, not other products.
   return {
     title: handle.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-    description: "Curated architectural mirrors engineered from high-grade reflective acrylic.",
-    products: all,
+    description: "",
+    image: null,
+    products: [],
   };
 }

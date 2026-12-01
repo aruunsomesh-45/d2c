@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, Check, Tag, Sparkles, RefreshCw } from "lucide-react";
+import { ArrowRight, Check, Tag, Sliders, RefreshCw } from "lucide-react";
 
 export function FooterNewsletter() {
   const [activeTab, setActiveTab] = useState<"voucher" | "custom">("voucher");
@@ -86,7 +86,7 @@ export function FooterNewsletter() {
               : "bg-white/[0.05] text-neutral-400 hover:text-white hover:bg-white/[0.1] border border-white/10"
           }`}
         >
-          <Sparkles className="w-3.5 h-3.5" />
+          <Sliders className="w-3.5 h-3.5" />
           <span>Custom Mirror Commission</span>
         </button>
       </div>
@@ -124,7 +124,7 @@ export function FooterNewsletter() {
                     placeholder="Enter your email address"
                     required
                     aria-label="Email address for voucher"
-                    className="w-full bg-white/[0.05] border border-white/15 text-white text-xs sm:text-sm px-4 py-3 rounded-xl focus:outline-none focus:border-[#FFC928] focus:ring-1 focus:ring-[#FFC928] placeholder-neutral-500 font-sans transition-all backdrop-blur-md"
+                    className="w-full bg-white/[0.05] border border-white/15 text-white text-base sm:text-sm px-4 py-3 rounded-xl focus:outline-none focus:border-[#FFC928] focus:ring-1 focus:ring-[#FFC928] placeholder-neutral-500 font-sans transition-all backdrop-blur-md"
                   />
                 </div>
 

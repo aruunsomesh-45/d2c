@@ -9,6 +9,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
     }
 
+    // Validate every line before it reaches Shopify: a Shopify variant ID and a sensible quantity.
+    const validLines = items.every(
+      (i: { merchandiseId?: unknown; quantity?: unknown }) =>
+        typeof i?.merchandiseId === "string" &&
+        /^gid:\/\/shopify\/ProductVariant\/\d+$/.test(i.merchandiseId) &&
+        Number.isInteger(i.quantity) &&
+        (i.quantity as number) >= 1 &&
+        (i.quantity as number) <= 50
+    );
+    if (!validLines) {
+      return NextResponse.json({ error: "Invalid cart item" }, { status: 400 });
+    }
+
     const shopifyCart = await createShopifyCart(items);
 
     if (shopifyCart?.checkoutUrl) {
@@ -18,23 +31,11 @@ export async function POST(req: Request) {
       });
     }
 
-    // If Shopify checkout creation failed (e.g. variants not yet synced or out of stock),
-    // provide fallback checkout URL pattern for Shopify
-    const storeDomain = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN || "qwqrk9-d0.myshopify.com";
-    const lineParams = items
-      .map((item) => {
-        const idParts = item.merchandiseId.split("/");
-        const id = idParts[idParts.length - 1];
-        return `${id}:${item.quantity}`;
-      })
-      .join(",");
-
-    const directCheckoutUrl = `https://${storeDomain}/cart/${lineParams}`;
-
-    return NextResponse.json({
-      checkoutUrl: directCheckoutUrl,
-      fallback: true,
-    });
+    // No guessed checkout link: a fallback URL leads to a dead page. Tell the client plainly instead.
+    return NextResponse.json(
+      { error: "We could not start checkout just now. Please try again in a moment." },
+      { status: 502 }
+    );
   } catch (error) {
     console.error("API /api/checkout error:", error);
     return NextResponse.json(

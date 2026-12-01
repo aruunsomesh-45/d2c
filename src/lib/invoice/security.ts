@@ -1,9 +1,13 @@
 import crypto from "crypto";
 
-const DEFAULT_SECRET =
-  process.env.INVOICE_SECURITY_SECRET ||
-  process.env.REVALIDATION_SECRET_TOKEN ||
-  "juztmirrors_default_invoice_hmac_secret_2026";
+/**
+ * Signing secret for invoice tokens. There is deliberately NO built-in fallback: if the secret is missing,
+ * tokens cannot be created or verified (fail closed). Set INVOICE_SECURITY_SECRET in the environment.
+ */
+function getInvoiceSecret(): string | null {
+  const secret = process.env.INVOICE_SECURITY_SECRET;
+  return secret && secret.length >= 32 ? secret : null;
+}
 
 /**
  * Generate a cryptographically signed, expiring access token for an invoice.
@@ -14,6 +18,10 @@ export function generateInvoiceAccessToken(
   shopifyOrderId: string,
   expiryDays: number = 30
 ): { token: string; expiresAt: string } {
+  const secret = getInvoiceSecret();
+  if (!secret) {
+    throw new Error("INVOICE_SECURITY_SECRET is not configured (must be at least 32 characters)");
+  }
   const expiresAtMs = Date.now() + expiryDays * 24 * 60 * 60 * 1000;
   const expiresAt = new Date(expiresAtMs).toISOString();
 
@@ -24,10 +32,7 @@ export function generateInvoiceAccessToken(
   });
 
   const payloadB64 = Buffer.from(payload).toString("base64url");
-  const signature = crypto
-    .createHmac("sha256", DEFAULT_SECRET)
-    .update(payloadB64)
-    .digest("base64url");
+  const signature = crypto.createHmac("sha256", secret).update(payloadB64).digest("base64url");
 
   return {
     token: `${payloadB64}.${signature}`,
@@ -53,11 +58,13 @@ export function verifyInvoiceAccessToken(
 
   const [payloadB64, signature] = parts;
 
+  const secret = getInvoiceSecret();
+  if (!secret) {
+    return { isValid: false, reason: "Invoice access is not configured." };
+  }
+
   // Verify HMAC signature with timing-safe comparison
-  const expectedSignature = crypto
-    .createHmac("sha256", DEFAULT_SECRET)
-    .update(payloadB64)
-    .digest("base64url");
+  const expectedSignature = crypto.createHmac("sha256", secret).update(payloadB64).digest("base64url");
 
   const sigBuf = Buffer.from(signature);
   const expBuf = Buffer.from(expectedSignature);
@@ -104,7 +111,8 @@ export function verifyShopifyWebhookHmac(
 ): boolean {
   if (!hmacHeader) return false;
 
-  const webhookSecret = secret || process.env.SHOPIFY_WEBHOOK_SECRET || DEFAULT_SECRET;
+  const webhookSecret = secret || process.env.SHOPIFY_WEBHOOK_SECRET;
+  if (!webhookSecret) return false; // fail closed: no secret means no request can be verified
 
   const calculatedHmac = crypto
     .createHmac("sha256", webhookSecret)

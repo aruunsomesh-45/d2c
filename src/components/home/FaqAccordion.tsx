@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, HelpCircle } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 export function FaqAccordion() {
   // Allow independent toggling of questions
@@ -55,12 +55,8 @@ export function FaqAccordion() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-10 sm:mb-14">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1B1717]/5 border border-[#1B1717]/15 text-[11px] sm:text-xs font-sans text-[#810100] mb-3 tracking-widest uppercase font-semibold">
-            <HelpCircle className="w-3.5 h-3.5 text-[#810100]" />
-            <span>MOUNTING &amp; CARE GUIDE</span>
-          </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-semibold tracking-tight text-[#1B1717]">
-            Frequently Asked Questions<span className="text-[#810100]">.</span>
+            Frequently Asked Questions
           </h2>
         </div>
 

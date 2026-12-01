@@ -45,24 +45,24 @@ export default async function InvoiceDetailPage({ params, searchParams }: Invoic
   // If unauthorized: render strict, secure access verification screen
   if (!auth.isValid) {
     return (
-      <main className="min-h-screen bg-[#F5F6F4] flex items-center justify-center p-4 sm:p-6 font-sans">
-        <div className="max-w-md w-full bg-white rounded-2xl border border-neutral-200/90 p-6 sm:p-8 shadow-sm text-center space-y-5">
-          <div className="w-12 h-12 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto text-amber-700">
-            <ShieldAlert className="w-6 h-6" />
+      <main className="min-h-screen bg-[#EDEBDD] text-[#1B1717] flex items-center justify-center p-4 sm:p-6 font-sans">
+        <div className="max-w-md w-full bg-[#F5F3E9] rounded-2xl border border-[#C9C4B5] p-6 sm:p-8 shadow-sm text-center space-y-5">
+          <div className="w-12 h-12 rounded-full bg-[#810100]/10 border border-[#810100]/30 flex items-center justify-center mx-auto text-[#810100]">
+            <ShieldAlert className="w-6 h-6 text-[#810100]" />
           </div>
 
           <div className="space-y-1.5">
-            <h1 className="text-xl font-serif text-neutral-900 tracking-tight">
+            <h1 className="text-xl font-serif text-[#1B1717] tracking-tight">
               Invoice Access Verification Required
             </h1>
-            <p className="text-xs text-neutral-600 leading-relaxed">
+            <p className="text-xs text-[#5D5552] leading-relaxed">
               Tax invoices contain sensitive customer data, GSTINs, and billing addresses. To protect your privacy, access requires a valid, expiring security token.
             </p>
           </div>
 
-          <div className="p-3.5 bg-neutral-50 rounded-xl border border-neutral-200 text-left text-xs space-y-1 text-neutral-700">
-            <p className="font-semibold text-neutral-900">Reason: {auth.reason || "Missing access token"}</p>
-            <p className="text-neutral-500">
+          <div className="p-3.5 bg-[#EDEBDD] rounded-xl border border-[#C9C4B5] text-left text-xs space-y-1 text-[#1B1717]">
+            <p className="font-semibold text-[#1B1717]">Reason: {auth.reason || "Missing access token"}</p>
+            <p className="text-[#5D5552]">
               Please click the direct invoice link sent to your registered checkout email, or access it from your order confirmation screen.
             </p>
           </div>
@@ -70,13 +70,13 @@ export default async function InvoiceDetailPage({ params, searchParams }: Invoic
           <div className="space-y-2 pt-2">
             <Link
               href="/order-confirmation"
-              className="block w-full py-2.5 px-4 bg-neutral-900 hover:bg-neutral-800 text-white rounded-lg text-xs font-medium transition-colors"
+              className="block w-full py-2.5 px-4 bg-[#810100] hover:bg-[#630000] text-[#EDEBDD] rounded-lg text-xs font-semibold transition-colors"
             >
               Go to Order Confirmation
             </Link>
             <Link
               href="/"
-              className="block w-full py-2 text-xs text-neutral-500 hover:text-neutral-800 transition-colors"
+              className="block w-full py-2 text-xs text-[#5D5552] hover:text-[#810100] transition-colors"
             >
               Return to Storefront
             </Link>
@@ -89,14 +89,14 @@ export default async function InvoiceDetailPage({ params, searchParams }: Invoic
   const downloadUrl = `/api/invoice/${invoice.id}/download?token=${invoice.securityToken}`;
 
   return (
-    <div className="min-h-screen bg-[#F5F6F4] text-neutral-900 font-sans py-6 sm:py-12 px-3 sm:px-6 print:bg-white print:p-0">
+    <div className="min-h-screen bg-[#EDEBDD] text-[#1B1717] font-sans py-6 sm:py-12 px-3 sm:px-6 print:bg-white print:p-0">
       {/* Screen-Only Action Header */}
       <InvoiceActions invoiceNumber={invoice.invoiceNumber} downloadUrl={downloadUrl} />
 
       {/* The Printable A4 Invoice Document Card */}
       <main
         id="invoice-document"
-        className="w-full max-w-4xl mx-auto bg-white border border-neutral-200/90 rounded-2xl shadow-sm p-6 sm:p-12 print:border-none print:shadow-none print:p-0 print:max-w-none print:rounded-none"
+        className="w-full max-w-4xl mx-auto bg-[#F5F3E9] border border-[#C9C4B5] rounded-2xl shadow-sm p-6 sm:p-12 print:bg-white print:border-none print:shadow-none print:p-0 print:max-w-none print:rounded-none"
       >
         {/* Document Header */}
         <header className="border-b-2 border-neutral-950 pb-6 mb-8 flex flex-col sm:flex-row justify-between items-start gap-6">
@@ -143,22 +143,22 @@ export default async function InvoiceDetailPage({ params, searchParams }: Invoic
               </p>
             </div>
 
-            {/* Financial Status Pill with Discipline Green Accent */}
-            <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border">
+            {/* Financial Status Badge */}
+            <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-xs text-xs font-semibold uppercase tracking-wider border">
               {invoice.financialStatus === "paid" && (
-                <span className="flex items-center gap-1.5 text-[#00A86B] bg-[#E6F7F0] border-[#00A86B]/30 px-2.5 py-0.5 rounded-full">
+                <span className="flex items-center gap-1.5 text-[#00A86B] bg-[#E6F7F0] border-[#00A86B]/30 px-2.5 py-0.5 rounded-xs">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Payment Settled</span>
                 </span>
               )}
               {invoice.financialStatus === "partially_refunded" && (
-                <span className="flex items-center gap-1.5 text-amber-700 bg-amber-50 border-amber-300 px-2.5 py-0.5 rounded-full">
+                <span className="flex items-center gap-1.5 text-amber-700 bg-amber-50 border-amber-300 px-2.5 py-0.5 rounded-xs">
                   <AlertCircle className="w-3.5 h-3.5" />
                   <span>Partially Refunded (Credit Note Attached)</span>
                 </span>
               )}
               {invoice.financialStatus === "pending" && (
-                <span className="flex items-center gap-1.5 text-neutral-700 bg-neutral-100 border-neutral-300 px-2.5 py-0.5 rounded-full">
+                <span className="flex items-center gap-1.5 text-neutral-700 bg-neutral-100 border-neutral-300 px-2.5 py-0.5 rounded-xs">
                   <HelpCircle className="w-3.5 h-3.5" />
                   <span>Payment Pending</span>
                 </span>

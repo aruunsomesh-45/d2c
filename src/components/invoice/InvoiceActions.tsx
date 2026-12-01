@@ -25,10 +25,10 @@ export function InvoiceActions({ invoiceNumber, downloadUrl }: InvoiceActionsPro
   };
 
   return (
-    <div className="print:hidden w-full max-w-4xl mx-auto mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 py-3 px-4 sm:px-6 bg-white/90 backdrop-blur-md border border-neutral-200/90 rounded-2xl shadow-xs">
+    <div className="print:hidden w-full max-w-4xl mx-auto mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 py-3 px-4 sm:px-6 bg-[#F5F3E9] border border-[#C9C4B5] rounded-2xl shadow-xs">
       <Link
         href="/order-confirmation"
-        className="inline-flex items-center gap-1.5 text-xs text-neutral-600 hover:text-neutral-950 font-medium transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs text-[#5D5552] hover:text-[#810100] font-medium transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         <span>Back to Order</span>
@@ -37,16 +37,16 @@ export function InvoiceActions({ invoiceNumber, downloadUrl }: InvoiceActionsPro
       <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
         <button
           onClick={handleShare}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-neutral-700 bg-neutral-100 hover:bg-neutral-200/80 rounded-lg transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1B1717] bg-[#EDEBDD] hover:bg-[#F5F3E9] border border-[#C9C4B5] rounded-lg transition-colors cursor-pointer"
         >
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-[#00A86B]" />
-              <span className="text-[#00A86B]">Link Copied</span>
+              <Check className="w-3.5 h-3.5 text-[#810100]" />
+              <span className="text-[#810100] font-semibold">Link Copied</span>
             </>
           ) : (
             <>
-              <Share2 className="w-3.5 h-3.5" />
+              <Share2 className="w-3.5 h-3.5 text-[#5D5552]" />
               <span>Share Link</span>
             </>
           )}
@@ -56,15 +56,15 @@ export function InvoiceActions({ invoiceNumber, downloadUrl }: InvoiceActionsPro
           href={downloadUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-neutral-700 bg-neutral-100 hover:bg-neutral-200/80 rounded-lg transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1B1717] bg-[#EDEBDD] hover:bg-[#F5F3E9] border border-[#C9C4B5] rounded-lg transition-colors"
         >
-          <Download className="w-3.5 h-3.5" />
+          <Download className="w-3.5 h-3.5 text-[#5D5552]" />
           <span>Download</span>
         </a>
 
         <button
           onClick={handlePrint}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-neutral-900 hover:bg-neutral-800 rounded-lg transition-colors cursor-pointer shadow-xs"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#EDEBDD] bg-[#810100] hover:bg-[#630000] rounded-lg transition-colors cursor-pointer shadow-xs"
         >
           <Printer className="w-3.5 h-3.5" />
           <span>Print / PDF</span>

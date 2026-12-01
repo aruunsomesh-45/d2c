@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
-import { getProducts } from "@/lib/shopify/products";
-import { ProductCard } from "@/components/cards/ProductCard";
+import { getProducts, getCollections, getCollectionProducts } from "@/lib/shopify/products";
+import { CollectionCatalog } from "@/components/collections/CollectionCatalog";
+import { CollectionHeaderImage } from "@/components/collections/CollectionHeaderImage";
 import Link from "next/link";
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 interface CollectionPageProps {
   params: Promise<{ handle: string }>;
@@ -10,51 +11,66 @@ interface CollectionPageProps {
 
 export const revalidate = 60;
 
-export default async function CollectionPage({ params }: CollectionPageProps) {
-  const { handle } = await params;
-  const allProducts = await getProducts(30);
+const FALLBACK_TABS = [
+  { handle: "all", label: "All Mirrors" },
+  { handle: "convex-selfie", label: "Convex" },
+  { handle: "on-repeat-artist-edition", label: "Artist Edition" },
+  { handle: "the-custom-edit", label: "Custom Mirrors" },
+  { handle: "beverage-silhouettes", label: "Diet Coke" },
+];
 
-  let filtered = allProducts;
+export default async function CollectionPage({ params }: CollectionPageProps) {
+  const { handle: rawHandle } = await params;
+  const decoded = decodeURIComponent(rawHandle || "").trim().toLowerCase();
+  const handle = decoded.replace(/\s+/g, "-");
+
+  const liveCollections = await getCollections(10);
+  const collectionTabs =
+    liveCollections.length > 0
+      ? [
+          { handle: "all", label: "All Mirrors" },
+          ...liveCollections.map((c) => ({ handle: c.handle, label: c.title })),
+        ]
+      : FALLBACK_TABS;
+
+  let filtered: Awaited<ReturnType<typeof getProducts>> = [];
   let title = "All Mirrors";
   let subtitle = "The full catalog of handcrafted shatterproof acrylic mirrors and contemporary wall art.";
+  let collectionImage: { url: string; altText: string | null } | null = null;
 
-  if (handle === "convex-selfie") {
-    filtered = allProducts.filter(
-      (p) => p.handle.includes("convex") || p.productType?.toLowerCase().includes("convex")
-    );
-    title = "Convex & Selfie Mirrors";
-    subtitle = "Panoramic curved reflective mirrors engineered for creative selfie aesthetics and modern spaces.";
-  } else if (handle === "beverage-silhouettes") {
-    filtered = allProducts.filter(
-      (p) => p.handle.includes("coke") || p.productType?.toLowerCase().includes("beverage")
-    );
-    title = "Beverage Silhouette Pop Art";
-    subtitle = "Iconic beverage can contours laser-cut from high-gloss 3mm reflective cast acrylic.";
-  } else if (handle === "organic-wavy") {
-    filtered = allProducts.filter(
-      (p) => p.handle.includes("wavy") || p.handle.includes("amoeba") || p.handle.includes("squiggly")
-    );
-    title = "Organic Wavy & Sculptural";
-    subtitle = "Fluid asymmetrical undulating mirrors designed to soften modern interior walls.";
-  } else if (handle === "pop-culture") {
-    filtered = allProducts.filter(
-      (p) => p.handle.includes("damn") || p.handle.includes("mclovin") || p.productType?.toLowerCase().includes("pop")
-    );
-    title = "Pop-Culture & Music Icons";
-    subtitle = "Tribute mirrors honoring celebrated album art, cult cinema, and modern design icons.";
-  } else if (handle !== "all") {
-    // Custom handle
-    title = handle.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  if (handle === "all") {
+    filtered = await getProducts(30);
+  } else {
+    // Products, title, description, and image come straight from Shopify.
+    let collection = await getCollectionProducts(handle);
+    // If not found with hyphenated handle, attempt raw decoded query as fallback
+    if (collection.products.length === 0 && handle !== decoded) {
+      const altCollection = await getCollectionProducts(decoded);
+      if (altCollection.products.length > 0) {
+        collection = altCollection;
+      }
+    }
+
+    if (
+      collection.products.length === 0 &&
+      !collectionTabs.some((t) => t.handle === handle || t.handle === decoded)
+    ) {
+      notFound();
+    }
+    filtered = collection.products;
+    title = collection.title;
+    subtitle = collection.description?.trim() ? collection.description : subtitle;
+    collectionImage = collection.image;
   }
 
   return (
-    <div className="py-10 sm:py-20 lg:py-24 bg-[#07080A] text-[#EDEBDD] min-h-screen">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+    <div className="py-10 sm:py-16 lg:py-20 bg-[#EDEBDD] text-[#1B1717] min-h-screen">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <div className="mb-6 sm:mb-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] backdrop-blur-md border border-white/10 text-xs font-sans text-neutral-300 hover:text-[#FFC928] hover:border-[#FFC928]/40 transition-colors font-medium tracking-wider uppercase shadow-xs"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#F5F3E9] border border-[#C9C4B5] text-xs font-sans text-[#1B1717] hover:text-[#810100] hover:border-[#810100] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#810100] transition-[color,border-color] duration-200 font-medium tracking-wider uppercase shadow-xs"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>BACK TO HOME</span>
@@ -62,34 +78,50 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
         </div>
 
         {/* Collection Header */}
-        <div className="border-b border-white/10 pb-8 sm:pb-10 mb-8 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.05] border border-[#FFC928]/40 text-[11px] sm:text-xs font-sans text-[#FFC928] mb-3 shadow-xs font-medium tracking-wider uppercase">
-            <Sparkles className="w-3.5 h-3.5 text-[#FFC928]" />
-            <span>CURATED SERIES</span>
+        <div className="border-b border-[#C9C4B5] pb-8 sm:pb-10 mb-8 sm:mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-normal tracking-tight text-[#1B1717]">
+              {title}
+            </h1>
+            <p className="text-[#5D5552] text-xs sm:text-sm md:text-base mt-2 sm:mt-3 max-w-2xl font-sans font-normal leading-relaxed">
+              {subtitle}
+            </p>
+            <div className="mt-3 sm:mt-4 text-[11px] sm:text-xs font-sans text-[#810100] font-semibold tracking-wider uppercase">
+              SHOWING {filtered.length} {filtered.length === 1 ? "PIECE" : "PIECES"}
+            </div>
           </div>
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-normal tracking-tight text-[#EDEBDD]">
-            {title}
-          </h1>
-          <p className="text-[#EDEBDD]/80 text-xs sm:text-sm md:text-base mt-2 sm:mt-3 max-w-2xl font-sans font-normal">
-            {subtitle}
-          </p>
-          <div className="mt-3 sm:mt-4 text-[11px] sm:text-xs font-sans text-[#FFC928] font-medium tracking-wider uppercase">
-            SHOWING {filtered.length} {filtered.length === 1 ? "STYLE" : "STYLES"}
-          </div>
+
+          {handle !== "all" && (
+            <CollectionHeaderImage
+              src={collectionImage?.url}
+              alt={collectionImage?.altText || title}
+              handle={handle}
+            />
+          )}
         </div>
 
-        {/* Product Grid: 1-column layout on mobile, responsive on tablet/desktop */}
-        {filtered.length === 0 ? (
-          <div className="py-20 text-center text-neutral-400 font-sans text-sm font-normal">
-            No mirrors currently found in this category.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-6 lg:gap-8">
-            {filtered.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        )}
+        {/* Collection Category Switcher (Brand Palette Switch) */}
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-4 scrollbar-none mb-8 sm:mb-10">
+          {collectionTabs.map((tab) => {
+            const isActive = handle === tab.handle;
+            return (
+              <Link
+                key={tab.handle}
+                href={`/collections/${tab.handle}`}
+                className={`px-4 py-2 rounded-full text-xs font-sans font-semibold tracking-wider uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#810100] transition-[background-color,color,border-color,box-shadow] duration-200 shrink-0 border ${
+                  isActive
+                    ? "bg-[#810100] text-[#EDEBDD] border-[#810100] shadow-sm"
+                    : "bg-[#F5F3E9] text-[#1B1717] border-[#C9C4B5] hover:bg-[#630000] hover:text-[#EDEBDD] hover:border-[#630000]"
+                }`}
+              >
+                {tab.label}
+              </Link>
+            );
+          })}
+        </div>
+
+        {/* Filter Sidebar + Product Grid */}
+        <CollectionCatalog products={filtered} />
       </div>
     </div>
   );

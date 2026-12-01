@@ -10,16 +10,14 @@ export async function POST(req: NextRequest) {
     const hmacHeader = req.headers.get("x-shopify-hmac-sha256");
     const topic = req.headers.get("x-shopify-topic") || "orders/paid";
 
-    // 1. Signature Verification
-    const isWebhookSecretConfigured = !!process.env.SHOPIFY_WEBHOOK_SECRET;
-    if (isWebhookSecretConfigured) {
-      const isValid = verifyShopifyWebhookHmac(rawBody, hmacHeader);
-      if (!isValid) {
-        console.warn("[Webhook] Invalid HMAC signature detected from caller.");
-        return NextResponse.json({ error: "Invalid HMAC signature" }, { status: 401 });
-      }
-    } else {
-      console.info("[Webhook] SHOPIFY_WEBHOOK_SECRET not configured. Skipping HMAC validation for dev environment.");
+    // 1. Signature Verification. Fail closed: without a configured secret nothing can be verified, so nothing is processed.
+    if (!process.env.SHOPIFY_WEBHOOK_SECRET) {
+      console.error("[Webhook] SHOPIFY_WEBHOOK_SECRET is not configured. Rejecting webhook.");
+      return NextResponse.json({ error: "Webhook not configured" }, { status: 503 });
+    }
+    if (!verifyShopifyWebhookHmac(rawBody, hmacHeader)) {
+      console.warn("[Webhook] Invalid HMAC signature detected from caller.");
+      return NextResponse.json({ error: "Invalid HMAC signature" }, { status: 401 });
     }
 
     const payload = JSON.parse(rawBody);
@@ -79,7 +77,6 @@ export async function POST(req: NextRequest) {
       invoiceId: invoice.id,
       invoiceNumber: invoice.invoiceNumber,
       financialStatus: invoice.financialStatus,
-      secureAccessToken: invoice.securityToken,
     });
   } catch (error) {
     console.error("[Webhook Error] /api/webhooks/shopify/orders/paid failed:", error);

@@ -12,57 +12,66 @@ export function CompleteTheLook({ products }: CompleteTheLookProps) {
   if (!products || products.length === 0) return null;
 
   return (
-    <section className="w-full mt-12 sm:mt-24 pt-10 sm:pt-16 border-t border-white/10 bg-[#07080A] text-white">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-12 sm:pb-20">
-        <div className="flex items-center justify-between mb-6 sm:mb-10">
-          <h2 className="text-xl sm:text-2xl font-serif font-normal uppercase tracking-wide text-white">
-            Complete The Look
-          </h2>
+    <section className="w-full mt-16 sm:mt-24 pt-12 sm:pt-20 border-t border-[#C9C4B5]/60 bg-[#EDEBDD] text-[#1B1717]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-24">
+        {/* Section Heading & Supporting Line */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-12">
+          <div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-normal uppercase tracking-normal text-[#1B1717]">
+              COMPLETE YOUR SPACE
+            </h2>
+            <p className="text-xs sm:text-sm font-sans text-[#5D5552] mt-1.5">
+              Discover more pieces that complement your style.
+            </p>
+          </div>
           <Link
             href="/collections/all"
-            className="text-[11px] sm:text-xs font-sans uppercase tracking-wider text-neutral-400 hover:text-[#FFC928] transition-colors font-medium"
+            className="text-xs font-sans uppercase tracking-widest text-[#810100] hover:text-[#630000] transition-colors font-semibold self-start sm:self-end pb-1 border-b border-[#810100] hover:border-[#630000]"
           >
             VIEW ALL MIRRORS →
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
+        {/* 3-Column Desktop / 2-Column Mobile Grid */}
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
           {products.map((item) => (
             <Link
               key={item.id}
               href={`/products/${item.slug}`}
-              className="group flex flex-col p-3 rounded-2xl bg-white/[0.03] backdrop-blur-xl border border-white/[0.08] shadow-[0_8px_32px_0_rgba(0,0,0,0.6)] hover:border-[#FFC928]/50 hover:bg-white/[0.06] transition-all duration-300 cursor-pointer"
+              className="group flex flex-col transition-all cursor-pointer"
             >
-              {/* Image Container with Sold Out pill if applicable */}
-              <div className="relative aspect-[4/5] bg-white/[0.02] overflow-hidden rounded-xl border border-white/10 mb-3">
+              {/* Product Image */}
+              <div className="relative aspect-[4/5] bg-[#F5F3E9] overflow-hidden rounded-sm sm:rounded-md mb-3.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.image}
                   alt={item.title}
-                  className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   loading="lazy"
                 />
                 {!item.available && (
-                  <div className="absolute top-3 left-3 bg-[#0B0C0E]/90 text-[#FFC928] border border-[#FFC928]/40 text-[10px] font-sans uppercase tracking-widest px-2.5 py-1 rounded-full font-medium backdrop-blur-md">
+                  <div className="absolute top-3 left-3 bg-[#1B1717]/90 text-[#EDEBDD] text-[10px] font-sans uppercase tracking-widest px-2.5 py-1 rounded-xs font-medium">
                     SOLD OUT
                   </div>
                 )}
               </div>
 
-              {/* Information */}
-              <div className="flex flex-col space-y-1 px-1 pb-1">
-                <span className="text-[11px] font-sans text-neutral-400 uppercase tracking-wider font-normal">
-                  {item.category}
-                </span>
-                <h3 className="text-sm font-sans uppercase tracking-wide text-white group-hover:text-[#FFC928] transition-colors font-medium">
+              {/* Minimal Product Information Underneath */}
+              <div className="flex flex-col space-y-1">
+                {item.category && (
+                  <span className="text-[11px] font-sans text-[#810100] uppercase tracking-wider font-semibold">
+                    {item.category}
+                  </span>
+                )}
+                <h3 className="text-xs sm:text-sm font-sans uppercase tracking-wide text-[#1B1717] group-hover:text-[#810100] transition-colors font-medium">
                   {item.title}
                 </h3>
-                <div className="flex items-baseline space-x-2 pt-0.5">
-                  <span className="text-sm font-sans font-semibold text-white">
+                <div className="flex items-baseline gap-2 pt-0.5">
+                  <span className="text-xs sm:text-sm font-sans font-semibold text-[#810100]">
                     ₹{item.sellingPrice.toLocaleString("en-IN")}
                   </span>
-                  {item.originalPrice && item.originalPrice > item.sellingPrice && (
-                    <span className="text-xs font-sans text-neutral-500 line-through font-normal">
+                  {item.originalPrice != null && item.originalPrice > item.sellingPrice && (
+                    <span className="text-[11px] sm:text-xs font-sans text-[#5D5552] line-through font-normal">
                       ₹{item.originalPrice.toLocaleString("en-IN")}
                     </span>
                   )}

@@ -2,11 +2,19 @@ import { Invoice } from "@/types/invoice";
 import { JUZTMIRRORS_SELLER_INFO } from "./constants";
 import { generateInvoiceAccessToken } from "./security";
 
-// Generate fixed sample access tokens
-const token1 = generateInvoiceAccessToken("inv_jm_paid_1048", "gid://shopify/Order/5812938491", 60);
-const token2 = generateInvoiceAccessToken("inv_jm_interstate_1049", "gid://shopify/Order/5812938492", 60);
-const token3 = generateInvoiceAccessToken("inv_jm_refunded_1050", "gid://shopify/Order/5812938493", 60);
-const token4 = generateInvoiceAccessToken("inv_jm_pending_1051", "gid://shopify/Order/5812938494", 60);
+// Sample access tokens. Empty when INVOICE_SECURITY_SECRET is not configured, so sample pages show "access denied"
+// instead of the module failing to load.
+function sampleToken(invoiceId: string, orderGid: string): { token: string; expiresAt: string } {
+  try {
+    return generateInvoiceAccessToken(invoiceId, orderGid, 60);
+  } catch {
+    return { token: "", expiresAt: "" };
+  }
+}
+const token1 = sampleToken("inv_jm_paid_1048", "gid://shopify/Order/5812938491");
+const token2 = sampleToken("inv_jm_interstate_1049", "gid://shopify/Order/5812938492");
+const token3 = sampleToken("inv_jm_refunded_1050", "gid://shopify/Order/5812938493");
+const token4 = sampleToken("inv_jm_pending_1051", "gid://shopify/Order/5812938494");
 
 export const SAMPLE_INVOICES: Invoice[] = [
   // 1. Paid Order - Intra-State Karnataka (CGST 9% + SGST 9%)

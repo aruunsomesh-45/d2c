@@ -35,13 +35,6 @@ export const SOCIAL_COMMUNITY: SocialLink[] = [
     href: "https://instagram.com",
     iconType: "instagram",
   },
-  {
-    id: "threads",
-    name: "Threads",
-    href: "https://threads.net",
-    iconType: "image",
-    src: "/icons/threads.png",
-  },
 ];
 
 // 2. Studio AI Models (separately listed down)
@@ -90,7 +83,7 @@ export function FooterSocialHover() {
         Follow our design journey and architectural releases across our social channels.
       </p>
 
-      {/* 4 Social Networks: LinkedIn, Reddit, Instagram, Threads */}
+      {/* Social Networks: LinkedIn, Reddit, Instagram */}
       <div className="flex items-center gap-5 pt-1">
         {SOCIAL_COMMUNITY.map((item) => (
           <a

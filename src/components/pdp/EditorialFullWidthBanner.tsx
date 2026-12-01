@@ -12,8 +12,8 @@ export function EditorialFullWidthBanner({
   altText,
 }: EditorialFullWidthBannerProps) {
   return (
-    <section className="w-full mt-16 sm:mt-24 border-t border-white/10">
-      <div className="w-full relative overflow-hidden bg-white/[0.02] aspect-[16/9] sm:aspect-[21/9] max-h-[750px]">
+    <section className="w-full mt-16 sm:mt-24 border-t border-[#C9C4B5]/60 bg-[#EDEBDD]">
+      <div className="w-full relative overflow-hidden aspect-[16/9] sm:aspect-[21/9] max-h-[820px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={imageUrl}

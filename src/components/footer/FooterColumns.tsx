@@ -19,22 +19,22 @@ export function FooterColumns() {
           </li>
           <li>
             <Link href="/collections/convex-selfie" className="hover:text-[#FFC928] transition-colors">
-              Convex &amp; Selfie Lenses
+              Convex Mirrors
+            </Link>
+          </li>
+          <li>
+            <Link href="/collections/on-repeat-artist-edition" className="hover:text-[#FFC928] transition-colors">
+              Artist Edition
+            </Link>
+          </li>
+          <li>
+            <Link href="/collections/the-custom-edit" className="hover:text-[#FFC928] transition-colors">
+              Custom Mirrors
             </Link>
           </li>
           <li>
             <Link href="/collections/beverage-silhouettes" className="hover:text-[#FFC928] transition-colors">
-              Beverage Silhouettes
-            </Link>
-          </li>
-          <li>
-            <Link href="/collections/organic-wavy" className="hover:text-[#FFC928] transition-colors">
-              Organic Wavy Profiles
-            </Link>
-          </li>
-          <li>
-            <Link href="/collections/pop-culture" className="hover:text-[#FFC928] transition-colors">
-              Pop-Culture &amp; Music
+              Diet Coke Mirror
             </Link>
           </li>
           <li>
@@ -43,8 +43,8 @@ export function FooterColumns() {
             </Link>
           </li>
           <li>
-            <Link href="/#story" className="hover:text-[#FFC928] transition-colors">
-              The juztmirrors Story
+            <Link href="/contact" className="hover:text-[#FFC928] transition-colors">
+              Custom Commissions &amp; Studio
             </Link>
           </li>
         </ul>
@@ -138,9 +138,6 @@ export function FooterColumns() {
             <Link href="/pages/privacy-policy#grievance-redressal" className="hover:text-[#FFC928] transition-colors">
               Grievance Redressal Desk
             </Link>
-          </li>
-          <li className="pt-1 text-[11px] font-mono opacity-80">
-            GSTIN: 29AABCJ1234F1Z5
           </li>
         </ul>
       </div>

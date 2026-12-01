@@ -15,6 +15,7 @@ interface CartContextType {
   totalQuantity: number;
   subtotal: number;
   isCheckingOut: boolean;
+  checkoutError: string | null;
   proceedToCheckout: () => Promise<void>;
 }
 
@@ -24,6 +25,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [hasLoaded, setHasLoaded] = useState(false);
 
   // Load from localStorage on mount
@@ -87,47 +89,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
+  // Checkout is our own page (/checkout), styled to the site. Payment goes through Razorpay on that page.
   const proceedToCheckout = async () => {
     if (cart.length === 0) return;
-    setIsCheckingOut(true);
-
-    try {
-      // Call server route handler to securely create a Shopify cart
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: cart.map((i) => ({
-            merchandiseId: i.variantId,
-            quantity: i.quantity,
-          })),
-        }),
-      });
-
-      const data = await res.json();
-
-      if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl;
-      } else {
-        // Fallback to direct Shopify cart link if store draft
-        const storeDomain = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN || "qwqrk9-d0.myshopify.com";
-        const fallbackUrl = `https://${storeDomain}/cart/${cart
-          .map((i) => {
-            const rawId = i.variantId.split("/").pop();
-            return `${rawId}:${i.quantity}`;
-          })
-          .join(",")}`;
-        window.location.href = fallbackUrl;
-      }
-    } catch (err) {
-      console.error("Checkout initiation error:", err);
-      // Fallback
-      const storeDomain = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN || "qwqrk9-d0.myshopify.com";
-      const fallbackUrl = `https://${storeDomain}/cart`;
-      window.location.href = fallbackUrl;
-    } finally {
-      setIsCheckingOut(false);
-    }
+    setIsOpen(false);
+    window.location.href = "/checkout";
   };
 
   return (
@@ -144,6 +110,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         totalQuantity,
         subtotal,
         isCheckingOut,
+        checkoutError,
         proceedToCheckout,
       }}
     >

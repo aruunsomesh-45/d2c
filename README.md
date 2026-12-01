@@ -80,7 +80,7 @@ npm install
 Create `.env.local` (pre-configured with live credentials):
 ```env
 NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN=qwqrk9-d0.myshopify.com
-NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN=5ddca286bec50702f35e5f3f6463d063
+NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN=<storefront-token>
 NEXT_PUBLIC_SHOPIFY_API_VERSION=2024-01
 ```
 

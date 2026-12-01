@@ -21,10 +21,12 @@ export function MainFooter() {
                 fill
                 sizes="48px"
                 className="object-cover"
+                suppressHydrationWarning
               />
             </div>
-            <span className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#EDEBDD]">
-              juztmirrors<span className="text-[#FFC928]">.</span>
+            <span className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight inline-flex items-baseline">
+              <span className="text-glassy">juztmirrors</span>
+              <span className="text-[#810100] drop-shadow-[0_0_8px_rgba(129,1,0,0.6)]">.</span>
             </span>
           </div>
           <p className="text-xs sm:text-sm text-[#EDEBDD]/80 font-sans max-w-lg leading-relaxed">
