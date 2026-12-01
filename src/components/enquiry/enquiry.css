@@ -1,0 +1,20 @@
+/* Enquiry overlay animations. Disabled for visitors who prefer reduced motion. */
+@keyframes enquiry-in {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+@keyframes enquiry-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes enquiry-rise {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [role="dialog"][aria-label="Enquiry form"],
+  [role="dialog"][aria-label="Enquiry form"] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,812 @@
+{
+  "store": "qwqrk9-d0.myshopify.com",
+  "pulledAt": "2026-11-29T09:45:07.382Z",
+  "products": [
+    {
+      "id": "gid://shopify/Product/9809076289793",
+      "handle": "products-custom-quote-convex-mirror",
+      "title": "Custom Quote Convex Mirror",
+      "status": "ACTIVE",
+      "vendor": "My Store",
+      "productType": "",
+      "tags": [],
+      "descriptionHtml": "",
+      "seo": {
+        "title": null,
+        "description": null
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/products-custom-quote-convex-mirror",
+      "featuredImage": {
+        "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/Create_e-commerce_product_photog__4fe0e4c4.png?v=1795932275",
+        "altText": null
+      },
+      "media": {
+        "nodes": [
+          {
+            "id": "gid://shopify/MediaImage/41913711427841",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/Create_e-commerce_product_photog__4fe0e4c4.png?v=1795932275",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41913711296769",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/bigconvex1_jpg.jpg?v=1795932241",
+              "altText": "",
+              "width": 736,
+              "height": 981
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41913711362305",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/different_angle_fba65cd8.png?v=1795932255",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41913711591681",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/change_ratio_b0f79fc7.png?v=1795932296",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          }
+        ]
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": "JZM-CVX18-CQT",
+            "price": "1499.00",
+            "title": "Default Title",
+            "inventoryQuantity": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "gid://shopify/Product/9809077567745",
+      "handle": "classic-convex-mirror",
+      "title": "Classic Convex",
+      "status": "ACTIVE",
+      "vendor": "juztmirrors",
+      "productType": "Mirror",
+      "tags": [
+        "12 inch convex wall mirror",
+        "black rim convex mirror",
+        "classic convex mirror india",
+        "collection:The Originals",
+        "selfie mirror"
+      ],
+      "descriptionHtml": "<p>A little curve brings the whole room into view—compact 12-inch diameter.</p><p>A clean, minimal 12-inch convex mirror finished with a slim dark rim. Its outward curve captures a wide-angle view of your room, making it an easy fit above study desks, bookshelves, or gallery walls.</p><h3>Product details</h3><ul>\n<li>Collection: The Originals</li>\n<li>SKU: JZM-CVX-12</li>\n<li>In the Box:</li>\n<li>1 × 12\" Classic Convex Mirror</li>\n</ul><h3>Dimensions and material</h3><ul><li>Dimensions: 12 in diameter (convex profile)</li></ul><h3>Shipping and returns</h3><h3>Mounting and care</h3><ul>\n<li>Before Mounting: Unbox on a soft surface and check wall alignment.</li>\n<li>Care: Wipe gently with a soft microfibre cloth and plain water; never use ammonia or abrasive cleaners.</li>\n</ul><h3>FAQs</h3><ul>\n<li>Why does a convex mirror look curved? The outward curve gives a wide-angle reflection, capturing more of your room in a compact 12-inch frame.</li>\n<li>Where does it fit best? Above a desk, on narrow wall pillars, or grouped in a gallery wall.</li>\n</ul>",
+      "seo": {
+        "title": "Classic Convex Mirror (12 in) | juztmirrors India",
+        "description": "Shop the 12-inch Classic Convex mirror by juztmirrors. A compact black-rimmed curved mirror that brings a wide-angle view to bedrooms & desk corners."
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/classic-convex-mirror",
+      "featuredImage": {
+        "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/convexmirroranthrngle.jpg?v=1795938283",
+        "altText": null
+      },
+      "media": {
+        "nodes": [
+          {
+            "id": "gid://shopify/MediaImage/41915973599489",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/convexmirroranthrngle.jpg?v=1795938283",
+              "altText": "",
+              "width": 765,
+              "height": 1371
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41915973632257",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/Four_agents_in_single_frame_0049db50.png?v=1795938283",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41915973665025",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/four_diffrent_angles_8e6c3635.png?v=1795938283",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41915973697793",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/p1.2.jpg?v=1795938282",
+              "altText": "",
+              "width": 768,
+              "height": 1376
+            }
+          }
+        ]
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": "JZM-CVX-12",
+            "price": "999.00",
+            "title": "Default Title",
+            "inventoryQuantity": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "gid://shopify/Product/9809077633281",
+      "handle": "diet-coke-mirror",
+      "title": "Diet Coke Mirror",
+      "status": "ACTIVE",
+      "vendor": "juztmirrors",
+      "productType": "Mirror",
+      "tags": [
+        "36x16 mirror",
+        "collection:The Originals",
+        "diet coke acrylic mirror",
+        "pop culture wall decor",
+        "shaped wall mirror india"
+      ],
+      "descriptionHtml": "<p>A silver can, a flash of red, and you in the middle—sized at 36 × 16 inches.</p><p>Cut in the silhouette of a tall silver can, this 36 × 16 inch wall mirror features bold red \"Diet Coke\" lettering across the top curve and \"NO SUGAR NO CALORIES\" near the base. Its tall, narrow proportions fit easily beside wardrobes, behind desks, or on bedroom feature walls. *(Verify brand-affiliation disclaimer in store terms if required.)*</p><h3>Product details</h3><ul>\n<li>Collection: The Originals</li>\n<li>SKU: JZM-DCM-3616</li>\n<li>In the Box:</li>\n<li>1 × Diet Coke Mirror (36 × 16 in)</li>\n</ul><h3>Dimensions and material</h3><ul><li>Dimensions: 36 × 16 in</li></ul><h3>Shipping and returns</h3><h3>Mounting and care</h3><ul><li>Care: Wipe with a clean microfibre cloth and plain water; avoid scrubbing over the red printed lettering or using harsh chemicals.</li></ul><h3>FAQs</h3><ul>\n<li>How big is the Diet Coke Mirror? It measures 36 inches tall by 16 inches wide.</li>\n<li>Can I mount it on any wall? Works best on clean, dry, smooth painted or tiled walls; avoid damp or flaking surfaces.</li>\n</ul>",
+      "seo": {
+        "title": "Diet Coke Mirror (36 x 16 in) | juztmirrors India",
+        "description": "Shop the Diet Coke shaped acrylic mirror (36 x 16 in) at juztmirrors. A silver can silhouette with bold red lettering for bedrooms, desks & studios."
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/diet-coke-mirror",
+      "featuredImage": {
+        "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/cokemirror.jpg?v=1795938029",
+        "altText": null
+      },
+      "media": {
+        "nodes": [
+          {
+            "id": "gid://shopify/MediaImage/41915898036481",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/cokemirror.jpg?v=1795938029",
+              "altText": "",
+              "width": 759,
+              "height": 1366
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41915898069249",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/cookemirrorsideangle.jpg?v=1795938029",
+              "altText": "",
+              "width": 757,
+              "height": 1363
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41915898102017",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/IMG_4270_JPG.jpg?v=1795938028",
+              "altText": "",
+              "width": 757,
+              "height": 1363
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41915898134785",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/meausermentofcokemirror.jpg?v=1795938029",
+              "altText": "",
+              "width": 762,
+              "height": 1366
+            }
+          }
+        ]
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": "JZM-DCM-3616",
+            "price": "2499.00",
+            "title": "Default Title",
+            "inventoryQuantity": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "gid://shopify/Product/9809077666049",
+      "handle": "custom-quote-convex-mirror",
+      "title": "Custom Quote Convex Mirror",
+      "status": "ACTIVE",
+      "vendor": "juztmirrors",
+      "productType": "Mirror",
+      "tags": [
+        "18 inch custom mirror",
+        "cafe selfie mirror",
+        "collection:The Custom Edit",
+        "custom quote convex mirror",
+        "customised mirror india"
+      ],
+      "descriptionHtml": "<p>Say it, we make it—an inside joke, a favourite phrase, or your café name on an 18-inch convex mirror.</p><p>Built on our 18-inch wide-angle convex silhouette, this custom edition puts your chosen text directly on the mirror face. Ideal for bedrooms, studio entrances, and cafés looking for a recognisable photo corner.</p><h3>Product details</h3><ul>\n<li>Collection: The Custom Edit</li>\n<li>SKU: JZM-CVX18-CQT</li>\n<li>In the Box:</li>\n<li>1 × 18\" Custom Quote Convex Mirror</li>\n</ul><h3>Dimensions and material</h3><ul><li>Dimensions: 18 in diameter (convex profile)</li></ul><h3>Shipping and returns</h3><h3>Mounting and care</h3><ul>\n<li>Before Mounting: Unbox carefully and verify custom print before mounting.</li>\n<li>Care: Use a dry or lightly dampened microfibre cloth; avoid rubbing directly over custom printed lettering with harsh cleaners.</li>\n</ul><h3>FAQs</h3>",
+      "seo": {
+        "title": "Custom Quote Convex Mirror (18 in) | juztmirrors India",
+        "description": "Personalise an 18-inch Custom Quote Convex Mirror at juztmirrors. Add your favourite phrase, inside joke, or café name on a bold curved wall mirror."
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/custom-quote-convex-mirror",
+      "featuredImage": {
+        "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/detail_view_13879ba6.png?v=1795939107",
+        "altText": null
+      },
+      "media": {
+        "nodes": [
+          {
+            "id": "gid://shopify/MediaImage/41916055191809",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/detail_view_13879ba6.png?v=1795939107",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41916055224577",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/diffenter_locations_9afafb71.png?v=1795939107",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41916055257345",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/diffenter_locations_b8a0444e_1.png?v=1795939107",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41916055290113",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/diffenter_locations_b8a0444e.png?v=1795939107",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          }
+        ]
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": "JZM-CVX18-CQT",
+            "price": "1499.00",
+            "title": "Default Title",
+            "inventoryQuantity": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "gid://shopify/Product/9809077731585",
+      "handle": "instagram-custom-mirror",
+      "title": "Instagram Custom Mirror",
+      "status": "ACTIVE",
+      "vendor": "juztmirrors",
+      "productType": "Mirror",
+      "tags": [
+        "4x2 ft cafe selfie mirror",
+        "collection:The Custom Edit",
+        "full length custom mirror",
+        "instagram custom mirror india",
+        "personalised standing mirror"
+      ],
+      "descriptionHtml": "<p>Made for your feed—your own handle at the top, your reflection in the post, sized at 4 × 2 ft.</p><p>Designed as a 4 × 2 ft Instagram post frame, this full-height mirror displays your custom handle and header at the top with post icons along the bottom border. Built for cafés, pop-ups, salons, and creative bedrooms.</p><h3>Product details</h3><ul>\n<li>Collection: The Custom Edit</li>\n<li>SKU: JZM-IGM-4824</li>\n<li>In the Box:</li>\n<li>1 × Instagram Custom Mirror (4 × 2 ft)</li>\n</ul><h3>Dimensions and material</h3><ul><li>Dimensions: 4 × 2 ft (48 × 24 in)</li></ul><h3>Shipping and returns</h3><h3>Mounting and care</h3><ul><li>Care: Wipe gently with a soft microfibre cloth and plain water; avoid abrasive cloths or chemical sprays near the printed UI header and footer.</li></ul><h3>FAQs</h3>",
+      "seo": {
+        "title": "Instagram Custom Mirror (4 x 2 ft) | juztmirrors India",
+        "description": "Order the 4 x 2 ft Instagram Custom Mirror from juztmirrors. Features your own handle at the top and a full-length reflection—built for cafés & studios."
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/instagram-custom-mirror",
+      "featuredImage": {
+        "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/diffrent_pose_43e70cd9.png?v=1795938684",
+        "altText": null
+      },
+      "media": {
+        "nodes": [
+          {
+            "id": "gid://shopify/MediaImage/41916000207105",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/diffrent_pose_43e70cd9.png?v=1795938684",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41916000239873",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/instagrammirror_jpg.jpg?v=1795938684",
+              "altText": "",
+              "width": 1536,
+              "height": 2752
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41916000272641",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/side_angle_c7ededa0.png?v=1795938684",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41916000305409",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/side_angle_d0516554.png?v=1795938684",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          }
+        ]
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": "JZM-IGM-4824",
+            "price": "2999.00",
+            "title": "Default Title",
+            "inventoryQuantity": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "gid://shopify/Product/9809378181377",
+      "handle": "the-weeknd-artist-edition-convex-mirror",
+      "title": "The Weeknd — Artist Edition Convex Mirror",
+      "status": "ACTIVE",
+      "vendor": "juztmirrors",
+      "productType": "Mirror",
+      "tags": [
+        "18 inch convex mirror india",
+        "artist edition wall mirror",
+        "collection:On Repeat — Artist Edition",
+        "pop culture acrylic mirror",
+        "the weeknd convex mirror"
+      ],
+      "descriptionHtml": "<p>XO hearts, cassette tapes, and an After Hours-red rim on an 18-inch wide-angle convex mirror.</p><p>Part of the *On Repeat / 01* Artist Edition series, this 18-inch curved mirror pairs an After Hours-red rim with XO hearts, Dawn FM, Starboy, and retro cassette motifs around the perimeter—built for bedrooms, listening corners, and studio walls.</p><h3>Product details</h3><ul>\n<li>Collection: On Repeat — Artist Edition</li>\n<li>SKU: JZM-CVX18-WKD</li>\n<li>In the Box:</li>\n<li>1 × 18\" The Weeknd Convex Mirror</li>\n</ul><h3>Dimensions and material</h3><ul><li>Dimensions: 18 in diameter (convex profile)</li></ul><h3>Shipping and returns</h3><h3>Mounting and care</h3><ul><li>Care: Wipe gently with a soft microfibre cloth and plain water or mild ammonia-free cleaner. Avoid pressing on perimeter artwork or using abrasive/alcohol cleaners.</li></ul><h3>FAQs</h3><ul><li>What size is The Weeknd Artist Edition mirror? It has an 18-inch diameter with an outward-curving convex profile.</li></ul>",
+      "seo": {
+        "title": "The Weeknd Artist Edition Convex Mirror | juztmirrors",
+        "description": "Shop The Weeknd Artist Edition 18-inch convex mirror by juztmirrors. Features an After Hours-red rim, XO hearts & cassette details for music lovers."
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/the-weeknd-artist-edition-convex-mirror",
+      "featuredImage": {
+        "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/weeknd_jpg.jpg?v=1795933862",
+        "altText": null
+      },
+      "media": {
+        "nodes": [
+          {
+            "id": "gid://shopify/MediaImage/41914091831553",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/weeknd_jpg.jpg?v=1795933862",
+              "altText": "",
+              "width": 1200,
+              "height": 1062
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41914091733249",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/detail_view_d9c46200.png?v=1795933863",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41914091766017",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/give_the_different_angles_30a27468.png?v=1795933863",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41914091798785",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/side_view_481da69e.png?v=1795933863",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          }
+        ]
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": "JZM-CVX18-WKD",
+            "price": "2000.00",
+            "title": "Default Title",
+            "inventoryQuantity": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "gid://shopify/Product/9809378640129",
+      "handle": "bts-artist-edition-convex-mirror",
+      "title": "BTS — Artist Edition Convex Mirror",
+      "status": "ACTIVE",
+      "vendor": "juztmirrors",
+      "productType": "Mirror",
+      "tags": [
+        "18 inch convex mirror",
+        "bts convex mirror india",
+        "collection:On Repeat — Artist Edition",
+        "kpop room decor mirror",
+        "purple wall mirror"
+      ],
+      "descriptionHtml": "<p>A purple frame with room for seven eras of fandom on an 18-inch convex mirror.</p><p>Part of *On Repeat / 02*, this 18-inch convex mirror features a purple frame accented with ARMY 7, Wings, Map of the Soul, Proof, and character motifs around the outer ring—giving fans a wide-angle mirror for bedrooms and vanity corners.</p><h3>Product details</h3><ul>\n<li>Collection: On Repeat — Artist Edition</li>\n<li>SKU: JZM-CVX18-BTS</li>\n<li>In the Box:</li>\n<li>1 × 18\" BTS Convex Mirror</li>\n</ul><h3>Dimensions and material</h3><ul><li>Dimensions: 18 in diameter (convex profile)</li></ul><h3>Shipping and returns</h3><h3>Mounting and care</h3><ul><li>Care: Dust with a dry microfibre cloth; spot-clean the mirror face gently without harsh chemicals or rubbing printed rim details.</li></ul><h3>FAQs</h3><ul>\n<li>What size is the BTS Artist Edition mirror? It measures 18 inches in diameter with a curved convex surface.</li>\n<li>How do I clean it safely? Use a soft microfibre cloth and plain water; avoid alcohol, ammonia, or abrasive wipes.</li>\n</ul>",
+      "seo": {
+        "title": "BTS Artist Edition Convex Mirror | juztmirrors India",
+        "description": "Shop the BTS Artist Edition 18-inch convex mirror at juztmirrors. A purple frame featuring seven-era fandom details for bedrooms & desk setups."
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/bts-artist-edition-convex-mirror",
+      "featuredImage": {
+        "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/detail_view_4d5fdfc3.png?v=1795936408",
+        "altText": null
+      },
+      "media": {
+        "nodes": [
+          {
+            "id": "gid://shopify/MediaImage/41915367129345",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/detail_view_4d5fdfc3.png?v=1795936408",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41915367162113",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/different_angle_39a00779_1.png?v=1795936409",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41915367194881",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/different_angle_39a00779.png?v=1795936409",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41915367227649",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/four_angles_are_egounh_8c904702.png?v=1795936408",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          }
+        ]
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": "JZM-CVX18-BTS",
+            "price": "2000.00",
+            "title": "Default Title",
+            "inventoryQuantity": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "gid://shopify/Product/9809379066113",
+      "handle": "sabrina-carpenter-artist-edition-convex-mirror",
+      "title": "Sabrina Carpenter — Artist Edition Convex Mirror",
+      "status": "ACTIVE",
+      "vendor": "juztmirrors",
+      "productType": "Mirror",
+      "tags": [
+        "18 inch round convex mirror",
+        "collection:On Repeat — Artist Edition",
+        "espresso aesthetic mirror",
+        "pop culture bedroom mirror",
+        "sabrina carpenter convex mirror"
+      ],
+      "descriptionHtml": "<p>Cherries, kiss marks, and a little Espresso around the rim of an 18-inch convex mirror.</p><p>Part of *On Repeat / 03*, this 18-inch curved mirror pairs a warm terracotta-espresso rim with cherries, kiss marks, and *Short n' Sweet* / *Espresso* motifs—made for vanity corners, dressing walls, and mirror selfies.</p><h3>Product details</h3><ul>\n<li>Collection: On Repeat — Artist Edition</li>\n<li>SKU: JZM-CVX18-SBC</li>\n<li>In the Box:</li>\n<li>1 × 18\" Sabrina Carpenter Convex Mirror</li>\n</ul><h3>Dimensions and material</h3><ul><li>Dimensions: 18 in diameter (convex profile)</li></ul><h3>Shipping and returns</h3><h3>Mounting and care</h3><ul><li>Care: Clean gently using a soft microfibre cloth and water; avoid ammonia, alcohol, or abrasive wipes.</li></ul><h3>FAQs</h3><ul>\n<li>What are the dimensions of this mirror? It has an 18-inch diameter with a wide-angle convex profile.</li>\n<li>Where does it work best? Above a vanity desk, beside a wardrobe, or on a bedroom feature wall.</li>\n</ul>",
+      "seo": {
+        "title": "Sabrina Carpenter Artist Edition Mirror | juztmirrors",
+        "description": "Shop the Sabrina Carpenter Artist Edition 18-inch convex mirror by juztmirrors. Warm espresso-toned rim with cherries & kiss marks for vanity & bedroom walls."
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/sabrina-carpenter-artist-edition-convex-mirror",
+      "featuredImage": {
+        "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/sabrina_jpg.jpg?v=1795936430",
+        "altText": null
+      },
+      "media": {
+        "nodes": [
+          {
+            "id": "gid://shopify/MediaImage/41915375386881",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/sabrina_jpg.jpg?v=1795936430",
+              "altText": "",
+              "width": 1200,
+              "height": 1062
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41915375321345",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/45__angle_756e9068.png?v=1795936432",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41915375354113",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/Product_photography_multi_angle___3a0ef506.png?v=1795936431",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          },
+          {
+            "id": "gid://shopify/MediaImage/41915375419649",
+            "alt": "",
+            "image": {
+              "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/zoom_in_close_up_shot_6d89202b.png?v=1795936431",
+              "altText": "",
+              "width": 896,
+              "height": 1200
+            }
+          }
+        ]
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": "JZM-CVX18-SBC",
+            "price": "2000.00",
+            "title": "Default Title",
+            "inventoryQuantity": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "gid://shopify/Product/9809916559617",
+      "handle": "amoeba-wavy-mirror",
+      "title": "Amoeba Organic Wavy Wall Mirror",
+      "status": "DRAFT",
+      "vendor": "juztmirrors",
+      "productType": "Mirror",
+      "tags": [
+        "Minimalist",
+        "Organic Wavy",
+        "Sculptural"
+      ],
+      "descriptionHtml": "<p>Freeform asymmetrical contour mirror inspired by modernist sculpture. Made with distortion-free 4mm optical acrylic that reflects daylight in soft sculpted contours.</p>",
+      "seo": {
+        "title": null,
+        "description": null
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": null,
+      "featuredImage": null,
+      "media": {
+        "nodes": []
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": null,
+            "price": "2299.00",
+            "title": "Default Title",
+            "inventoryQuantity": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "gid://shopify/Product/9809916723457",
+      "handle": "black-dome-mirror",
+      "title": "Black Dome Mirror [Matte Black]",
+      "status": "DRAFT",
+      "vendor": "juztmirrors",
+      "productType": "Mirror",
+      "tags": [
+        "Bestseller",
+        "Convex",
+        "Dome",
+        "Matte Black",
+        "Trending"
+      ],
+      "descriptionHtml": "<p>A round convex acrylic mirror finished in matte black, made to turn a quiet corner into a conversation. Its curved surface bends the room into a wide, fisheye view, so every glance feels a little more cinematic. Shatterproof, featherlight and ready to hang.</p>",
+      "seo": {
+        "title": null,
+        "description": null
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": null,
+      "featuredImage": null,
+      "media": {
+        "nodes": []
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": null,
+            "price": "1299.00",
+            "title": "Default Title",
+            "inventoryQuantity": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "gid://shopify/Product/9809916887297",
+      "handle": "damn-album-mirror",
+      "title": "DAMN Album Iconic Pop Mirror",
+      "status": "DRAFT",
+      "vendor": "juztmirrors",
+      "productType": "Mirror",
+      "tags": [
+        "Limited Edition",
+        "Music",
+        "Pop-Culture"
+      ],
+      "descriptionHtml": "<p>Bespoke pop-culture collectible mirror celebrating iconic album artistry. Hand-assembled with precision laser typography and anti-shatter acrylic backing.</p>",
+      "seo": {
+        "title": null,
+        "description": null
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": null,
+      "featuredImage": null,
+      "media": {
+        "nodes": []
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": null,
+            "price": "2299.00",
+            "title": "Default Title",
+            "inventoryQuantity": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "gid://shopify/Product/9809917346049",
+      "handle": "mclovin-license-mirror",
+      "title": "Superbad McLovin License Acrylic Mirror",
+      "status": "DRAFT",
+      "vendor": "juztmirrors",
+      "productType": "Mirror",
+      "tags": [
+        "Gift Favorite",
+        "Pop-Culture",
+        "Trending"
+      ],
+      "descriptionHtml": "<p>The ultimate conversation piece for culture collectors. Precision laser engraved Hawaii license with high-gloss mirror surface and integrated hanging cleat.</p>",
+      "seo": {
+        "title": null,
+        "description": null
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": null,
+      "featuredImage": null,
+      "media": {
+        "nodes": []
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": null,
+            "price": "2499.00",
+            "title": "Default Title",
+            "inventoryQuantity": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "gid://shopify/Product/9809917542657",
+      "handle": "velvet-squiggly-floor-mirror",
+      "title": "Velvet Squiggly Full-Length Floor Mirror",
+      "status": "DRAFT",
+      "vendor": "juztmirrors",
+      "productType": "Mirror",
+      "tags": [
+        "Full Length",
+        "Statement",
+        "Velvet"
+      ],
+      "descriptionHtml": "<p>Architectural statement mirror wrapped in plush anti-stain velvet upholstery with undulating organic waves. High-grade distortion-free reflection with solid floor-standing kickstand.</p>",
+      "seo": {
+        "title": null,
+        "description": null
+      },
+      "totalInventory": 0,
+      "onlineStoreUrl": null,
+      "featuredImage": null,
+      "media": {
+        "nodes": []
+      },
+      "variants": {
+        "nodes": [
+          {
+            "sku": null,
+            "price": "6999.00",
+            "title": "Default Title",
+            "inventoryQuantity": 0
+          }
+        ]
+      }
+    }
+  ]
+}

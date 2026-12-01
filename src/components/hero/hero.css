@@ -1,0 +1,324 @@
+/* ==========================================================================
+   Hero intro: .preloader -> three-row editorial hero -> fullscreen image.
+   Brand tokens match globals.css: cotton #EDEBDD, noir #1B1717, cherry #810100.
+   Fonts: --font-serif (display) and --font-sans (body).
+
+   Stacking rules (do not break these):
+   - .hero-header and .hero-header-row never get position or z-index.
+   - Only ".hero-header-row h1" and ".hero-footer" are z-index 12.
+   - .hero-header-img is z-index 1001 during the travel, above .preloader (1000).
+   - .hero has position relative but no z-index, transform or isolation, so the
+     image can leave the row and resolve to .hero as its background.
+   ========================================================================== */
+
+:root {
+  --hero-cotton: #edebdd;
+  --hero-noir: #1b1717;
+  --hero-cherry: #810100;
+}
+
+/* Shared sizes for the travelling image: 20vw width, 2:1 aspect ratio. */
+.hero-intro {
+  --travel-w: 20vw;
+  --travel-h: calc(var(--travel-w) / 2);
+}
+
+/* ---- Preloader overlay (.preloader) ------------------------------------ */
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #151515;
+  color: #f2f2f2;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, Arial, sans-serif;
+  /* No-JS / JS-failure failsafe: the overlay clears itself if the intro never runs. */
+  animation: hero-intro-failsafe 0s linear 20s forwards;
+}
+
+@keyframes hero-intro-failsafe {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* Title block: fixed top-left. Line 1 is the brand name, line 2 the rotating word. */
+.preloader-header {
+  position: absolute;
+  top: 2.3vw;
+  left: 2.3vw;
+  display: flex;
+  flex-direction: column;
+}
+
+.preloader-title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(32px, 4.1vw, 110px);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #f2f2f2;
+}
+
+/* Counter: fixed bottom-right. 2.3vw above bottom and 2.3vw from right edge. */
+.preloader-counter {
+  position: absolute;
+  right: 2.3vw;
+  bottom: 2.3vw;
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(64px, 8.5vw, 200px);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  text-align: right;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: #f2f2f2;
+}
+
+/* Two-line label: fixed bottom-left. 2.3vw above bottom and 2.3vw from left edge. */
+.preloader-label {
+  position: absolute;
+  left: 2.3vw;
+  bottom: 2.3vw;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f2f2f2;
+  opacity: 0.85;
+}
+
+/* ---- Navigation (the global header, given the .nav role on the home page) -- */
+
+/* Only on the home page the header leaves the page flow and floats over the hero.
+   The intro moves it with GSAP (yPercent -110 -> 0). Other pages keep the sticky header. */
+html:has(.hero-intro) [data-hero-nav] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+/* ---- Hero section (.hero) ---------------------------------------------- */
+
+.hero {
+  --hero-fs: clamp(44px, min(14vw, 18svh), 210px);
+
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(20px, 3vw, 40px);
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  padding: calc(var(--hero-nav-h, 88px) + clamp(16px, 2.5vw, 32px)) clamp(16px, 3.5vw, 56px)
+    clamp(20px, 3vw, 40px);
+  background: #f8f8fb;
+  color: var(--hero-noir);
+  font-family: var(--font-sans), "General Sans", sans-serif;
+  transition: color 1.1s ease;
+}
+
+.hero.is-expanded {
+  background: var(--hero-noir);
+  color: var(--hero-cotton);
+}
+
+.hero-header {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1vw, 14px);
+}
+
+.hero-header-row {
+  display: flex;
+  align-items: center;
+  gap: 0.18em;
+  white-space: nowrap;
+}
+
+.hero-header-row--1 {
+  justify-content: flex-start;
+}
+
+.hero-header-row--2 {
+  justify-content: flex-start;
+  gap: clamp(12px, 1.6vw, 28px);
+}
+
+.hero-header-row--3 {
+  justify-content: flex-end;
+}
+
+.hero-header-row h1 {
+  position: relative;
+  z-index: 12;
+  display: flex;
+  gap: 0.22em;
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 500;
+  font-size: var(--hero-fs);
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: inherit;
+}
+
+/* SplitText word masks: clip the words while they slide, with room for descenders. */
+.hero-header-row h1 > * {
+  padding: 0.08em 0.04em 0.16em;
+  margin: -0.08em -0.04em -0.16em;
+}
+
+/* The travelling image: 20vw width, 2:1 aspect ratio, square corners (border-radius: 0).
+   Path along the bottom edge, bottom: 2.3vw, card z-index 1002 on top of the counter (1000). */
+.hero-header-img {
+  position: fixed;
+  bottom: 2.3vw;
+  left: 0;
+  z-index: 1002;
+  width: 20vw;
+  height: calc(20vw / 2);
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border-radius: 0;
+  background: #1b1717;
+  pointer-events: none;
+}
+
+.hero-header-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.hero-header-img img:first-child {
+  opacity: 1;
+}
+
+/* Settled: the image is the hero's fullscreen background, behind the headlines. */
+.hero.is-settled .hero-header-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  border-radius: 0;
+}
+
+/* Contrast scrim over the expanded image. Opacity is driven by GSAP. */
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(27, 23, 23, 0.4) 0%,
+    rgba(27, 23, 23, 0.12) 45%,
+    rgba(27, 23, 23, 0.5) 100%
+  );
+}
+
+.hero-footer {
+  position: relative;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(20px, 3vw, 40px);
+  color: inherit;
+}
+
+.hero-copy {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(15px, 1.3vw, 18px);
+  line-height: 1.55;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 14px 26px;
+  border-radius: 12px;
+  background: var(--hero-cherry);
+  color: var(--hero-cotton);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-cta:hover {
+  background: #630000;
+}
+
+.hero-cta:active {
+  transform: scale(0.98);
+}
+
+/* While the intro runs, the page does not scroll. */
+html.hero-intro-running,
+html.hero-intro-running body {
+  overflow: hidden;
+}
+
+/* ---- Tablet (<= 1024px) ------------------------------------------------- */
+
+@media (max-width: 1024px) {
+  .hero {
+    --hero-fs: clamp(40px, min(13vw, 17svh), 150px);
+  }
+}
+
+/* ---- Mobile (<= 640px): rows stack, row 3 left-aligned, no horizontal overflow -- */
+
+@media (max-width: 640px) {
+  .hero {
+    --hero-fs: clamp(40px, 15vw, 92px);
+    gap: 24px;
+  }
+
+  .hero-header-row--3 {
+    justify-content: flex-start;
+  }
+
+  .hero-header-row--2 {
+    gap: 12px;
+  }
+
+  .hero-footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-copy {
+    margin-bottom: 4px;
+  }
+
+  .hero-cta {
+    width: 100%;
+  }
+}

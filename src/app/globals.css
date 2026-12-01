@@ -1,0 +1,385 @@
+@import url('https://api.fontshare.com/v2/css?f[]=gambarino@400&f[]=general-sans@400,500,600,700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Gambarino", Georgia, serif;
+  --font-sans: "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Gambarino", Georgia, serif;
+
+  --color-grayscale-1: #fcfcfc;
+  --color-grayscale-2: #f9f9f9;
+  --color-grayscale-3: #f0f0f0;
+  --color-grayscale-4: #e8e8e8;
+  --color-grayscale-5: #e0e0e0;
+  --color-grayscale-6: #d9d9d9;
+  --color-grayscale-7: #cecece;
+  --color-grayscale-8: #bbbbbb;
+  --color-grayscale-9: #8d8d8d;
+  --color-grayscale-10: #838383;
+  --color-grayscale-11: #646464;
+  --color-grayscale-12: #18181b;
+  --color-green-9: #16a34a;
+
+  /* shadcn UI compatibility tokens */
+  --color-border: #C9C4B5;
+  --color-background: #EDEBDD;
+  --color-foreground: #1B1717;
+  --color-muted-foreground: #5D5552;
+}
+
+:root {
+  --color-cotton: #EDEBDD;
+  --color-cherry-red: #810100;
+  --color-maroon: #630000;
+  --color-noir-black: #1B1717;
+
+  --color-page: var(--color-cotton);
+  --color-surface: #F5F3E9;
+  --color-surface-dark: var(--color-noir-black);
+  --color-text: var(--color-noir-black);
+  --color-text-muted: #5D5552;
+  --color-brand: var(--color-cherry-red);
+  --color-brand-deep: var(--color-maroon);
+  --color-border: #C9C4B5;
+  --color-on-dark: var(--color-cotton);
+  --color-on-brand: var(--color-cotton);
+  --color-focus: var(--color-cherry-red);
+
+  --font-display: var(--font-display, "Playfair Display", Georgia, serif);
+  --font-body: var(--font-body, "DM Sans", Arial, sans-serif);
+
+  --crew-bg: #EDEBDD;
+  /* Wordmark System Tokens */
+  --wm-size: clamp(44px, 10vw, 176px);
+  --wm-weight: 500;
+}
+
+.dark {
+  --crew-bg: #EDEBDD;
+}
+
+.font-display,
+.font-serif {
+  font-family: var(--font-display), "Playfair Display", Georgia, serif;
+}
+
+.font-body,
+.font-sans {
+  font-family: var(--font-body), "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  font-family: var(--font-body), "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 400;
+  background-color: #EDEBDD;
+  color: #1B1717;
+}
+
+/* Global brand typography: Cotton (#EDEBDD) as primary text color */
+.text-white {
+  color: #EDEBDD !important;
+}
+
+/* Headings inherit color or take section text */
+h1, h2, h3, h4, h5, h6 {
+  color: inherit;
+  font-family: var(--font-display), "Playfair Display", Georgia, serif;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.font-sans {
+  font-family: var(--font-sans), "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Lenis Smooth Scroll System */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Section Rendering Performance Optimization */
+#faq,
+#contact {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 650px;
+}
+
+:root {
+  /* Official 4-Colour Brand Design System */
+  --color-graphite: #1C1D20;
+  --color-cloud: #F2F4F1;
+  --color-yellow: #FFC928;
+  --color-taupe: #C5B99F;
+
+  /* Master Design Tokens */
+  --color-background: #F2F4F1;
+  --color-surface: #F2F4F1;
+  --color-primary: #1C1D20;
+  --color-accent: #FFC928;
+  --color-text: #1C1D20;
+  --color-muted: #C5B99F;
+
+  --font-display: "Gambarino", Georgia, serif;
+  --font-body: "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Semantic Theme Aliases */
+  --bg: #F2F4F1;
+  --ink: #1C1D20;
+  --accent: #FFC928;
+  --neutral: #C5B99F;
+  --line: #C5B99F;
+  --background: #F2F4F1;
+  --foreground: #1C1D20;
+}
+
+/* Glassmorphism & UI Button System */
+/* Glassy Mirror Text Effect */
+.text-glassy {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(237, 235, 221, 0.65) 25%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 255, 255, 0.4) 75%,
+    rgba(237, 235, 221, 0.85) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.25))
+          drop-shadow(0 0 1px rgba(255, 255, 255, 0.6));
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+.text-glassy:hover {
+  filter: drop-shadow(0 3px 14px rgba(255, 255, 255, 0.45))
+          drop-shadow(0 0 2px rgba(255, 255, 255, 0.85));
+}
+
+.text-glassy-large {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.3) 45%,
+    rgba(255, 255, 255, 0.75) 70%,
+    rgba(255, 255, 255, 0.15) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 4px 20px rgba(255, 255, 255, 0.18))
+          drop-shadow(0 0 1px rgba(255, 255, 255, 0.4));
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.text-glassy-large:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 255, 255, 0.55) 45%,
+    rgba(255, 255, 255, 0.9) 70%,
+    rgba(255, 255, 255, 0.3) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 6px 30px rgba(255, 255, 255, 0.35))
+          drop-shadow(0 0 2px rgba(255, 255, 255, 0.8));
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+body {
+  font-family: 'Inter Tight', system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom minimal scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-cloud);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-taupe);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-graphite);
+}
+
+/* Continuous Infinite Product Loop Marquee */
+@keyframes product-loop-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.product-loop-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: product-loop-scroll 38s linear infinite;
+}
+
+.product-loop-track.paused {
+  animation-play-state: paused !important;
+}
+
+.product-loop-track:hover {
+  animation-play-state: paused;
+}
+
+/* Continuous Infinite Testimonials Marquee Track */
+@keyframes testimonial-loop-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.testimonial-loop-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: testimonial-loop-scroll 45s linear infinite;
+}
+
+.testimonial-loop-track.paused {
+  animation-play-state: paused !important;
+}
+
+.testimonial-loop-track:hover {
+  animation-play-state: paused;
+}
+
+/* Continuous Top Announcement / Discount Marquee Ticker */
+@keyframes ticker-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-33.333%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: ticker-marquee 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-loop-track,
+  .testimonial-loop-track {
+    animation: none;
+    overflow-x: auto;
+  }
+}
+
+
+/* ==========================================================================
+   A4 Professional Print Styles for Customer Tax Invoices
+   ========================================================================== */
+@page {
+  size: A4 portrait;
+  margin: 10mm 12mm;
+}
+
+@media print {
+  html, body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 11pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide non-invoice elements */
+  header.sticky,
+  nav,
+  footer,
+  aside,
+  .print\:hidden,
+  [data-lenis-prevent] {
+    display: none !important;
+  }
+
+  #invoice-document {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-footer-group;
+  }
+}
