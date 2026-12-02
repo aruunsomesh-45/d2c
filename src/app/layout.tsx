@@ -7,8 +7,10 @@ import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { LeadCaptureModal } from "@/components/modals/LeadCaptureModal";
 import { playfairDisplay, dmSans } from "./fonts";
+import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "juztmirrors. — Contemporary Sculptural & Pop-Art Acrylic Mirrors",
   description:
     "Handcrafted shatterproof acrylic mirrors, wide-angle convex selfie lenses, and pop-culture silhouettes. Free express delivery across India with 100% transit damage guarantee.",
@@ -27,9 +29,6 @@ export const metadata: Metadata = {
     "juztmirrors",
     "fluxtheory",
   ],
-  alternates: {
-    canonical: "https://juztmirrors.com",
-  },
   openGraph: {
     title: "juztmirrors. — Contemporary Sculptural Mirrors",
     description:
@@ -37,6 +36,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: "juztmirrors.",
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "juztmirrors. — Contemporary Sculptural Mirrors",
+    description: "Handcrafted shatterproof acrylic mirrors, wide-angle convex selfie lenses, and pop-culture silhouettes.",
+    images: [DEFAULT_OG_IMAGE.url],
   },
 };
 

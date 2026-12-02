@@ -146,16 +146,12 @@ export function FooterAIModels() {
               rel="noreferrer"
               className="flex items-center gap-2.5 text-neutral-400 hover:text-[#FFC928] transition-colors group py-0.5"
             >
-              <div className="relative w-4 h-4 flex items-center justify-center shrink-0">
-                <Image
-                  src={item.src!}
-                  alt={item.name}
-                  width={18}
-                  height={18}
-                  className={`w-4 h-4 object-contain transition-transform group-hover:scale-110 ${
-                    item.invert ? "brightness-0 invert group-hover:brightness-0 group-hover:invert-0" : ""
-                  }`}
-                />
+              <div className="relative w-4 h-4 flex items-center justify-center shrink-0 transition-transform group-hover:scale-110">
+                {/* Generic sparkle mark, drawn inline: no third-party logo files to load or fall back from. */}
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="w-4 h-4 fill-current">
+                  <path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2z" />
+                  <path d="M19 15l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6L15.5 18.5l2.6-.9L19 15z" />
+                </svg>
               </div>
               <span className="group-hover:translate-x-0.5 transition-transform text-xs">
                 {item.name}
