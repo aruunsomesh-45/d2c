@@ -161,7 +161,7 @@ export default function TermsOfServicePage() {
           </p>
           <div className="p-6 rounded-xl border-2 border-[#810100]/40 bg-[#EDEBDD] space-y-2 text-xs sm:text-sm shadow-xs">
             <p><strong className="text-[#1B1717]">Grievance Officer:</strong> Head of Consumer Protection & Grievance Redressal, JuztMirrors E-Commerce Private Limited</p>
-            <p><strong className="text-[#1B1717]">Address:</strong> Laser Craft Unit 4B, Industrial Estate, Bengaluru, Karnataka 560001, India</p>
+            <p><strong className="text-[#1B1717]">Address:</strong> EA Chambers, Express Avenue, 49 &amp; 50 L, Whites Rd, Express Estate, Royapettah, Chennai – 600014, Tamil Nadu, India</p>
             <p><strong className="text-[#1B1717]">Email:</strong> <code className="bg-[#F5F3E9] text-[#810100] px-1.5 py-0.5 rounded-xs font-mono">grievance@juztmirrors.com</code></p>
             <p><strong className="text-[#1B1717]">WhatsApp:</strong> +91 98765 43210 (Mon–Sat, 10:00 AM – 7:00 PM IST)</p>
             <p><strong className="text-[#1B1717]">Response time:</strong> acknowledgement within <strong className="text-[#810100]">48 hours</strong>, resolution within <strong className="text-[#810100]">30 days</strong>.</p>

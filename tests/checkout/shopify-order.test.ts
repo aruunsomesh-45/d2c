@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createPaidShopifyOrder } from "@/lib/shopify/orders";
 import { fulfilPaidPayment } from "@/lib/checkout/fulfil";
 import { encodeCheckoutNotes } from "@/lib/checkout/notes";
-import { validateShipping } from "@/lib/checkout/shipping";
 
 const input = {
   razorpayPaymentId: "pay_42",
@@ -49,14 +48,12 @@ describe("createPaidShopifyOrder", () => {
 
 describe("fulfilPaidPayment with an unreachable gateway", () => {
   it("reports a retryable gateway error instead of crashing, and creates no order", async () => {
-    const shipping = validateShipping({ name: "Asha Rao", email: "asha@example.com", phone: "+919876543210", address1: "12 MG Road", city: "Bengaluru", state: "Karnataka", pincode: "560038" });
-    if (!shipping.ok) throw new Error("fixture");
-    const notes = encodeCheckoutNotes({ cartId: "gid://shopify/Cart/abc", shipping: shipping.value });
+    const notes = encodeCheckoutNotes({ cartId: "gid://shopify/Cart/abc" });
     const createOrder = vi.fn();
     const result = await fulfilPaidPayment(
       { razorpayOrderId: "order_42", razorpayPaymentId: "pay_42" },
       {
-        fetchOrder: async () => ({ id: "order_42", amount: 100, amount_paid: 0, currency: "INR", receipt: null, status: "created", notes }) as never,
+        fetchOrder: async () => ({ id: "order_42", amount: 100, amount_paid: 0, currency: "INR", receipt: null, status: "created", notes, customer_details: {} }) as never,
         fetchPayment: async () => { throw new Error("Razorpay request failed with status 503"); },
         fetchCart: async () => null,
         createOrder,

@@ -18,21 +18,21 @@ export const SOCIAL_COMMUNITY: SocialLink[] = [
   {
     id: "linkedin",
     name: "LinkedIn",
-    href: "https://www.linkedin.com/company/juztmirrors",
+    href: "https://www.linkedin.com/company/juztmirrors/home/",
     iconType: "image",
     src: "/icons/linkedin.png",
   },
   {
     id: "reddit",
     name: "Reddit",
-    href: "https://reddit.com",
+    href: "https://www.reddit.com/user/juztmirrors/",
     iconType: "image",
     src: "/icons/reddit.png",
   },
   {
     id: "instagram",
     name: "Instagram",
-    href: "https://instagram.com",
+    href: "https://www.instagram.com/juztmirrors/",
     iconType: "instagram",
   },
 ];

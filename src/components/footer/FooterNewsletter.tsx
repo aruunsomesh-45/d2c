@@ -43,6 +43,7 @@ export function FooterNewsletter() {
           name: customEmail.split("@")[0] || "Custom Mirror Inquiry",
           email: customEmail.trim(),
           subject: `Footer Custom Mirror Lead: ${customStyle}`,
+          source: "footer-newsletter",
           message: `[Footer Quick Custom Lead]\n• Requested Style: ${customStyle}\n• Client Email: ${customEmail.trim()}`,
         }),
       });

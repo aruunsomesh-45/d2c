@@ -70,7 +70,7 @@ export async function addLinesToShopifyCart(
 export interface CartForOrder {
   totalPaise: number;
   currency: string;
-  lines: { variantId: string; quantity: number }[];
+  lines: { variantId: string; quantity: number; sku: string; title: string; unitPaise: number; imageUrl: string }[];
 }
 
 const CART_FOR_ORDER_QUERY = `
@@ -80,7 +80,15 @@ const CART_FOR_ORDER_QUERY = `
       lines(first: 50) {
         nodes {
           quantity
-          merchandise { ... on ProductVariant { id } }
+          merchandise {
+            ... on ProductVariant {
+              id
+              sku
+              title
+              price { amount }
+              product { title featuredImage { url } }
+            }
+          }
         }
       }
     }
@@ -95,7 +103,18 @@ export async function fetchCartForOrder(cartId: string): Promise<CartForOrder | 
   const res = await shopifyFetch<{
     cart: {
       cost: { totalAmount: { amount: string; currencyCode: string } };
-      lines: { nodes: { quantity: number; merchandise: { id?: string } }[] };
+      lines: {
+        nodes: {
+          quantity: number;
+          merchandise: {
+            id?: string;
+            sku?: string | null;
+            title?: string;
+            price?: { amount: string };
+            product?: { title: string; featuredImage?: { url: string } | null };
+          };
+        }[];
+      };
     } | null;
   }>({
     query: CART_FOR_ORDER_QUERY,
@@ -106,7 +125,18 @@ export async function fetchCartForOrder(cartId: string): Promise<CartForOrder | 
   if (!cart) return null;
   const lines = cart.lines.nodes
     .filter((l) => typeof l.merchandise?.id === "string")
-    .map((l) => ({ variantId: l.merchandise.id as string, quantity: l.quantity }));
+    .map((l) => {
+      const m = l.merchandise;
+      const title = m.product?.title ? (m.title && m.title !== "Default Title" ? `${m.product.title} - ${m.title}` : m.product.title) : m.title ?? "Mirror";
+      return {
+        variantId: m.id as string,
+        quantity: l.quantity,
+        sku: m.sku || m.id!.split("/").pop()!,
+        title,
+        unitPaise: Math.round(parseFloat(m.price?.amount ?? "0") * 100),
+        imageUrl: m.product?.featuredImage?.url ?? "",
+      };
+    });
   return {
     totalPaise: Math.round(parseFloat(cart.cost.totalAmount.amount) * 100),
     currency: cart.cost.totalAmount.currencyCode,

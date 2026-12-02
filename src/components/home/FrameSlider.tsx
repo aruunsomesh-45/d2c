@@ -1,0 +1,371 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import Lenis from "lenis";
+
+export interface FrameSliderVideoItem {
+  videoUrl: string;
+  posterUrl?: string;
+  title?: string;
+}
+
+export interface FrameSliderProps {
+  images?: string[];
+  videos?: FrameSliderVideoItem[];
+}
+
+const CONFIG = {
+  slideMoveDistance: 1,
+  slideHoldDistance: 0.25,
+  slideEase: "power2.inOut",
+  imageAspectRatio: 0.75,
+  thumbnailScale: 0.35,
+  thumbnailGap: 12,
+  frameGutter: 15,
+  entryScale: 1.25,
+  entryRotation: 5,
+};
+
+interface LayoutState {
+  vh: number;
+  vw: number;
+  frameWidth: number;
+  frameHeight: number;
+  slideWidth: number;
+  thumbWidth: number;
+  thumbHeight: number;
+  thumbAreaWidth: number;
+  movePx: number;
+  holdPx: number;
+  stepPx: number;
+}
+
+export function FrameSlider({ images = [], videos }: FrameSliderProps) {
+  const items: FrameSliderVideoItem[] =
+    videos && videos.length > 0
+      ? videos
+      : images.map((src, i) => ({ videoUrl: "", posterUrl: src, title: `Slide ${i + 1}` }));
+
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const pastContainerRef = useRef<HTMLDivElement>(null);
+  const upcomingContainerRef = useRef<HTMLDivElement>(null);
+  const slideFrameRef = useRef<HTMLDivElement>(null);
+  const slideWindowRef = useRef<HTMLDivElement>(null);
+
+  const pastThumbsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const upcomingThumbsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const slidesRef = useRef<(HTMLDivElement | null)[]>([]);
+  const slideMediaRef = useRef<(HTMLElement | null)[]>([]);
+
+  useEffect(() => {
+    const slideCount = items.length;
+    if (slideCount === 0) return;
+
+    const easeFn = gsap.parseEase(CONFIG.slideEase);
+
+    const layout: LayoutState = {
+      vh: 0,
+      vw: 0,
+      frameWidth: 0,
+      frameHeight: 0,
+      slideWidth: 0,
+      thumbWidth: 0,
+      thumbHeight: 0,
+      thumbAreaWidth: 0,
+      movePx: 0,
+      holdPx: 0,
+      stepPx: 0,
+    };
+
+    const updateLayout = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      let frameHeight = Math.round(vh * 0.94);
+      let frameWidth = Math.round(frameHeight * CONFIG.imageAspectRatio);
+
+      const maxFrameWidth = Math.round(vw * 0.8);
+      if (frameWidth > maxFrameWidth) {
+        frameWidth = maxFrameWidth;
+        frameHeight = Math.round(frameWidth / CONFIG.imageAspectRatio);
+      }
+
+      const thumbWidth = Math.round(frameWidth * CONFIG.thumbnailScale);
+      const thumbHeight = Math.round(frameHeight * CONFIG.thumbnailScale);
+      const thumbAreaWidth = Math.max(
+        0,
+        Math.round((vw - frameWidth) / 2 - CONFIG.frameGutter + CONFIG.thumbnailGap)
+      );
+
+      const movePx = vh * CONFIG.slideMoveDistance;
+      const holdPx = vh * CONFIG.slideHoldDistance;
+      const stepPx = movePx + holdPx;
+
+      const totalMoves = Math.max(0, slideCount - 1);
+      const totalHolds = Math.max(0, slideCount - 2);
+      const scrollDistance = totalMoves * movePx + totalHolds * holdPx;
+
+      layout.vw = vw;
+      layout.vh = vh;
+      layout.frameWidth = frameWidth;
+      layout.frameHeight = frameHeight;
+      layout.slideWidth = frameWidth + 1; // 1px overlap to prevent hairline gaps
+      layout.thumbWidth = thumbWidth;
+      layout.thumbHeight = thumbHeight;
+      layout.thumbAreaWidth = thumbAreaWidth;
+      layout.movePx = movePx;
+      layout.holdPx = holdPx;
+      layout.stepPx = stepPx;
+
+      if (slideFrameRef.current) {
+        slideFrameRef.current.style.width = `${frameWidth}px`;
+        slideFrameRef.current.style.height = `${frameHeight}px`;
+      }
+
+      if (pastContainerRef.current) {
+        pastContainerRef.current.style.width = `${thumbAreaWidth}px`;
+      }
+      if (upcomingContainerRef.current) {
+        upcomingContainerRef.current.style.width = `${thumbAreaWidth}px`;
+      }
+
+      if (wrapperRef.current) {
+        wrapperRef.current.style.height = `${Math.round(scrollDistance + vh)}px`;
+      }
+
+      for (let i = 0; i < slideCount; i++) {
+        const pastThumb = pastThumbsRef.current[i];
+        if (pastThumb) {
+          pastThumb.style.width = `${thumbWidth}px`;
+          pastThumb.style.height = `${thumbHeight}px`;
+        }
+        const upcomingThumb = upcomingThumbsRef.current[i];
+        if (upcomingThumb) {
+          upcomingThumb.style.width = `${thumbWidth}px`;
+          upcomingThumb.style.height = `${thumbHeight}px`;
+        }
+        const slide = slidesRef.current[i];
+        if (slide) {
+          slide.style.width = `${layout.slideWidth}px`;
+          slide.style.height = `${frameHeight}px`;
+        }
+      }
+    };
+
+    const getSlideProgress = (scroll: number) => {
+      if (slideCount <= 1 || layout.stepPx <= 0) return 0;
+      const maxProgress = slideCount - 1;
+      const stepIndex = Math.floor(scroll / layout.stepPx);
+      if (stepIndex >= maxProgress) return maxProgress;
+      if (scroll <= 0) return 0;
+
+      const stepScroll = scroll - stepIndex * layout.stepPx;
+      const rawMoveProgress = Math.min(1, Math.max(0, stepScroll / layout.movePx));
+      const easedProgress = easeFn(rawMoveProgress);
+      return Math.min(maxProgress, stepIndex + easedProgress);
+    };
+
+    const updateSlider = (scroll: number) => {
+      const progress = getSlideProgress(scroll);
+      const thumbStep = layout.thumbWidth + CONFIG.thumbnailGap;
+
+      for (let i = 0; i < slideCount; i++) {
+        const offset = i - progress;
+
+        // Past thumbnails: sit to the left, slide out as slide leaves
+        const pastThumb = pastThumbsRef.current[i];
+        if (pastThumb) {
+          const pastX = layout.thumbAreaWidth + offset * thumbStep - layout.thumbWidth;
+          pastThumb.style.transform = `translate3d(${pastX}px, -50%, 0)`;
+        }
+
+        // Upcoming thumbnails: sit to the right, slide under mask as slide fills frame
+        const upcomingThumb = upcomingThumbsRef.current[i];
+        if (upcomingThumb) {
+          const upcomingX = (offset - 1) * thumbStep;
+          upcomingThumb.style.transform = `translate3d(${upcomingX}px, -50%, 0)`;
+        }
+
+        // Main slide
+        const slide = slidesRef.current[i];
+        if (slide) {
+          const isVisible = Math.abs(offset) <= 1.05;
+          slide.style.visibility = isVisible ? "visible" : "hidden";
+          if (isVisible) {
+            const slideX = offset * layout.frameWidth;
+            slide.style.transform = `translate3d(${slideX}px, 0, 0)`;
+
+            const media = slideMediaRef.current[i];
+            if (media) {
+              const t = Math.max(0, offset);
+              const scale = 1 + (CONFIG.entryScale - 1) * t;
+              const rotation = CONFIG.entryRotation * t;
+              media.style.transform = `scale(${scale}) rotate(${rotation}deg)`;
+            }
+          }
+        }
+      }
+    };
+
+    const getLocalScroll = () => {
+      if (!wrapperRef.current) return 0;
+      return Math.max(0, -wrapperRef.current.getBoundingClientRect().top);
+    };
+
+    updateLayout();
+    updateSlider(getLocalScroll());
+
+    const lenis = new Lenis({
+      smoothWheel: true,
+    });
+
+    lenis.on("scroll", () => {
+      updateSlider(getLocalScroll());
+    });
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    const handleResize = () => {
+      updateLayout();
+      updateSlider(getLocalScroll());
+    };
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+    };
+  }, [items.length]);
+
+  return (
+    <div ref={wrapperRef} className="relative w-full bg-[#0a0a0a] text-white">
+      {/* Sticky full-screen slider */}
+      <section
+        className="sticky top-0 z-10 flex h-screen w-full items-center justify-center overflow-hidden bg-[#0a0a0a]"
+        aria-label="Frame slider"
+      >
+        {/* Past thumbnails mask */}
+        <div
+          ref={pastContainerRef}
+          className="pointer-events-none absolute left-0 top-0 h-full overflow-hidden"
+        >
+          {items.map((item, i) => (
+            <div
+              key={`past-${i}`}
+              ref={(el) => {
+                pastThumbsRef.current[i] = el;
+              }}
+              className="absolute left-0 top-1/2 overflow-hidden will-change-transform"
+            >
+              {item.videoUrl ? (
+                <video
+                  src={item.videoUrl}
+                  poster={item.posterUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <img
+                  src={item.posterUrl}
+                  alt={item.title ?? `Slide ${i + 1} thumbnail`}
+                  className="h-full w-full object-cover"
+                />
+              )}
+              <div className="absolute inset-0 bg-black/60" />
+            </div>
+          ))}
+        </div>
+
+        {/* Center slide frame */}
+        <div
+          ref={slideFrameRef}
+          className="relative z-10 border border-dashed border-white/30 p-2"
+        >
+          <div
+            ref={slideWindowRef}
+            className="relative h-full w-full overflow-hidden"
+          >
+            {items.map((item, i) => (
+              <div
+                key={`slide-${i}`}
+                ref={(el) => {
+                  slidesRef.current[i] = el;
+                }}
+                className="absolute left-0 top-0 overflow-hidden will-change-transform"
+              >
+                {item.videoUrl ? (
+                  <video
+                    ref={(el) => {
+                      slideMediaRef.current[i] = el;
+                    }}
+                    src={item.videoUrl}
+                    poster={item.posterUrl}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="h-full w-full object-cover will-change-transform"
+                  />
+                ) : (
+                  <img
+                    ref={(el) => {
+                      slideMediaRef.current[i] = el;
+                    }}
+                    src={item.posterUrl}
+                    alt={item.title ?? `Slide ${i + 1}`}
+                    className="h-full w-full object-cover will-change-transform"
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Upcoming thumbnails mask */}
+        <div
+          ref={upcomingContainerRef}
+          className="pointer-events-none absolute right-0 top-0 h-full overflow-hidden"
+        >
+          {items.map((item, i) => (
+            <div
+              key={`upcoming-${i}`}
+              ref={(el) => {
+                upcomingThumbsRef.current[i] = el;
+              }}
+              className="absolute left-0 top-1/2 overflow-hidden will-change-transform"
+            >
+              {item.videoUrl ? (
+                <video
+                  src={item.videoUrl}
+                  poster={item.posterUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <img
+                  src={item.posterUrl}
+                  alt={item.title ?? `Slide ${i + 1} upcoming thumbnail`}
+                  className="h-full w-full object-cover"
+                />
+              )}
+              <div className="absolute inset-0 bg-black/35" />
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

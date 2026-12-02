@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { createHmac } from "node:crypto";
 
-vi.mock("@/lib/shopify/cart", () => ({ createShopifyCart: vi.fn() }));
+vi.mock("@/lib/shopify/cart", () => ({ createShopifyCart: vi.fn(), fetchCartForOrder: vi.fn() }));
+import { fetchCartForOrder } from "@/lib/shopify/cart";
 // The verify route now creates the Shopify order after Razorpay confirms the payment. Here that step is stubbed.
 vi.mock("@/lib/checkout/fulfil", () => ({
   fulfilPaidPayment: vi.fn(async () => ({ ok: true, order: { id: "gid://shopify/Order/1", name: "#1001" }, alreadyCreated: false })),
@@ -13,7 +14,6 @@ import { POST as verify } from "@/app/api/razorpay/verify/route";
 
 const SECRET = "rzp_secret_test";
 const ITEMS = [{ merchandiseId: "gid://shopify/ProductVariant/1", quantity: 2 }];
-const SHIP = { name: "Asha Rao", email: "asha@example.com", phone: "+919876543210", address1: "12 MG Road, Indiranagar", city: "Bengaluru", state: "Karnataka", pincode: "560038" };
 
 const jsonReq = (body: unknown) =>
   new Request("http://localhost/api", {
@@ -32,6 +32,13 @@ beforeEach(() => {
   process.env.RAZORPAY_KEY_ID = "rzp_test_key";
   process.env.RAZORPAY_KEY_SECRET = SECRET;
   vi.mocked(createShopifyCart).mockReset();
+  vi.mocked(fetchCartForOrder).mockReset();
+  // Shopify's own cart lines: one line of 2 x ₹1,299 = ₹2,598, matching the default cart total used below.
+  vi.mocked(fetchCartForOrder).mockResolvedValue({
+    totalPaise: 259800,
+    currency: "INR",
+    lines: [{ variantId: "gid://shopify/ProductVariant/1", quantity: 2, sku: "SKU-1", title: "Classic", unitPaise: 129900, imageUrl: "" }],
+  } as never);
 });
 
 afterEach(() => {
@@ -41,10 +48,14 @@ afterEach(() => {
 });
 
 describe("POST /api/razorpay/order", () => {
-  it("refuses an order without valid delivery details, before contacting Shopify or Razorpay", async () => {
+  it("refuses when Shopify's cart lines do not add up to the cart total (409), and creates no payment order", async () => {
+    vi.mocked(createShopifyCart).mockResolvedValue(cartWith("2598.00"));
+    vi.mocked(fetchCartForOrder).mockResolvedValue({ totalPaise: 259800, currency: "INR", lines: [{ variantId: "gid://shopify/ProductVariant/1", quantity: 1, sku: "S", title: "T", unitPaise: 100, imageUrl: "" }] } as never);
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
     const res = await createOrder(jsonReq({ items: ITEMS }));
-    expect(res.status).toBe(400);
-    expect(createShopifyCart).not.toHaveBeenCalled();
+    expect(res.status).toBe(409);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("rejects an empty cart without calling Shopify or Razorpay", async () => {
@@ -65,7 +76,7 @@ describe("POST /api/razorpay/order", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    const res = await createOrder(jsonReq({ shipping: SHIP, items: ITEMS, amount: 1 }));
+    const res = await createOrder(jsonReq({ items: ITEMS, amount: 1 }));
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({
       orderId: "order_X",
@@ -80,20 +91,21 @@ describe("POST /api/razorpay/order", () => {
 
   it("refuses non-INR carts", async () => {
     vi.mocked(createShopifyCart).mockResolvedValue(cartWith("10.00", "USD"));
-    const res = await createOrder(jsonReq({ shipping: SHIP, items: ITEMS }));
+    const res = await createOrder(jsonReq({ items: ITEMS }));
     expect(res.status).toBe(422);
   });
 
   it("returns 502 when Shopify cannot price the cart", async () => {
     vi.mocked(createShopifyCart).mockResolvedValue(null);
-    const res = await createOrder(jsonReq({ shipping: SHIP, items: ITEMS }));
+    const res = await createOrder(jsonReq({ items: ITEMS }));
     expect(res.status).toBe(502);
   });
 
   it("returns 502 without leaking Razorpay details when its API fails", async () => {
     vi.mocked(createShopifyCart).mockResolvedValue(cartWith("100.00"));
+    vi.mocked(fetchCartForOrder).mockResolvedValue({ totalPaise: 10000, currency: "INR", lines: [{ variantId: "gid://shopify/ProductVariant/1", quantity: 1, sku: "S", title: "T", unitPaise: 10000, imageUrl: "" }] } as never);
     vi.stubGlobal("fetch", vi.fn(async () => new Response("secret internal detail", { status: 500 })));
-    const res = await createOrder(jsonReq({ shipping: SHIP, items: ITEMS }));
+    const res = await createOrder(jsonReq({ items: ITEMS }));
     expect(res.status).toBe(502);
     expect(JSON.stringify(await res.json())).not.toContain("secret internal detail");
   });

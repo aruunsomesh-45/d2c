@@ -66,7 +66,7 @@ export function PolicyContact() {
         {/* Verified Channels Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 border-t border-[#C9C4B5]/60 text-xs">
           <a
-            href="mailto:concierge@juztmirrors.com"
+            href="mailto:juztmirrors@gmail.com"
             className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F5F3E9] border border-[#C9C4B5]/60 hover:border-[#810100]/50 hover:bg-[#EDEBDD] transition-all group"
           >
             <Mail className="w-4 h-4 text-[#810100] shrink-0 mt-0.5" />
@@ -75,7 +75,7 @@ export function PolicyContact() {
                 <span>Email Concierge</span>
                 <ArrowUpRight className="w-3 h-3 opacity-60 group-hover:opacity-100" />
               </div>
-              <div className="text-[11px] text-[#5D5552] truncate">concierge@juztmirrors.com</div>
+              <div className="text-[11px] text-[#5D5552] truncate">juztmirrors@gmail.com</div>
               <div className="text-[10px] text-[#810100] mt-0.5 font-medium">SLA: Under 24 hours</div>
             </div>
           </a>
@@ -84,7 +84,7 @@ export function PolicyContact() {
             <MessageSquare className="w-4 h-4 text-[#810100] shrink-0 mt-0.5" />
             <div className="min-w-0">
               <div className="font-semibold text-[#1B1717]">Studio WhatsApp</div>
-              <div className="text-[11px] text-[#5D5552]">+91 98765 43210</div>
+              <div className="text-[11px] text-[#5D5552]">+91 94425 63731 / +91 95666 85399</div>
               <div className="text-[10px] text-[#5D5552] mt-0.5">Mon–Sat, 10 AM – 7 PM IST</div>
             </div>
           </div>
@@ -93,8 +93,8 @@ export function PolicyContact() {
             <MapPin className="w-4 h-4 text-[#810100] shrink-0 mt-0.5" />
             <div className="min-w-0">
               <div className="font-semibold text-[#1B1717]">Registered Studio</div>
-              <div className="text-[11px] text-[#5D5552] leading-snug">Unit 4B, Industrial Estate</div>
-              <div className="text-[10px] text-[#5D5552] mt-0.5">Bengaluru, Karnataka 560001</div>
+              <div className="text-[11px] text-[#5D5552] leading-snug">EA Chambers, Express Avenue, 49 &amp; 50 L, Whites Rd, Express Estate, Royapettah</div>
+              <div className="text-[10px] text-[#5D5552] mt-0.5">Chennai – 600014, Tamil Nadu, India</div>
             </div>
           </div>
         </div>

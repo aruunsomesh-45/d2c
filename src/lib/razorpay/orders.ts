@@ -7,10 +7,24 @@ export interface RazorpayOrder {
   status: string;
 }
 
+export interface RazorpayLineItem {
+  sku: string;
+  variant_id: string;
+  price: number; // paise, before adjustments
+  offer_price: number; // paise, final price for the line
+  quantity: number;
+  name: string;
+  description: string;
+  image_url?: string;
+}
+
 export interface CreateOrderInput {
   amountPaise: number;
   currency: "INR";
   receipt: string;
+  /** Magic Checkout requires line items and their total; without them Razorpay shows the standard checkout. */
+  lineItems: RazorpayLineItem[];
+  lineItemsTotalPaise: number;
   notes?: Record<string, string>;
 }
 
@@ -43,7 +57,8 @@ export async function createRazorpayOrder(
       amount: input.amountPaise,
       currency: input.currency,
       receipt: input.receipt,
-      line_items_total: input.amountPaise,
+      line_items_total: input.lineItemsTotalPaise,
+      line_items: input.lineItems,
       notes: input.notes ?? {},
     }),
     cache: "no-store",

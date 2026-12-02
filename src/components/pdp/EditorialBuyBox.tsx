@@ -330,37 +330,6 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
           )}
         </div>
 
-        {/* Accordion 3: SHIPPING & RETURNS */}
-        <div className="py-4">
-          <button
-            type="button"
-            onClick={() => toggleSection("shipping")}
-            className="w-full flex items-center justify-between text-left group cursor-pointer"
-            aria-expanded={openSection === "shipping"}
-          >
-            <span className="text-xs font-sans uppercase tracking-widest font-semibold text-[#1B1717] group-hover:text-[#810100] transition-colors">
-              SHIPPING & RETURNS
-            </span>
-            <span className="text-[#810100] text-sm group-hover:scale-110 transition-transform">
-              {openSection === "shipping" ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            </span>
-          </button>
-          {openSection === "shipping" && (
-            <div className="mt-3.5 text-xs text-[#1B1717]/85 font-sans leading-relaxed space-y-2">
-              <p>
-                <strong>Dispatch & Delivery:</strong>{" "}
-                {product.shippingNote ||
-                  "Dispatched from our studio with tracking across India."}
-              </p>
-              <p>
-                <strong>Returns & Transit Issues:</strong>{" "}
-                {product.returnsNote ||
-                  "Contact studio support via WhatsApp or email within 48 hours of delivery for any transit issues."}
-              </p>
-            </div>
-          )}
-        </div>
-
         {/* Accordion 4: USER MANUAL — MOUNTING & CARE */}
         <div className="py-4">
           <button
@@ -402,35 +371,6 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
             </div>
           )}
         </div>
-
-        {/* Accordion 5: PRODUCT FAQS */}
-        {product.faqs && product.faqs.length > 0 && (
-          <div className="py-4">
-            <button
-              type="button"
-              onClick={() => toggleSection("faqs")}
-              className="w-full flex items-center justify-between text-left group cursor-pointer"
-              aria-expanded={openSection === "faqs"}
-            >
-              <span className="text-xs font-sans uppercase tracking-widest font-semibold text-[#1B1717] group-hover:text-[#810100] transition-colors">
-                PRODUCT FAQS
-              </span>
-              <span className="text-[#810100] text-sm group-hover:scale-110 transition-transform">
-                {openSection === "faqs" ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-              </span>
-            </button>
-            {openSection === "faqs" && (
-              <div className="mt-3.5 text-xs text-[#1B1717]/85 font-sans leading-relaxed space-y-3">
-                {product.faqs.map((faq, idx) => (
-                  <div key={idx}>
-                    <p className="font-semibold text-[#1B1717]">{faq.q}</p>
-                    <p className="mt-0.5 text-[#5D5552]">{faq.a}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
       </div>
     </div>
   );

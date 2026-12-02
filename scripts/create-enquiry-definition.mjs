@@ -31,6 +31,9 @@ const definition = {
     { key: "submission_date", name: "Submission date", type: "date_time" },
     text("enquiry_status", "Enquiry status"),
     text("idempotency_key", "Submission key"),
+    text("enquiry_subject", "Enquiry subject"),
+    { key: "enquiry_message", name: "Enquiry message", type: "multi_line_text_field" },
+    text("enquiry_source", "Form source"),
   ],
 };
 
