@@ -53,6 +53,7 @@ export function Navbar() {
     { label: "Home", href: "/" },
     { label: "Shop All", href: "/collections/all" },
     { label: "Mounting & FAQs", href: "/#faq" },
+    { label: "Track Order", href: "/track" },
     { label: "Custom Mirrors", href: "/contact" },
     { label: "Contact", href: "/contact" },
   ];
