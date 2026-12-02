@@ -5,7 +5,6 @@ import { ShopifyProduct } from "@/types/shopify";
 import { ProductCard } from "@/components/cards/ProductCard";
 import {
   extractProductAttributes,
-  getColorSwatch,
   matchesFilters,
   PRICE_BRACKETS,
 } from "@/lib/productFilters";
@@ -15,21 +14,17 @@ interface CollectionCatalogProps {
   products: ShopifyProduct[];
 }
 
-type FilterSectionKey = "price" | "color" | "size" | "productType";
+type FilterSectionKey = "price" | "size" | "productType";
 type SortOption = "featured" | "price-asc" | "price-desc" | "alpha-asc";
 
 export function CollectionCatalog({ products }: CollectionCatalogProps) {
   const [openSections, setOpenSections] = useState<Record<FilterSectionKey, boolean>>({
     price: true,
-    color: false,
-    size: false,
+    size: true,
     productType: false,
   });
 
   const [selectedPriceBrackets, setSelectedPriceBrackets] = useState<string[]>([]);
-  const [minPriceInput, setMinPriceInput] = useState<string>("");
-  const [maxPriceInput, setMaxPriceInput] = useState<string>("");
-  const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<SortOption>("featured");
@@ -86,14 +81,11 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
 
   // Filter & sort products
   const filteredProducts = useMemo(() => {
-    const customMin = minPriceInput.trim() !== "" ? parseFloat(minPriceInput) : null;
-    const customMax = maxPriceInput.trim() !== "" ? parseFloat(maxPriceInput) : null;
-
     const state = {
       selectedPriceBrackets,
-      minPriceInput,
-      maxPriceInput,
-      selectedColors,
+      minPriceInput: "",
+      maxPriceInput: "",
+      selectedColors: [],
       selectedSizes,
       selectedTypes,
     };
@@ -113,9 +105,6 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
   }, [
     enrichedProducts,
     selectedPriceBrackets,
-    minPriceInput,
-    maxPriceInput,
-    selectedColors,
     selectedSizes,
     selectedTypes,
     sortBy,
@@ -123,9 +112,6 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
 
   const activeFilterCount =
     selectedPriceBrackets.length +
-    (minPriceInput.trim() !== "" ? 1 : 0) +
-    (maxPriceInput.trim() !== "" ? 1 : 0) +
-    selectedColors.length +
     selectedSizes.length +
     selectedTypes.length;
 
@@ -144,9 +130,6 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
 
   const clearAllFilters = () => {
     setSelectedPriceBrackets([]);
-    setMinPriceInput("");
-    setMaxPriceInput("");
-    setSelectedColors([]);
     setSelectedSizes([]);
     setSelectedTypes([]);
   };
@@ -163,12 +146,9 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
         >
           <span className="font-sans text-sm text-[#1B1717] group-hover:text-[#810100] transition-colors flex items-center gap-2">
             <span>Price</span>
-            {(selectedPriceBrackets.length > 0 ||
-              minPriceInput.trim() !== "" ||
-              maxPriceInput.trim() !== "") && (
+            {selectedPriceBrackets.length > 0 && (
               <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-[#810100] text-[#EDEBDD] text-[10px] font-mono tabular-nums">
-                {selectedPriceBrackets.length +
-                  (minPriceInput.trim() !== "" || maxPriceInput.trim() !== "" ? 1 : 0)}
+                {selectedPriceBrackets.length}
               </span>
             )}
           </span>
@@ -181,38 +161,6 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
 
         {openSections.price && (
           <div className="pb-5 space-y-3">
-            {/* Custom Min / Max INR Inputs */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[10px] font-mono uppercase tracking-wider text-[#5D5552] mb-1">
-                  Min (₹)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  inputMode="numeric"
-                  placeholder="1299"
-                  value={minPriceInput}
-                  onChange={(e) => setMinPriceInput(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-[#F5F3E9] border border-[#C9C4B5] text-xs font-sans text-[#1B1717] tabular-nums focus:outline-none focus:border-[#810100]"
-                />
-              </div>
-              <div>
-                <label className="block text-[10px] font-mono uppercase tracking-wider text-[#5D5552] mb-1">
-                  Max (₹)
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  inputMode="numeric"
-                  placeholder="8999"
-                  value={maxPriceInput}
-                  onChange={(e) => setMaxPriceInput(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-[#F5F3E9] border border-[#C9C4B5] text-xs font-sans text-[#1B1717] tabular-nums focus:outline-none focus:border-[#810100]"
-                />
-              </div>
-            </div>
-
             {/* Price Brackets */}
             <div className="space-y-2 pt-1">
               {PRICE_BRACKETS.map((bracket) => {
@@ -257,85 +205,7 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
         )}
       </div>
 
-      {/* 2. Color */}
-      <div className="border-b border-[#C9C4B5]">
-        <button
-          type="button"
-          onClick={() => toggleSection("color")}
-          aria-expanded={openSections.color}
-          className="w-full py-4 flex items-center justify-between text-left group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#810100]"
-        >
-          <span className="font-sans text-sm text-[#1B1717] group-hover:text-[#810100] transition-colors flex items-center gap-2">
-            <span>Color</span>
-            {selectedColors.length > 0 && (
-              <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-[#810100] text-[#EDEBDD] text-[10px] font-mono tabular-nums">
-                {selectedColors.length}
-              </span>
-            )}
-          </span>
-          <ChevronDown
-            className={`w-4 h-4 text-[#5D5552] transition-transform duration-200 ${
-              openSections.color ? "rotate-180 text-[#810100]" : ""
-            }`}
-          />
-        </button>
-
-        {openSections.color && (
-          <div className="pb-5 space-y-2.5">
-            {facets.colors.length === 0 ? (
-              <p className="text-xs text-[#5D5552] font-sans">No finish options available.</p>
-            ) : (
-              facets.colors.map(([color, count]) => {
-                const checked = selectedColors.includes(color);
-                const swatch = getColorSwatch(color);
-                const isFrameless = color.toLowerCase().includes("frameless");
-                return (
-                  <label
-                    key={color}
-                    className="flex items-center justify-between text-xs font-sans cursor-pointer select-none group"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={checked}
-                        onClick={() => toggleValue(color, setSelectedColors)}
-                        className={`w-4 h-4 rounded-xs border flex items-center justify-center transition-colors cursor-pointer ${
-                          checked
-                            ? "bg-[#810100] border-[#810100] text-[#EDEBDD]"
-                            : "bg-[#F5F3E9] border-[#C9C4B5] group-hover:border-[#810100]"
-                        }`}
-                      >
-                        {checked && <Check className="w-3 h-3 stroke-[2.5]" />}
-                      </button>
-                      <span
-                        className={`w-3.5 h-3.5 rounded-full shrink-0 border ${
-                          isFrameless
-                            ? "border-dashed border-[#5D5552]"
-                            : "border-[#1B1717]/20"
-                        }`}
-                        style={{ background: swatch }}
-                        aria-hidden="true"
-                      />
-                      <span
-                        onClick={() => toggleValue(color, setSelectedColors)}
-                        className="text-[#1B1717] group-hover:text-[#810100] transition-colors"
-                      >
-                        {color}
-                      </span>
-                    </span>
-                    <span className="text-[11px] font-mono text-[#5D5552] tabular-nums">
-                      ({count})
-                    </span>
-                  </label>
-                );
-              })
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* 3. Size */}
+      {/* 2. Size */}
       <div className="border-b border-[#C9C4B5]">
         <button
           type="button"
@@ -554,32 +424,6 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
                 </button>
               );
             })}
-            {(minPriceInput.trim() !== "" || maxPriceInput.trim() !== "") && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMinPriceInput("");
-                  setMaxPriceInput("");
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xs bg-[#810100]/10 border border-[#810100]/30 text-[11px] font-sans font-medium text-[#810100] hover:bg-[#810100] hover:text-[#EDEBDD] transition-colors cursor-pointer tabular-nums"
-              >
-                <span>
-                  ₹{minPriceInput || "0"} – ₹{maxPriceInput || "Any"}
-                </span>
-                <X className="w-3 h-3" />
-              </button>
-            )}
-            {selectedColors.map((color) => (
-              <button
-                key={`chip-c-${color}`}
-                type="button"
-                onClick={() => toggleValue(color, setSelectedColors)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xs bg-[#810100]/10 border border-[#810100]/30 text-[11px] font-sans font-medium text-[#810100] hover:bg-[#810100] hover:text-[#EDEBDD] transition-colors cursor-pointer"
-              >
-                <span>{color}</span>
-                <X className="w-3 h-3" />
-              </button>
-            ))}
             {selectedSizes.map((size) => (
               <button
                 key={`chip-s-${size}`}

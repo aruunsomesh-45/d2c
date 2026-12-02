@@ -166,6 +166,7 @@ export function OneQuestionFlow() {
           name: emailVal.split("@")[0] || "Custom Mirror Client",
           email: emailVal.trim(),
           subject: `Custom Inquiry: ${answers.mirror_type || "Mirror Concept"}`,
+          source: "custom-quote",
           message: compiledMessage,
         }),
       });

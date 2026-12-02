@@ -1,11 +1,9 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { getEditorialProduct } from "@/lib/products/editorialService";
-import { getTestimonialsForProduct } from "@/lib/testimonials/testimonialService";
 import { EditorialGallery } from "@/components/pdp/EditorialGallery";
 import { EditorialBuyBox } from "@/components/pdp/EditorialBuyBox";
 import { CompleteTheLook } from "@/components/pdp/CompleteTheLook";
-import { ProductTestimonialSection } from "@/components/testimonials/ProductTestimonialSection";
 
 interface ProductPageProps {
   params: Promise<{ handle: string }>;
@@ -43,10 +41,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { handle } = await params;
-  const [product, testimonials] = await Promise.all([
-    getEditorialProduct(handle),
-    getTestimonialsForProduct(handle, 5),
-  ]);
+  const product = await getEditorialProduct(handle);
 
   if (!product) {
     notFound();
@@ -63,18 +58,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </div>
 
           {/* Right Column: Sticky Product Information (~42% on Desktop) */}
-          <div className="w-full lg:w-[42%] flex-1">
+          <div className="w-full lg:w-[42%] flex-1 lg:sticky lg:top-8 lg:self-start">
             <EditorialBuyBox product={product} />
           </div>
         </div>
       </div>
-
-      {/* Customer reviews: carousel, up to 5 reviews */}
-      <ProductTestimonialSection
-        productHandle={product.slug || handle}
-        productTitle={product.title}
-        testimonials={testimonials}
-      />
 
       {/* Complete The Look: Dynamic 3-Product Grid */}
       <CompleteTheLook products={product.relatedProducts} />

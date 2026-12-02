@@ -1,15 +1,14 @@
 import { NextResponse } from "next/server";
-import { createShopifyCart } from "@/lib/shopify/cart";
+import { createShopifyCart, fetchCartForOrder } from "@/lib/shopify/cart";
 import { toPaise } from "@/lib/razorpay/payment";
-import { createRazorpayOrder, RazorpayApiError } from "@/lib/razorpay/orders";
-import { validateShipping } from "@/lib/checkout/shipping";
+import { createRazorpayOrder, RazorpayApiError, type RazorpayLineItem } from "@/lib/razorpay/orders";
 import { encodeCheckoutNotes } from "@/lib/checkout/notes";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Creates a Razorpay order for the current cart. The amount comes from Shopify's own cart total,
- * never from the browser, so a client cannot change what it pays.
+ * Creates a Razorpay order for the current cart. Prices, names and SKUs come from Shopify's cart, never from the
+ * browser. Delivery details are collected by Magic Checkout inside Razorpay, so the form is not asked for here.
  */
 export async function POST(req: Request) {
   const keyId = process.env.RAZORPAY_KEY_ID;
@@ -31,6 +30,7 @@ export async function POST(req: Request) {
     (i) =>
       i &&
       typeof i.merchandiseId === "string" &&
+      /^gid:\/\/shopify\/ProductVariant\/\d+$/.test(i.merchandiseId) &&
       Number.isInteger(i.quantity) &&
       i.quantity > 0 &&
       i.quantity <= 50
@@ -38,13 +38,6 @@ export async function POST(req: Request) {
   if (items.length === 0 || !valid) {
     return NextResponse.json({ error: "Cart is empty or invalid" }, { status: 400 });
   }
-
-  // Delivery details are required and validated here, on the server.
-  const shippingResult = validateShipping((body as { shipping?: Record<string, string> }).shipping ?? {});
-  if (!shippingResult.ok) {
-    return NextResponse.json({ error: "Please check your delivery details.", errors: shippingResult.errors }, { status: 400 });
-  }
-  const shipping = shippingResult.value;
 
   const cart = await createShopifyCart(items);
   if (!cart) {
@@ -66,14 +59,35 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Cart total must be above zero" }, { status: 422 });
   }
 
+  // Line items come from Shopify's cart, so the names and prices Razorpay shows are the ones Shopify charges.
+  const shopifyCart = await fetchCartForOrder(cart.id);
+  if (!shopifyCart || shopifyCart.lines.length === 0) {
+    return NextResponse.json({ error: "Could not read your cart. Please try again." }, { status: 502 });
+  }
+  const lineItems: RazorpayLineItem[] = shopifyCart.lines.map((l) => ({
+    sku: l.sku,
+    variant_id: l.variantId,
+    price: l.unitPaise,
+    offer_price: l.unitPaise,
+    quantity: l.quantity,
+    name: l.title.slice(0, 120),
+    description: l.title.slice(0, 250),
+    image_url: l.imageUrl || undefined,
+  }));
+  const lineItemsTotal = lineItems.reduce((sum, l) => sum + l.offer_price * l.quantity, 0);
+  if (lineItemsTotal !== amountPaise) {
+    return NextResponse.json({ error: "Your cart total changed. Please review your cart and try again." }, { status: 409 });
+  }
+
   try {
     const order = await createRazorpayOrder(
       {
         amountPaise,
         currency: "INR",
         receipt: `rcpt_${Date.now().toString(36)}`,
-        // Delivery details and the Shopify cart ID, so the server can create the Shopify order from this record.
-        notes: encodeCheckoutNotes({ cartId: cart.id, shipping }),
+        lineItems,
+        lineItemsTotalPaise: lineItemsTotal,
+        notes: encodeCheckoutNotes({ cartId: cart.id }),
       },
       { keyId, keySecret }
     );

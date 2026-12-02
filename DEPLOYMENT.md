@@ -21,6 +21,9 @@
 | RAZORPAY_KEY_ID | If Razorpay path is kept | Public key ID |
 | RAZORPAY_KEY_SECRET | If Razorpay path is kept | Server-only secret |
 | RAZORPAY_WEBHOOK_SECRET | Yes for checkout | Verifies Razorpay `payment.captured` webhooks (requests are refused without it). Also needs the Admin token with write_orders. |
+| DELHIVERY_API_TOKEN | For the /track page | Delhivery API token (server-only) |
+| DELHIVERY_BASE_URL | Optional | Defaults to https://track.delhivery.com; use the staging host for tests |
+| DELHIVERY_TRACK_PATH | Optional | Defaults to /api/v1/packages/json/ (confirm with a real AWB) |
 | CONTACT_NOTIFICATION_EMAIL | If contact is kept | Where contact leads go |
 | SHOPIFY_STORE_FOR_PULL | Optional | Used by the local product pull script only |
 

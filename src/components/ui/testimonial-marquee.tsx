@@ -119,14 +119,6 @@ const TestimonialCard = React.memo(
             </p>
 
             <div className="flex items-center gap-3 pt-2">
-              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border">
-                <img
-                  src={item.avatar}
-                  alt={item.name}
-                  className="h-full w-full object-cover"
-                  loading="eager"
-                />
-              </div>
               <div className="flex flex-col">
                 <span className="text-sm font-medium text-foreground">
                   {item.name}
@@ -144,29 +136,24 @@ const TestimonialCard = React.memo(
     }
 
     return (
-      <div className="relative group flex h-auto w-[350px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-border bg-black/5 dark:bg-white/5 p-6 transition-all hover:bg-black/10 dark:hover:bg-white/10 hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1 transform-gpu [backface-visibility:hidden]">
-        <div className="absolute inset-0 bg-gradient-to-br from-black/5 dark:from-white/5 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-
+      <div className="relative group flex h-auto w-[350px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#C9C4B5] bg-[#F5F3E9] p-6 transition-colors hover:bg-[#EDEBDD] transform-gpu [backface-visibility:hidden]">
         <div className="relative z-10 flex flex-col gap-4">
-          <p className="text-sm leading-relaxed text-muted-foreground line-clamp-4">
+          <p className="text-sm leading-relaxed text-[#5D5552] line-clamp-4">
             &quot;{item.text}&quot;
           </p>
 
           <div className="flex items-center gap-3 pt-2">
-            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-border">
-              <img
-                src={item.avatar}
-                alt={item.name}
-                className="h-full w-full object-cover"
-                loading="eager"
-              />
-            </div>
             <div className="flex flex-col">
-              <span className="text-sm font-medium text-foreground">
+              <span className="text-sm font-medium text-[#1B1717]">
                 {item.name}
               </span>
+              {item.role && (
+                <span className="text-xs text-[#5D5552]">
+                  {item.role}
+                </span>
+              )}
               {item.username && (
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs text-[#5D5552]">
                   @{item.username}
                 </span>
               )}

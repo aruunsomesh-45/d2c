@@ -13,9 +13,10 @@ export function LeadCaptureModal() {
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Never open on the checkout or cart: the popup covers the Pay button and blocks payment.
+  // Never open on checkout, cart or tracking pages: the popup covers the Pay button, the tracking form and the map.
   const pathname = usePathname();
-  const onCheckoutPath = pathname.startsWith("/checkout") || pathname.startsWith("/cart");
+  const onCheckoutPath =
+    pathname.startsWith("/checkout") || pathname.startsWith("/cart") || pathname.startsWith("/track") || pathname.startsWith("/dev/track-preview");
 
   useEffect(() => {
     if (onCheckoutPath) {

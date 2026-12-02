@@ -73,17 +73,17 @@ export function FooterColumns() {
         </h5>
         <div className="space-y-2 text-xs text-[#EDEBDD] font-sans font-normal leading-relaxed">
           <a
-            href="mailto:concierge@juztmirrors.com"
+            href="mailto:juztmirrors@gmail.com"
             className="flex items-start gap-2 hover:text-[#FFC928] transition-colors group"
           >
             <Mail className="w-3.5 h-3.5 text-[#FFC928] shrink-0 mt-0.5" />
-            <span className="group-hover:underline underline-offset-4">concierge@juztmirrors.com</span>
+            <span className="group-hover:underline underline-offset-4">juztmirrors@gmail.com</span>
           </a>
 
           <div className="flex items-start gap-2">
             <Phone className="w-3.5 h-3.5 text-[#FFC928] shrink-0 mt-0.5" />
             <span>
-              +91 98765 43210
+              +91 94425 63731 / +91 95666 85399
               <br />
               <span className="text-[10px] opacity-75">Mon–Sat, 10 AM – 7 PM IST</span>
             </span>
@@ -92,7 +92,7 @@ export function FooterColumns() {
           <div className="flex items-start gap-2">
             <MapPin className="w-3.5 h-3.5 text-[#FFC928] shrink-0 mt-0.5" />
             <span className="text-[11px] leading-snug">
-              Laser Craft Unit 4B, Industrial Estate, Bengaluru, Karnataka — 560001
+              EA Chambers, Express Avenue, 49 &amp; 50 L, Whites Rd, Express Estate, Royapettah, Chennai – 600014, Tamil Nadu, India
             </span>
           </div>
 

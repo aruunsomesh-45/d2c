@@ -39,3 +39,6 @@ next-env.d.ts
 
 # Customer invoice data: personal information, never published
 data/invoices/
+
+.vercel
+.env*

@@ -20,7 +20,7 @@ export function MainFooter() {
                 alt="JuztMirrors emblem"
                 fill
                 sizes="48px"
-                className="object-cover"
+                className="object-cover scale-[1.28]"
                 suppressHydrationWarning
               />
             </div>

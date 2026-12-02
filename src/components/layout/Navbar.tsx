@@ -68,7 +68,7 @@ export function Navbar() {
 
   return (
     <>
-      <header data-hero-nav className="sticky top-0 z-40 w-full shadow-xs">
+      <header data-hero-nav className="relative z-40 w-full shadow-xs">
         {/* Dynamic Discount & Policy Ticker Bar */}
         <AnnouncementBar isVisible={showAnnouncement} />
 
@@ -92,7 +92,7 @@ export function Navbar() {
                   priority
                   sizes="48px"
                   suppressHydrationWarning
-                  className="object-cover"
+                  className="object-cover scale-[1.28]"
                 />
               </div>
               <span className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#1B1717] group-hover:text-[#810100] transition-colors leading-none drop-shadow-xs">
@@ -199,7 +199,7 @@ export function Navbar() {
                       fill
                       sizes="36px"
                       suppressHydrationWarning
-                      className="object-cover"
+                      className="object-cover scale-[1.28]"
                     />
                   </div>
                   <span className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#1B1717]">

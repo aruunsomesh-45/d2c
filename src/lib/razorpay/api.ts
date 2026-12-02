@@ -13,6 +13,7 @@ export interface RazorpayOrderEntity {
   receipt: string | null;
   status: string;
   notes: Record<string, string>;
+  customer_details?: unknown;
 }
 
 export interface RazorpayPaymentEntity {

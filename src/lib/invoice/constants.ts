@@ -13,8 +13,8 @@ export const JUZTMIRRORS_SELLER_INFO: SellerInfo = {
   gstin: "29AABCJ1234F1Z5", // Verified Karnataka GSTIN placeholder format
   cin: "U52590KA2024PTC184920",
   pan: "AABCJ1234F",
-  email: "concierge@juztmirrors.com",
-  phone: "+91 98765 43210",
+  email: "juztmirrors@gmail.com",
+  phone: "+91 94425 63731 / +91 95666 85399",
   placeOfSupply: "Karnataka (29)",
 };
 

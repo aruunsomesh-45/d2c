@@ -59,7 +59,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-sans text-xs uppercase tracking-wider text-[#1B1717] font-semibold">Direct Email</h3>
-                  <p className="text-[#5D5552] text-xs mt-0.5 break-all sm:break-normal font-sans font-normal">concierge@juztmirrors.com</p>
+                  <p className="text-[#5D5552] text-xs mt-0.5 break-all sm:break-normal font-sans font-normal">juztmirrors@gmail.com</p>
                 </div>
               </div>
 
@@ -69,7 +69,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-sans text-xs uppercase tracking-wider text-[#1B1717] font-semibold">WhatsApp Studio Desk</h3>
-                  <p className="text-[#5D5552] text-xs mt-0.5 font-sans font-normal">+91 98765 43210 (Mon–Sat, 10 AM – 7 PM IST)</p>
+                  <p className="text-[#5D5552] text-xs mt-0.5 font-sans font-normal">+91 94425 63731 / +91 95666 85399 (Mon–Sat, 10 AM – 7 PM IST)</p>
                 </div>
               </div>
 

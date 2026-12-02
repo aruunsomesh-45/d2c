@@ -3,10 +3,12 @@ import { fetchCartForOrder, type CartForOrder } from "@/lib/shopify/cart";
 
 import { createPaidShopifyOrder, type CreatedOrder, type PaidOrderInput } from "@/lib/shopify/orders";
 import { decodeCheckoutNotes } from "./notes";
+import { shippingFromRazorpayOrder } from "./razorpayCustomer";
 
 export type FulfilFailure =
   | "gateway_error"
   | "order_notes_invalid"
+  | "shipping_missing"
   | "payment_not_for_order"
   | "payment_not_captured"
   | "amount_mismatch"
@@ -48,7 +50,9 @@ export async function fulfilPaidPayment(
   }
 
   const notes = decodeCheckoutNotes(order.notes);
-  if (!notes) return fail("order_notes_invalid", false, "This order is missing valid delivery details.");
+  if (!notes) return fail("order_notes_invalid", false, "This order is missing its Shopify cart reference.");
+  const shipping = shippingFromRazorpayOrder(order);
+  if (!shipping) return fail("shipping_missing", false, "The delivery address for this order is missing or invalid.");
 
   if (payment.order_id !== input.razorpayOrderId) {
     return fail("payment_not_for_order", false, "This payment does not belong to this order.");
@@ -80,17 +84,17 @@ export async function fulfilPaidPayment(
     const created = await deps.createOrder({
       razorpayPaymentId: input.razorpayPaymentId,
       razorpayOrderId: input.razorpayOrderId,
-      email: notes.shipping.email,
+      email: shipping.email,
       shipping: {
-        name: notes.shipping.name,
-        phone: notes.shipping.phone,
-        address1: notes.shipping.address1,
-        address2: notes.shipping.address2,
-        city: notes.shipping.city,
-        state: notes.shipping.state,
-        pincode: notes.shipping.pincode,
+        name: shipping.name,
+        phone: shipping.phone,
+        address1: shipping.address1,
+        address2: shipping.address2,
+        city: shipping.city,
+        state: shipping.state,
+        pincode: shipping.pincode,
       },
-      lines: cart.lines,
+      lines: cart.lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
       amountPaise: order.amount,
       currency: "INR",
     });

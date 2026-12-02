@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
+import Link from "next/link";
 import { ShopifyProduct } from "@/types/shopify";
 import { ProductCard } from "@/components/cards/ProductCard";
 
@@ -25,6 +26,9 @@ export function BestsellersSection({ products }: BestsellersSectionProps) {
         <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-semibold tracking-tight text-[#1B1717]">
           Curated Reflections
         </h2>
+        <p className="mt-2 sm:mt-3 text-sm sm:text-base font-sans text-[#5D5552] max-w-xl">
+          Sculptural acrylic mirrors crafted to catch the light and open up your space.
+        </p>
       </div>
 
       {/* CONTINUOUS INFINITE PRODUCT CAROUSEL */}
@@ -45,6 +49,16 @@ export function BestsellersSection({ products }: BestsellersSectionProps) {
             ))}
           </div>
         </div>
+      </div>
+
+      {/* View All Series CTA */}
+      <div className="mt-10 sm:mt-14 flex justify-center px-4">
+        <Link
+          href="/collections/all"
+          className="inline-flex items-center justify-center rounded-full border border-[#1B1717] bg-[#1B1717] px-8 py-3 text-xs font-sans font-medium uppercase tracking-[0.16em] text-[#EDEBDD] transition-colors hover:bg-[#810100] hover:border-[#810100]"
+        >
+          View All Series
+        </Link>
       </div>
     </section>
   );
