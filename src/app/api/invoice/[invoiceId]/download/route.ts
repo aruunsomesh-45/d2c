@@ -3,6 +3,13 @@ import { getInvoiceById } from "@/lib/invoice/invoiceRepository";
 import { verifyInvoiceAccessToken } from "@/lib/invoice/security";
 import { formatINR } from "@/lib/invoice/taxCalculator";
 
+/** Escapes text before it is placed in HTML, so names or addresses cannot inject markup or scripts. */
+const esc = (value: unknown): string =>
+  String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c] as string));
+
+/** Keeps only letters, digits, dashes and underscores, for use in a download filename. */
+const safeFilePart = (value: unknown): string => String(value ?? "").replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 60);
+
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ invoiceId: string }> }
@@ -30,7 +37,7 @@ export async function GET(
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Tax Invoice ${invoice.invoiceNumber} — JuztMirrors</title>
+  <title>Tax Invoice ${esc(invoice.invoiceNumber)} — JuztMirrors</title>
   <style>
     @page { size: A4 portrait; margin: 12mm 15mm; }
     body {
@@ -70,36 +77,36 @@ export async function GET(
         <h1 class="brand-title">JUZTMIRRORS</h1>
         <div class="brand-sub">Laser-Profiled Optical Acrylic Studio</div>
         <p style="margin: 6px 0 0 0; font-size: 11px; color: #444;">
-          ${invoice.seller.addressLine1}, ${invoice.seller.city}, ${invoice.seller.state} — ${invoice.seller.pincode}<br>
-          GSTIN: <strong>${invoice.seller.gstin}</strong> | State Code: ${invoice.seller.stateCode}<br>
-          Support: ${invoice.seller.email} | ${invoice.seller.phone}
+          ${esc(invoice.seller.addressLine1)}, ${esc(invoice.seller.city)}, ${esc(invoice.seller.state)} — ${esc(invoice.seller.pincode)}<br>
+          GSTIN: <strong>${esc(invoice.seller.gstin)}</strong> | State Code: ${esc(invoice.seller.stateCode)}<br>
+          Support: ${esc(invoice.seller.email)} | ${esc(invoice.seller.phone)}
         </p>
       </div>
       <div class="doc-meta">
         <h2 class="doc-heading">TAX INVOICE</h2>
-        <div style="font-size: 12px; margin-top: 4px;">Invoice No: <strong>${invoice.invoiceNumber}</strong></div>
+        <div style="font-size: 12px; margin-top: 4px;">Invoice No: <strong>${esc(invoice.invoiceNumber)}</strong></div>
         <div style="font-size: 11px; color: #555;">Date: ${new Date(invoice.issueDate).toLocaleDateString("en-IN", { dateStyle: "medium" })}</div>
-        <div style="font-size: 11px; color: #555;">Shopify Order: ${invoice.shopifyOrderNumber}</div>
-        <span class="status-badge">${invoice.financialStatus}</span>
+        <div style="font-size: 11px; color: #555;">Shopify Order: ${esc(invoice.shopifyOrderNumber)}</div>
+        <span class="status-badge">${esc(invoice.financialStatus)}</span>
       </div>
     </div>
 
     <div class="grid-2">
       <div class="info-block">
         <h4>Billed & Shipped To</h4>
-        <p><strong>${invoice.customer.name}</strong></p>
-        <p>${invoice.shippingAddress.addressLine1}${invoice.shippingAddress.addressLine2 ? ", " + invoice.shippingAddress.addressLine2 : ""}</p>
-        <p>${invoice.shippingAddress.city}, ${invoice.shippingAddress.state} — ${invoice.shippingAddress.pincode}</p>
-        <p>State Code: ${invoice.shippingAddress.stateCode} | Phone: ${invoice.customer.phone || "—"}</p>
-        <p>Email: ${invoice.customer.email}</p>
-        ${invoice.customer.gstin ? `<p>Customer GSTIN: <strong>${invoice.customer.gstin}</strong></p>` : ""}
+        <p><strong>${esc(invoice.customer.name)}</strong></p>
+        <p>${esc(invoice.shippingAddress.addressLine1)}${invoice.shippingAddress.addressLine2 ? ", " + esc(invoice.shippingAddress.addressLine2) : ""}</p>
+        <p>${esc(invoice.shippingAddress.city)}, ${esc(invoice.shippingAddress.state)} — ${esc(invoice.shippingAddress.pincode)}</p>
+        <p>State Code: ${esc(invoice.shippingAddress.stateCode)} | Phone: ${esc(invoice.customer.phone || "—")}</p>
+        <p>Email: ${esc(invoice.customer.email)}</p>
+        ${invoice.customer.gstin ? `<p>Customer GSTIN: <strong>${esc(invoice.customer.gstin)}</strong></p>` : ""}
       </div>
       <div class="info-block">
         <h4>Order & Payment Reference</h4>
-        <p>Payment Gateway: <strong>${invoice.payment.gateway}</strong></p>
-        <p>Method: ${invoice.payment.method}</p>
-        ${invoice.payment.transactionReference ? `<p>Gateway Ref: <code>${invoice.payment.transactionReference}</code></p>` : ""}
-        <p>Place of Supply: <strong>${invoice.shippingAddress.state} (${invoice.shippingAddress.stateCode})</strong></p>
+        <p>Payment Gateway: <strong>${esc(invoice.payment.gateway)}</strong></p>
+        <p>Method: ${esc(invoice.payment.method)}</p>
+        ${invoice.payment.transactionReference ? `<p>Gateway Ref: <code>${esc(invoice.payment.transactionReference)}</code></p>` : ""}
+        <p>Place of Supply: <strong>${esc(invoice.shippingAddress.state)} (${esc(invoice.shippingAddress.stateCode)})</strong></p>
         <p>Reverse Charge: <strong>No</strong></p>
       </div>
     </div>
@@ -122,12 +129,12 @@ export async function GET(
             (item) => `
           <tr>
             <td>
-              <strong>${item.title}</strong>
-              ${item.variantTitle ? `<br><span style="color:#666; font-size:10px;">${item.variantTitle}</span>` : ""}
-              <br><span style="color:#888; font-size:10px;">SKU: ${item.sku}</span>
+              <strong>${esc(item.title)}</strong>
+              ${item.variantTitle ? `<br><span style="color:#666; font-size:10px;">${esc(item.variantTitle)}</span>` : ""}
+              <br><span style="color:#888; font-size:10px;">SKU: ${esc(item.sku)}</span>
             </td>
-            <td>${item.hsn}</td>
-            <td class="text-right">${item.quantity}</td>
+            <td>${esc(item.hsn)}</td>
+            <td class="text-right">${esc(item.quantity)}</td>
             <td class="text-right">${formatINR(item.unitPrice)}</td>
             <td class="text-right">${formatINR(item.taxableAmount)}</td>
             <td class="text-right">${formatINR((item.cgst || 0) + (item.sgst || 0) + (item.igst || 0))}</td>
@@ -202,7 +209,7 @@ export async function GET(
               .map(
                 (cn) => `
               <div style="margin-top: 4px;">
-                ${cn.creditNoteNumber} (${new Date(cn.issuedAt).toLocaleDateString("en-IN")}) — <strong>${formatINR(cn.refundAmount)}</strong> (Tax Adj: ${formatINR(cn.taxAdjustment)}) — <em>${cn.reason}</em>
+                ${esc(cn.creditNoteNumber)} (${new Date(cn.issuedAt).toLocaleDateString("en-IN")}) — <strong>${formatINR(cn.refundAmount)}</strong> (Tax Adj: ${formatINR(cn.taxAdjustment)}) — <em>${esc(cn.reason)}</em>
               </div>`
               )
               .join("")}
@@ -215,7 +222,7 @@ export async function GET(
         Thank you for choosing JuztMirrors. Every piece is precision laser-crafted in our Bengaluru studio.
       </p>
       <p style="margin: 0;">
-        <strong>100% Free Transit Guarantee:</strong> In the rare event of transit damage, report within 48 hours to <code>concierge@juztmirrors.com</code> with photos.<br>
+        <strong>100% Free Transit Guarantee:</strong> In the rare event of transit damage, report within 48 hours to <code>juztmirrors@gmail.com</code> with photos.<br>
         This is a computer-generated tax invoice. Jurisdiction: Bengaluru, Karnataka, India.
       </p>
     </div>
@@ -236,7 +243,7 @@ export async function GET(
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Content-Disposition": `inline; filename="Tax-Invoice-${invoice.invoiceNumber}.html"`,
+      "Content-Disposition": `inline; filename="Tax-Invoice-${safeFilePart(invoice.invoiceNumber)}.html"`,
     },
   });
 }

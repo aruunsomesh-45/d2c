@@ -45,6 +45,9 @@ export async function POST(req: Request) {
 
   // The payment is real but the order is not recorded yet. Say so plainly; the webhook retries the same order.
   console.error(`Fulfilment not completed for payment ${paymentId}: ${result.reason}`);
+  if (!result.retryable && result.refunded) {
+    return NextResponse.json({ verified: false, paymentId, refunded: true, error: result.message }, { status: 409 });
+  }
   const status = result.retryable ? 503 : 409;
   return NextResponse.json(
     {
@@ -52,7 +55,7 @@ export async function POST(req: Request) {
       paymentId,
       error: result.retryable
         ? "Your payment is being confirmed. You will receive an email confirmation shortly. Keep your payment reference."
-        : "We need to check this payment manually. Please contact us with your payment reference.",
+        : result.message.includes("refund") ? result.message : "We need to check this payment manually. Please contact us with your payment reference.",
     },
     { status }
   );

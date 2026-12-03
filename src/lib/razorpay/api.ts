@@ -14,6 +14,10 @@ export interface RazorpayOrderEntity {
   status: string;
   notes: Record<string, string>;
   customer_details?: unknown;
+  /** Delivery charge Razorpay added at checkout, in paise (set by Magic Checkout). */
+  shipping_fee?: number;
+  /** COD charge in paise, present only for cash-on-delivery orders. */
+  cod_fee?: number;
 }
 
 export interface RazorpayPaymentEntity {

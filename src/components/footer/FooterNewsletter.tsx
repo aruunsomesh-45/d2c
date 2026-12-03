@@ -75,7 +75,7 @@ export function FooterNewsletter() {
           }`}
         >
           <Tag className="w-3.5 h-3.5" />
-          <span>10% Off Voucher</span>
+          <span>Mirror Club</span>
         </button>
 
         <button
@@ -97,7 +97,7 @@ export function FooterNewsletter() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
           <div className="lg:col-span-5 space-y-1.5">
             <h4 className="font-serif text-lg sm:text-xl font-normal text-white tracking-tight">
-              Receive 10% Off Your First Mirror<span className="text-[#FFC928]">.</span>
+              Join the Mirror Club<span className="text-[#FFC928]">.</span>
             </h4>
             <p className="text-neutral-400 text-xs leading-relaxed font-sans max-w-lg">
               Join our inner circle for limited-edition release drops, private studio access &amp; interior architectural insights.
@@ -111,7 +111,7 @@ export function FooterNewsletter() {
                 <div>
                   <p className="font-semibold text-sm">Welcome to The Mirror Club!</p>
                   <p className="text-neutral-900 text-xs mt-0.5">
-                    Use coupon code <strong className="font-mono bg-black/15 px-1.5 py-0.5 rounded">JUZT10</strong> at checkout for 10% off.
+                    Thanks for joining. Your welcome updates are on their way.
                   </p>
                 </div>
               </div>
@@ -134,7 +134,7 @@ export function FooterNewsletter() {
                   aria-label="Claim voucher"
                   className="bg-gradient-to-r from-[#FFC928] to-[#FFD700] hover:from-[#FFD700] hover:to-[#FFC928] text-[#07080A] font-bold py-3 px-5 rounded-xl text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(255,201,40,0.3)] border border-[#FFC928] shrink-0 whitespace-nowrap"
                 >
-                  <span>Claim 10% Off</span>
+                  <span>Join</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </form>

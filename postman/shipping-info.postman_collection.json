@@ -1,0 +1,117 @@
+{
+  "info": {
+    "name": "JuztMirrors - Razorpay shipping-info",
+    "description": "Checks the public shipping endpoint that Razorpay Magic Checkout calls. The endpoint needs no login, so these tests check the response, not authentication.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://www.juztmirrors.in" }
+  ],
+  "item": [
+    {
+      "name": "Valid Indian PIN returns free delivery",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"addresses\": [\n    { \"id\": \"test_hosur\", \"zipcode\": \"635109\", \"country\": \"IN\" }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/razorpay/shipping-info"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Delivery is free and serviceable', function () {",
+              "    const method = pm.response.json().addresses[0].shipping_methods[0];",
+              "    pm.expect(method.shipping_fee).to.eql(0);",
+              "    pm.expect(method.serviceable).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid PIN is not serviceable",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"addresses\": [\n    { \"id\": \"bad_pin\", \"zipcode\": \"000000\", \"country\": \"IN\" }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/api/razorpay/shipping-info"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('PIN 000000 is not serviceable', function () {",
+              "    const method = pm.response.json().addresses[0].shipping_methods[0];",
+              "    pm.expect(method.serviceable).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty address list is rejected",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"addresses\": [] }"
+        },
+        "url": "{{baseUrl}}/api/razorpay/shipping-info"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Empty list returns 400', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET is not allowed (405)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/razorpay/shipping-info"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('GET returns 405 Method Not Allowed', function () {",
+              "    pm.response.to.have.status(405);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

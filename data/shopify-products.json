@@ -1,6 +1,6 @@
 {
   "store": "qwqrk9-d0.myshopify.com",
-  "pulledAt": "2026-11-29T09:45:07.382Z",
+  "pulledAt": "2026-12-03T09:47:32.129Z",
   "products": [
     {
       "id": "gid://shopify/Product/9809076289793",
@@ -8,14 +8,14 @@
       "title": "Custom Quote Convex Mirror",
       "status": "ACTIVE",
       "vendor": "My Store",
-      "productType": "",
+      "productType": "Customised Mirror",
       "tags": [],
       "descriptionHtml": "",
       "seo": {
         "title": null,
         "description": null
       },
-      "totalInventory": 0,
+      "totalInventory": 10,
       "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/products-custom-quote-convex-mirror",
       "featuredImage": {
         "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/Create_e-commerce_product_photog__4fe0e4c4.png?v=1795932275",
@@ -68,7 +68,7 @@
       "variants": {
         "nodes": [
           {
-            "sku": "JZM-CVX18-CQT",
+            "sku": "JZM-CVX18-CQT-2",
             "price": "1499.00",
             "title": "Default Title",
             "inventoryQuantity": 10
@@ -82,7 +82,7 @@
       "title": "Classic Convex",
       "status": "ACTIVE",
       "vendor": "juztmirrors",
-      "productType": "Mirror",
+      "productType": "Convex",
       "tags": [
         "12 inch convex wall mirror",
         "black rim convex mirror",
@@ -95,7 +95,7 @@
         "title": "Classic Convex Mirror (12 in) | juztmirrors India",
         "description": "Shop the 12-inch Classic Convex mirror by juztmirrors. A compact black-rimmed curved mirror that brings a wide-angle view to bedrooms & desk corners."
       },
-      "totalInventory": 0,
+      "totalInventory": 10,
       "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/classic-convex-mirror",
       "featuredImage": {
         "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/convexmirroranthrngle.jpg?v=1795938283",
@@ -162,7 +162,7 @@
       "title": "Diet Coke Mirror",
       "status": "ACTIVE",
       "vendor": "juztmirrors",
-      "productType": "Mirror",
+      "productType": "Diet Coke",
       "tags": [
         "36x16 mirror",
         "collection:The Originals",
@@ -175,7 +175,7 @@
         "title": "Diet Coke Mirror (36 x 16 in) | juztmirrors India",
         "description": "Shop the Diet Coke shaped acrylic mirror (36 x 16 in) at juztmirrors. A silver can silhouette with bold red lettering for bedrooms, desks & studios."
       },
-      "totalInventory": 0,
+      "totalInventory": 10,
       "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/diet-coke-mirror",
       "featuredImage": {
         "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/cokemirror.jpg?v=1795938029",
@@ -229,7 +229,7 @@
         "nodes": [
           {
             "sku": "JZM-DCM-3616",
-            "price": "2499.00",
+            "price": "1.00",
             "title": "Default Title",
             "inventoryQuantity": 10
           }
@@ -242,7 +242,7 @@
       "title": "Custom Quote Convex Mirror",
       "status": "ACTIVE",
       "vendor": "juztmirrors",
-      "productType": "Mirror",
+      "productType": "Customised Mirror",
       "tags": [
         "18 inch custom mirror",
         "cafe selfie mirror",
@@ -255,7 +255,7 @@
         "title": "Custom Quote Convex Mirror (18 in) | juztmirrors India",
         "description": "Personalise an 18-inch Custom Quote Convex Mirror at juztmirrors. Add your favourite phrase, inside joke, or café name on a bold curved wall mirror."
       },
-      "totalInventory": 0,
+      "totalInventory": 10,
       "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/custom-quote-convex-mirror",
       "featuredImage": {
         "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/detail_view_13879ba6.png?v=1795939107",
@@ -322,7 +322,7 @@
       "title": "Instagram Custom Mirror",
       "status": "ACTIVE",
       "vendor": "juztmirrors",
-      "productType": "Mirror",
+      "productType": "Instagram Mirror",
       "tags": [
         "4x2 ft cafe selfie mirror",
         "collection:The Custom Edit",
@@ -335,7 +335,7 @@
         "title": "Instagram Custom Mirror (4 x 2 ft) | juztmirrors India",
         "description": "Order the 4 x 2 ft Instagram Custom Mirror from juztmirrors. Features your own handle at the top and a full-length reflection—built for cafés & studios."
       },
-      "totalInventory": 0,
+      "totalInventory": 10,
       "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/instagram-custom-mirror",
       "featuredImage": {
         "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/diffrent_pose_43e70cd9.png?v=1795938684",
@@ -402,7 +402,7 @@
       "title": "The Weeknd — Artist Edition Convex Mirror",
       "status": "ACTIVE",
       "vendor": "juztmirrors",
-      "productType": "Mirror",
+      "productType": "Convex",
       "tags": [
         "18 inch convex mirror india",
         "artist edition wall mirror",
@@ -415,7 +415,7 @@
         "title": "The Weeknd Artist Edition Convex Mirror | juztmirrors",
         "description": "Shop The Weeknd Artist Edition 18-inch convex mirror by juztmirrors. Features an After Hours-red rim, XO hearts & cassette details for music lovers."
       },
-      "totalInventory": 0,
+      "totalInventory": 10,
       "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/the-weeknd-artist-edition-convex-mirror",
       "featuredImage": {
         "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/weeknd_jpg.jpg?v=1795933862",
@@ -482,7 +482,7 @@
       "title": "BTS — Artist Edition Convex Mirror",
       "status": "ACTIVE",
       "vendor": "juztmirrors",
-      "productType": "Mirror",
+      "productType": "Convex",
       "tags": [
         "18 inch convex mirror",
         "bts convex mirror india",
@@ -495,7 +495,7 @@
         "title": "BTS Artist Edition Convex Mirror | juztmirrors India",
         "description": "Shop the BTS Artist Edition 18-inch convex mirror at juztmirrors. A purple frame featuring seven-era fandom details for bedrooms & desk setups."
       },
-      "totalInventory": 0,
+      "totalInventory": 10,
       "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/bts-artist-edition-convex-mirror",
       "featuredImage": {
         "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/detail_view_4d5fdfc3.png?v=1795936408",
@@ -562,7 +562,7 @@
       "title": "Sabrina Carpenter — Artist Edition Convex Mirror",
       "status": "ACTIVE",
       "vendor": "juztmirrors",
-      "productType": "Mirror",
+      "productType": "Convex",
       "tags": [
         "18 inch round convex mirror",
         "collection:On Repeat — Artist Edition",
@@ -575,7 +575,7 @@
         "title": "Sabrina Carpenter Artist Edition Mirror | juztmirrors",
         "description": "Shop the Sabrina Carpenter Artist Edition 18-inch convex mirror by juztmirrors. Warm espresso-toned rim with cherries & kiss marks for vanity & bedroom walls."
       },
-      "totalInventory": 0,
+      "totalInventory": 10,
       "onlineStoreUrl": "https://qwqrk9-d0.myshopify.com/products/sabrina-carpenter-artist-edition-convex-mirror",
       "featuredImage": {
         "url": "https://cdn.shopify.com/s/files/1/0851/8185/8049/files/sabrina_jpg.jpg?v=1795936430",
@@ -632,178 +632,6 @@
             "price": "2000.00",
             "title": "Default Title",
             "inventoryQuantity": 10
-          }
-        ]
-      }
-    },
-    {
-      "id": "gid://shopify/Product/9809916559617",
-      "handle": "amoeba-wavy-mirror",
-      "title": "Amoeba Organic Wavy Wall Mirror",
-      "status": "DRAFT",
-      "vendor": "juztmirrors",
-      "productType": "Mirror",
-      "tags": [
-        "Minimalist",
-        "Organic Wavy",
-        "Sculptural"
-      ],
-      "descriptionHtml": "<p>Freeform asymmetrical contour mirror inspired by modernist sculpture. Made with distortion-free 4mm optical acrylic that reflects daylight in soft sculpted contours.</p>",
-      "seo": {
-        "title": null,
-        "description": null
-      },
-      "totalInventory": 0,
-      "onlineStoreUrl": null,
-      "featuredImage": null,
-      "media": {
-        "nodes": []
-      },
-      "variants": {
-        "nodes": [
-          {
-            "sku": null,
-            "price": "2299.00",
-            "title": "Default Title",
-            "inventoryQuantity": 0
-          }
-        ]
-      }
-    },
-    {
-      "id": "gid://shopify/Product/9809916723457",
-      "handle": "black-dome-mirror",
-      "title": "Black Dome Mirror [Matte Black]",
-      "status": "DRAFT",
-      "vendor": "juztmirrors",
-      "productType": "Mirror",
-      "tags": [
-        "Bestseller",
-        "Convex",
-        "Dome",
-        "Matte Black",
-        "Trending"
-      ],
-      "descriptionHtml": "<p>A round convex acrylic mirror finished in matte black, made to turn a quiet corner into a conversation. Its curved surface bends the room into a wide, fisheye view, so every glance feels a little more cinematic. Shatterproof, featherlight and ready to hang.</p>",
-      "seo": {
-        "title": null,
-        "description": null
-      },
-      "totalInventory": 0,
-      "onlineStoreUrl": null,
-      "featuredImage": null,
-      "media": {
-        "nodes": []
-      },
-      "variants": {
-        "nodes": [
-          {
-            "sku": null,
-            "price": "1299.00",
-            "title": "Default Title",
-            "inventoryQuantity": 0
-          }
-        ]
-      }
-    },
-    {
-      "id": "gid://shopify/Product/9809916887297",
-      "handle": "damn-album-mirror",
-      "title": "DAMN Album Iconic Pop Mirror",
-      "status": "DRAFT",
-      "vendor": "juztmirrors",
-      "productType": "Mirror",
-      "tags": [
-        "Limited Edition",
-        "Music",
-        "Pop-Culture"
-      ],
-      "descriptionHtml": "<p>Bespoke pop-culture collectible mirror celebrating iconic album artistry. Hand-assembled with precision laser typography and anti-shatter acrylic backing.</p>",
-      "seo": {
-        "title": null,
-        "description": null
-      },
-      "totalInventory": 0,
-      "onlineStoreUrl": null,
-      "featuredImage": null,
-      "media": {
-        "nodes": []
-      },
-      "variants": {
-        "nodes": [
-          {
-            "sku": null,
-            "price": "2299.00",
-            "title": "Default Title",
-            "inventoryQuantity": 0
-          }
-        ]
-      }
-    },
-    {
-      "id": "gid://shopify/Product/9809917346049",
-      "handle": "mclovin-license-mirror",
-      "title": "Superbad McLovin License Acrylic Mirror",
-      "status": "DRAFT",
-      "vendor": "juztmirrors",
-      "productType": "Mirror",
-      "tags": [
-        "Gift Favorite",
-        "Pop-Culture",
-        "Trending"
-      ],
-      "descriptionHtml": "<p>The ultimate conversation piece for culture collectors. Precision laser engraved Hawaii license with high-gloss mirror surface and integrated hanging cleat.</p>",
-      "seo": {
-        "title": null,
-        "description": null
-      },
-      "totalInventory": 0,
-      "onlineStoreUrl": null,
-      "featuredImage": null,
-      "media": {
-        "nodes": []
-      },
-      "variants": {
-        "nodes": [
-          {
-            "sku": null,
-            "price": "2499.00",
-            "title": "Default Title",
-            "inventoryQuantity": 0
-          }
-        ]
-      }
-    },
-    {
-      "id": "gid://shopify/Product/9809917542657",
-      "handle": "velvet-squiggly-floor-mirror",
-      "title": "Velvet Squiggly Full-Length Floor Mirror",
-      "status": "DRAFT",
-      "vendor": "juztmirrors",
-      "productType": "Mirror",
-      "tags": [
-        "Full Length",
-        "Statement",
-        "Velvet"
-      ],
-      "descriptionHtml": "<p>Architectural statement mirror wrapped in plush anti-stain velvet upholstery with undulating organic waves. High-grade distortion-free reflection with solid floor-standing kickstand.</p>",
-      "seo": {
-        "title": null,
-        "description": null
-      },
-      "totalInventory": 0,
-      "onlineStoreUrl": null,
-      "featuredImage": null,
-      "media": {
-        "nodes": []
-      },
-      "variants": {
-        "nodes": [
-          {
-            "sku": null,
-            "price": "6999.00",
-            "title": "Default Title",
-            "inventoryQuantity": 0
           }
         ]
       }

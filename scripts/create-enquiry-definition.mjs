@@ -19,7 +19,7 @@ const text = (key, name) => ({ key, name, type: "single_line_text_field" });
 const definition = {
   type: "just_mirrors_enquiry",
   name: "Just Mirrors Enquiries",
-  access: { admin: "MERCHANT_READ_WRITE", storefront: "NONE" },
+  // No access setting: Shopify rejects admin access on definitions created by an app.
   capabilities: { publishable: { enabled: false } },
   fieldDefinitions: [
     text("customer_name", "Customer name"),

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { trackingLinkFor } from "@/lib/tracking/prefill";
 
 const MAGIC_CHECKOUT_SRC = "https://checkout.razorpay.com/v1/magic-checkout.js";
 
@@ -40,7 +41,7 @@ type Status = "idle" | "paying" | "paid" | "error";
  * address inside Razorpay's window, so the address is never typed twice.
  */
 export function RazorpayCheckout() {
-  const { cart, subtotal, clearCart } = useCart();
+  const { cart, subtotal, clearCart, closeCart } = useCart();
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [paymentId, setPaymentId] = useState("");
@@ -85,7 +86,9 @@ export function RazorpayCheckout() {
           const result = await verifyRes.json().catch(() => ({}));
           // Success means the Shopify order exists. The server says so only after every check has passed.
           if (verifyRes.ok && result.verified && result.orderName) {
+            // After a confirmed payment: empty the cart, close the cart drawer, and show the success screen.
             clearCart();
+            closeCart();
             setPaymentId(response.razorpay_payment_id);
             setOrderName(result.orderName);
             setStatus("paid");
@@ -111,19 +114,7 @@ export function RazorpayCheckout() {
   };
 
   if (status === "paid") {
-    return (
-      <section className="mx-auto max-w-2xl px-6 py-24 text-center" aria-live="polite">
-        <p className="text-xs uppercase tracking-[0.2em] opacity-70">Thank you</p>
-        <h1 className="mt-4 font-serif text-4xl md:text-5xl">Payment received</h1>
-        <p className="mt-5 opacity-80">
-          Your order <span className="font-mono">{orderName}</span> is confirmed. Payment reference{" "}
-          <span className="font-mono">{paymentId}</span>. A confirmation will be sent to your email.
-        </p>
-        <Link href="/collections/all" className="mt-10 inline-block border-b border-[#1B1717] pb-1 text-sm uppercase tracking-widest hover:text-[#810100] hover:border-[#810100]">
-          Continue shopping
-        </Link>
-      </section>
-    );
+    return <PaymentSuccess orderName={orderName} paymentId={paymentId} />;
   }
 
   if (cart.length === 0) {
@@ -207,6 +198,83 @@ export function RazorpayCheckout() {
           </div>
         </dl>
       </aside>
+    </section>
+  );
+}
+
+/** After payment: the order number, the payment reference, a copy button for each, and a link to track the order. */
+/** Seconds before the success screen returns the customer to the homepage. */
+const HOME_REDIRECT_SECONDS = 20;
+
+function PaymentSuccess({ orderName, paymentId }: { orderName: string; paymentId: string }) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(HOME_REDIRECT_SECONDS);
+
+  // Count down, then return to the homepage. Stops if the customer leaves the page first.
+  useEffect(() => {
+    if (secondsLeft <= 0) {
+      window.location.assign("/");
+      return;
+    }
+    const timer = window.setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [secondsLeft]);
+  const copy = async (label: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(label);
+      window.setTimeout(() => setCopied(null), 1800);
+    } catch {
+      setCopied(null);
+    }
+  };
+  const buttonClass = "ml-2 rounded border border-[#C9C4B5] px-2 py-0.5 text-[11px] uppercase tracking-wider hover:border-[#810100] hover:text-[#810100]";
+
+  return (
+    <section className="mx-auto max-w-2xl px-6 py-24 text-center" aria-live="polite">
+      <p className="text-xs uppercase tracking-[0.2em] opacity-70">Thank you</p>
+      <h1 className="mt-4 font-serif text-4xl md:text-5xl">Payment received</h1>
+
+      <dl className="mx-auto mt-8 max-w-sm space-y-3 text-left text-sm">
+        <div className="flex items-center justify-between gap-3 border-b border-[#C9C4B5] pb-2">
+          <dt className="opacity-70">Order number</dt>
+          <dd className="font-mono">
+            {orderName}
+            <button type="button" className={buttonClass} onClick={() => copy("order", orderName)}>
+              {copied === "order" ? "Copied" : "Copy"}
+            </button>
+          </dd>
+        </div>
+        <div className="flex items-center justify-between gap-3 border-b border-[#C9C4B5] pb-2">
+          <dt className="opacity-70">Payment reference</dt>
+          <dd className="break-all font-mono text-xs">
+            {paymentId}
+            <button type="button" className={buttonClass} onClick={() => copy("payment", paymentId)}>
+              {copied === "payment" ? "Copied" : "Copy"}
+            </button>
+          </dd>
+        </div>
+      </dl>
+
+      <p className="mt-8 opacity-80">
+        A confirmation will be sent to your email. Your tracking number will be emailed when your order ships.
+      </p>
+      <p className="mt-3 text-xs opacity-70">Keep your order number. You can track the order at any time without an account.</p>
+
+      <div className="mt-10 flex flex-col items-center gap-6">
+        <Link href={trackingLinkFor(orderName)} className="inline-block border-b border-[#810100] pb-1 text-sm uppercase tracking-widest text-[#810100] hover:text-[#630000]">
+          Track this order
+        </Link>
+        <Link href="/" className="inline-block border-b border-[#810100] pb-1 text-sm uppercase tracking-widest text-[#810100] hover:text-[#630000]">
+          Back to homepage
+        </Link>
+        <Link href="/collections/all" className="inline-block border-b border-[#1B1717] pb-1 text-sm uppercase tracking-widest hover:text-[#810100] hover:border-[#810100]">
+          Continue shopping
+        </Link>
+        <p className="text-xs opacity-70" aria-live="polite">
+          Taking you to the homepage in {secondsLeft} second{secondsLeft === 1 ? "" : "s"}.
+        </p>
+      </div>
     </section>
   );
 }

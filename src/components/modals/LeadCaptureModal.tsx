@@ -9,6 +9,7 @@ export function LeadCaptureModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -38,32 +39,47 @@ export function LeadCaptureModal() {
     sessionStorage.setItem("juztmirrors_lead_dismissed", "true");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!contact.trim()) return;
+    const email = contact.trim().toLowerCase();
+    if (!email) return;
 
-    setIsLoading(true);
-
-    try {
-      const existingLeads = JSON.parse(localStorage.getItem("juztmirrors_leads") || "[]");
-      existingLeads.push({
-        name: name.trim() || "Guest Collector",
-        contact: contact.trim(),
-        date: new Date().toISOString(),
-      });
-      localStorage.setItem("juztmirrors_leads", JSON.stringify(existingLeads));
-    } catch {
-      // ignore storage error
+    // The voucher is sent to an email address, and the lead is saved to Shopify (not only in this browser).
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      setError("Please enter an email address so we can send your voucher.");
+      return;
     }
 
-    setTimeout(() => {
-      setIsLoading(false);
+    setError(null);
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim() || "Guest Collector",
+          email,
+          subject: "10% voucher request",
+          message: "Asked for the 10% first-order voucher from the website popup.",
+          source: "lead-popup",
+          website: "",
+        }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setError(body.error || "We could not save your details just now. Please try again.");
+        return;
+      }
       setSubmitted(true);
-    }, 400);
+    } catch {
+      setError("Connection problem. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText("REFLECT15");
+    // No code to copy: the welcome offer is sent by email.
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
@@ -105,7 +121,7 @@ export function LeadCaptureModal() {
         <div className="bg-[#810100]/10 border-b border-[#C9C4B5] text-[#810100] py-2.5 px-6 flex items-center justify-between text-[11px] font-sans tracking-wider uppercase font-semibold">
           <div className="flex items-center gap-2">
             <Tag className="w-3.5 h-3.5 text-[#810100]" />
-            <span>COLLECTOR PRIVILEGE • 15% OFF</span>
+            <span>COLLECTOR PRIVILEGE</span>
           </div>
           <span className="hidden sm:inline text-[#5D5552] font-normal">LIMITED TIME WELCOME</span>
         </div>
@@ -167,7 +183,7 @@ export function LeadCaptureModal() {
 
                 <div>
                   <label htmlFor="lead-contact" className="block text-[10.5px] font-sans uppercase tracking-wider text-[#1B1717] mb-1 font-semibold">
-                    EMAIL OR WHATSAPP NUMBER <span className="text-[#810100]">*</span>
+                    EMAIL ADDRESS <span className="text-[#810100]">*</span>
                   </label>
                   <input
                     id="lead-contact"
@@ -175,9 +191,14 @@ export function LeadCaptureModal() {
                     required
                     value={contact}
                     onChange={(e) => setContact(e.target.value)}
-                    placeholder="e.g. maya@studio.com or +91 98765 43210"
+                    placeholder="e.g. maya@studio.com"
                     className="w-full px-4 py-3 bg-[#F5F3E9] border border-[#C9C4B5] rounded-xl text-sm text-[#1B1717] placeholder:text-[#5D5552] focus:outline-none focus:border-[#810100] focus:ring-1 focus:ring-[#810100] transition-colors font-sans"
                   />
+                  {error && (
+                    <p role="alert" className="mt-2 text-xs text-[#810100]">
+                      {error}
+                    </p>
+                  )}
                 </div>
 
                 <button
@@ -232,10 +253,10 @@ export function LeadCaptureModal() {
               <div className="p-4 bg-[#F5F3E9] border-2 border-dashed border-[#810100]/50 rounded-2xl flex items-center justify-between max-w-sm mx-auto mb-6">
                 <div className="text-left">
                   <span className="text-[9.5px] font-sans uppercase tracking-wider text-[#5D5552] block font-medium">
-                    DISCOUNT VOUCHER
+                    WELCOME UPDATES
                   </span>
                   <span className="font-sans text-xl sm:text-2xl font-bold tracking-wider text-[#810100]">
-                    REFLECT15
+                    SENT TO YOUR EMAIL
                   </span>
                 </div>
 

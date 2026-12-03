@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { createShopifyCart, fetchCartForOrder } from "@/lib/shopify/cart";
 import { toPaise } from "@/lib/razorpay/payment";
-import { createRazorpayOrder, RazorpayApiError, type RazorpayLineItem } from "@/lib/razorpay/orders";
+import { createRazorpayOrder, RazorpayApiError } from "@/lib/razorpay/orders";
+import { buildRazorpayLineItems } from "@/lib/razorpay/lineItems";
 import { encodeCheckoutNotes } from "@/lib/checkout/notes";
 
 export const dynamic = "force-dynamic";
@@ -64,17 +65,7 @@ export async function POST(req: Request) {
   if (!shopifyCart || shopifyCart.lines.length === 0) {
     return NextResponse.json({ error: "Could not read your cart. Please try again." }, { status: 502 });
   }
-  const lineItems: RazorpayLineItem[] = shopifyCart.lines.map((l) => ({
-    sku: l.sku,
-    variant_id: l.variantId,
-    price: l.unitPaise,
-    offer_price: l.unitPaise,
-    quantity: l.quantity,
-    name: l.title.slice(0, 120),
-    description: l.title.slice(0, 250),
-    image_url: l.imageUrl || undefined,
-  }));
-  const lineItemsTotal = lineItems.reduce((sum, l) => sum + l.offer_price * l.quantity, 0);
+  const { items: lineItems, totalPaise: lineItemsTotal } = buildRazorpayLineItems(shopifyCart.lines);
   if (lineItemsTotal !== amountPaise) {
     return NextResponse.json({ error: "Your cart total changed. Please review your cart and try again." }, { status: 409 });
   }
@@ -98,7 +89,12 @@ export async function POST(req: Request) {
       keyId,
     });
   } catch (error) {
-    console.error("Razorpay order creation failed:", error instanceof RazorpayApiError ? error.status : error);
+    // Razorpay's reason (for example which field it rejected) is logged on the server only. It never reaches the browser.
+    if (error instanceof RazorpayApiError) {
+      console.error(`Razorpay order rejected (${error.status}): ${error.body.slice(0, 500)}`);
+    } else {
+      console.error("Razorpay order creation failed:", error instanceof Error ? error.message : error);
+    }
     return NextResponse.json({ error: "Could not create payment order" }, { status: 502 });
   }
 }

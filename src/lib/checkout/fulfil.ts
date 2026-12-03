@@ -2,8 +2,21 @@ import { fetchRazorpayOrder, fetchRazorpayPayment, type RazorpayCredentials, typ
 import { fetchCartForOrder, type CartForOrder } from "@/lib/shopify/cart";
 
 import { createPaidShopifyOrder, type CreatedOrder, type PaidOrderInput } from "@/lib/shopify/orders";
+import { refundPaymentInFull } from "@/lib/razorpay/refunds";
 import { decodeCheckoutNotes } from "./notes";
 import { shippingFromRazorpayOrder } from "./razorpayCustomer";
+
+/**
+ * The delivery charge Razorpay added to the order: the shipping fee, plus the COD fee for cash-on-delivery payments.
+ * Only whole, positive paise amounts count. Anything missing or odd is treated as zero.
+ */
+export function deliveryChargePaise(
+  order: { shipping_fee?: unknown; cod_fee?: unknown },
+  method?: string
+): number {
+  const whole = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v > 0 ? v : 0);
+  return whole(order.shipping_fee) + (method === "cod" ? whole(order.cod_fee) : 0);
+}
 
 export type FulfilFailure =
   | "gateway_error"
@@ -17,13 +30,15 @@ export type FulfilFailure =
 
 export type FulfilResult =
   | { ok: true; order: CreatedOrder; alreadyCreated: boolean }
-  | { ok: false; reason: FulfilFailure; retryable: boolean; message: string };
+  | { ok: false; reason: FulfilFailure; retryable: boolean; message: string; refunded?: boolean };
 
 export interface FulfilDeps {
   fetchOrder(orderId: string): Promise<RazorpayOrderEntity>;
   fetchPayment(paymentId: string): Promise<RazorpayPaymentEntity>;
   fetchCart(cartId: string): Promise<CartForOrder | null>;
   createOrder(input: PaidOrderInput): Promise<CreatedOrder>;
+  /** Refunds a captured payment in full. Optional: when absent, no automatic refund is attempted. */
+  refund?(paymentId: string, reason: string): Promise<{ refunded: boolean; message: string }>;
 }
 
 const fail = (reason: FulfilFailure, retryable: boolean, message: string): FulfilResult => ({ ok: false, reason, retryable, message });
@@ -35,7 +50,7 @@ const fail = (reason: FulfilFailure, retryable: boolean, message: string): Fulfi
  *  3. The payment amount equals the order amount, and the Shopify cart total equals it too.
  * If any check fails, no order is created. Amount mismatches are not retryable: they need a person to look.
  */
-export async function fulfilPaidPayment(
+async function fulfilCore(
   input: { razorpayOrderId: string; razorpayPaymentId: string },
   deps: FulfilDeps
 ): Promise<FulfilResult> {
@@ -76,7 +91,10 @@ export async function fulfilPaidPayment(
   if (!cart || cart.lines.length === 0) {
     return fail("cart_missing", false, "The cart for this order is no longer available.");
   }
-  if (cart.currency !== "INR" || cart.totalPaise !== order.amount) {
+  // Razorpay adds any delivery fee (and, for COD, the COD fee) to the order amount. Those fees come from the Razorpay
+  // order itself, so the expected total is the cart plus exactly those fees. Anything else is still a mismatch.
+  const deliveryPaise = deliveryChargePaise(order, payment.method);
+  if (cart.currency !== "INR" || cart.totalPaise + deliveryPaise !== order.amount) {
     return fail("amount_mismatch", false, "The cart total does not match the paid amount.");
   }
 
@@ -95,6 +113,7 @@ export async function fulfilPaidPayment(
         pincode: shipping.pincode,
       },
       lines: cart.lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
+      deliveryPaise,
       amountPaise: order.amount,
       currency: "INR",
     });
@@ -111,5 +130,36 @@ export function liveFulfilDeps(creds: RazorpayCredentials): FulfilDeps {
     fetchPayment: (id) => fetchRazorpayPayment(id, creds),
     fetchCart: (id) => fetchCartForOrder(id),
     createOrder: (input) => createPaidShopifyOrder(input),
+    refund: async (paymentId, reason) => {
+      const payment = await fetchRazorpayPayment(paymentId, creds);
+      return refundPaymentInFull(payment, reason, creds);
+    },
   };
+}
+
+/** Reasons where the order cannot be created and the money should go back to the customer. */
+const REFUND_REASONS: FulfilFailure[] = ["order_notes_invalid", "shipping_missing", "amount_mismatch", "cart_missing"];
+
+/**
+ * Turns a verified Razorpay payment into a Shopify order. When the order cannot be created for a permanent reason,
+ * the captured payment is refunded in full, so the customer is never charged without an order. Retryable failures
+ * are left for Razorpay to resend. Payments that belong to another order are not refunded automatically: a person checks them.
+ */
+export async function fulfilPaidPayment(
+  input: { razorpayOrderId: string; razorpayPaymentId: string },
+  deps: FulfilDeps
+): Promise<FulfilResult> {
+  const result = await fulfilCore(input, deps);
+  if (result.ok || result.retryable || !REFUND_REASONS.includes(result.reason) || !deps.refund) return result;
+
+  try {
+    const outcome = await deps.refund(input.razorpayPaymentId, `Order could not be created: ${result.reason}`);
+    if (outcome.refunded) {
+      return { ...result, refunded: true, message: "Your payment could not be completed, so it has been refunded in full. Refunds usually take 5 to 7 working days." };
+    }
+    return { ...result, refunded: false, message: `${result.message} The refund could not be created automatically (${outcome.message}). Our team will refund you manually.` };
+  } catch (error) {
+    console.error("Automatic refund failed:", error instanceof Error ? error.message : error);
+    return { ...result, refunded: false, message: `${result.message} Our team will refund you manually.` };
+  }
 }

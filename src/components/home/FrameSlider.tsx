@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import Lenis from "lenis";
+import { Volume2, VolumeX } from "lucide-react";
 
 export interface FrameSliderVideoItem {
   videoUrl: string;
@@ -42,6 +43,7 @@ interface LayoutState {
 }
 
 export function FrameSlider({ images = [], videos }: FrameSliderProps) {
+  const [isMuted, setIsMuted] = useState(true);
   const items: FrameSliderVideoItem[] =
     videos && videos.length > 0
       ? videos
@@ -57,6 +59,21 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
   const upcomingThumbsRef = useRef<(HTMLDivElement | null)[]>([]);
   const slidesRef = useRef<(HTMLDivElement | null)[]>([]);
   const slideMediaRef = useRef<(HTMLElement | null)[]>([]);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          setIsMuted(true);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const slideCount = items.length;
@@ -312,7 +329,7 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
                     poster={item.posterUrl}
                     autoPlay
                     loop
-                    muted
+                    muted={isMuted}
                     playsInline
                     className="h-full w-full object-cover will-change-transform"
                   />
@@ -365,6 +382,16 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
             </div>
           ))}
         </div>
+        {/* Sound toggle button */}
+        <button
+          type="button"
+          onClick={() => setIsMuted((prev) => !prev)}
+          aria-label={isMuted ? "Unmute reels" : "Mute reels"}
+          className="absolute bottom-6 right-6 z-20 flex items-center gap-2 rounded-full border border-white/25 bg-black/60 px-4 py-2 text-xs font-sans text-white backdrop-blur-sm transition-colors hover:bg-black/80 cursor-pointer"
+        >
+          {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          <span>{isMuted ? "Unmute" : "Mute"}</span>
+        </button>
       </section>
     </div>
   );

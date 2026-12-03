@@ -6,6 +6,7 @@ import {
   getNextInvoiceNumber,
   attachCreditNoteToInvoice,
   getNextCreditNoteNumber,
+  getInvoiceById,
 } from "./invoiceRepository";
 import { resolveStateCode, isInterStateSupply, computeLineTax } from "./taxCalculator";
 import { generateInvoiceAccessToken } from "./security";
@@ -155,7 +156,7 @@ export async function generateInvoiceFromShopifyOrder(
     seller: JUZTMIRRORS_SELLER_INFO,
     customer: {
       name: customerName,
-      email: order.email || order.customer?.email || "customer@juztmirrors.com",
+      email: order.email || order.customer?.email || "customer@juztmirrors.in",
       phone: order.phone || order.customer?.phone || shippingAddress.phone,
     },
     billingAddress,
@@ -207,6 +208,23 @@ export async function issueCreditNoteForRefund(
   reason: string,
   shopifyRefundId?: string
 ): Promise<CreditNote | null> {
+  if (!(refundAmount > 0)) throw new Error("Refund amount must be positive");
+  const invoice = await getInvoiceById(invoiceId);
+  if (!invoice) return null;
+
+  // Idempotency: a repeated webhook for the same Shopify refund must not create a second credit note.
+  const existing = invoice.creditNotes || [];
+  if (shopifyRefundId) {
+    const duplicate = existing.find((n) => n.shopifyRefundId === shopifyRefundId);
+    if (duplicate) return duplicate;
+  }
+
+  // Credit notes can never add up to more than the invoice total.
+  const alreadyCredited = existing.reduce((sum, n) => sum + n.refundAmount, 0);
+  if (alreadyCredited + refundAmount > invoice.pricing.grandTotal + 0.005) {
+    throw new Error("Refund exceeds the amount still refundable on this invoice");
+  }
+
   const creditNoteNumber = await getNextCreditNoteNumber();
   const creditNoteId = `cn_${Date.now()}`;
 

@@ -42,7 +42,7 @@ export default function ShippingPolicyPage() {
             Every <strong>JuztMirrors</strong> mirror leaves our Bengaluru studio in protective film, honeycomb padding and rigid edge guards. This policy covers how we process orders, which couriers we use, and what to expect for delivery across India, under the <strong>Consumer Protection (E-Commerce) Rules, 2020</strong>.
           </p>
           <p>
-            After checkout through our Shopify store, you&apos;ll get an <strong>order confirmation</strong> by email and WhatsApp or SMS. It includes your order ID, price breakdown and shipping address. Check the address straight away. If the flat number, street or PIN code is wrong, tell us within <strong>4 hours</strong> at <code className={CODE}>concierge@juztmirrors.com</code>, before the order goes into processing.
+            After checkout through our Shopify store, you&apos;ll get an <strong>order confirmation</strong> by email and WhatsApp or SMS. It includes your order ID, price breakdown and shipping address. Check the address straight away. If the flat number, street or PIN code is wrong, tell us within <strong>4 hours</strong> at <code className={CODE}>juztmirrors@gmail.com</code>, before the order goes into processing.
           </p>
           <ul className="list-disc pl-5 space-y-2">
             <li>
@@ -138,7 +138,7 @@ export default function ShippingPolicyPage() {
           <ul className="list-disc pl-5 space-y-1.5">
             <li>Refuse delivery and write <em>&ldquo;Refused due to severe box damage&rdquo;</em> on the courier&apos;s delivery sheet.</li>
             <li>Or accept it and film the outer box before opening, then check the mirror inside.</li>
-            <li>Tell us within <strong>48 hours</strong> at <code className={CODE}>concierge@juztmirrors.com</code>. This triggers our 100% transit guarantee and a replacement.</li>
+            <li>Tell us within <strong>48 hours</strong> at <code className={CODE}>juztmirrors@gmail.com</code>. This triggers our 100% transit guarantee and a replacement.</li>
           </ul>
           <p>
             If a parcel shows no courier scans for <strong>seven business days</strong>, we open a formal trace with the courier. If the courier confirms the parcel is lost, we send a replacement at no cost or refund you in full, whichever you prefer.
@@ -168,7 +168,7 @@ export default function ShippingPolicyPage() {
             For delivery escalations, tracking problems or address changes, contact our logistics desk:
           </p>
           <div className="p-4 rounded-xl bg-[#EDEBDD] border border-[#C9C4B5]/70 text-xs sm:text-sm space-y-1 text-[#1B1717]">
-            <p><strong className="text-[#1B1717]">Email:</strong> <code className={CODE}>concierge@juztmirrors.com</code> (subject: &ldquo;Shipping escalation, order ID&rdquo;)</p>
+            <p><strong className="text-[#1B1717]">Email:</strong> <code className={CODE}>juztmirrors@gmail.com</code> (subject: &ldquo;Shipping escalation, order ID&rdquo;)</p>
             <p><strong className="text-[#1B1717]">WhatsApp:</strong> <code className={CODE}>+91 98765 43210</code> (Mon–Sat, 10 AM – 7 PM IST)</p>
           </div>
         </section>

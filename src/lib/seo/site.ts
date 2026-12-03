@@ -1,5 +1,5 @@
 /** Public base URL of the storefront. Set NEXT_PUBLIC_SITE_URL to the live domain in each deployment. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://juztmirrors.com").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.juztmirrors.in").replace(/\/$/, "");
 
 /** Absolute URL for a path on the storefront, for metadata, sitemap and crawlers. */
 export function absoluteUrl(path: string): string {

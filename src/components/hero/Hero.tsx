@@ -14,7 +14,7 @@ if (!CustomEase.get("exit")) CustomEase.create("exit", "0.76, 0, 0.24, 1");
 
 const ROTATING_WORDS = ["ART", "REFLECTION", "STYLE", "IDENTITY", "SPACES", "EXPRESSION"];
 const FRAME_COUNT = ROTATING_WORDS.length;
-const HERO_IMAGE = "/images/hero/hero-convex-mirror.jpg";
+const HERO_IMAGE = "/images/hero-bg.jpg";
 
 /* Master timeline (seconds). Everything before LAND_AT runs from position 0.
    0 .. LAND_AT      counter, rotating word, image cycle and the card's travel along bottom edge finish together

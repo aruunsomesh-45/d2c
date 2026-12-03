@@ -194,7 +194,7 @@ export const PRODUCT_PAGE_SPECS: Record<string, ProductPageSpec> = {
     faqs: [
       {
         q: "How big is the Diet Coke Mirror?",
-        a: "It measures 36 inches tall by 16 inches wide.",
+        a: "It measures 32 inches tall by 16 inches wide.",
       },
       {
         q: "Can I mount it on any wall?",

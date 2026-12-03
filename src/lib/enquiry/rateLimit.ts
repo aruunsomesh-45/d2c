@@ -5,7 +5,23 @@ const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 5;
 const hits = new Map<string, { count: number; resetAt: number }>();
 
+// Expired windows are removed once the store grows past this size, so memory stays bounded under many clients.
+const PRUNE_ABOVE = 5000;
+
+function pruneExpired(now: number) {
+  if (hits.size <= PRUNE_ABOVE) return;
+  for (const [key, entry] of hits) {
+    if (now >= entry.resetAt) hits.delete(key);
+  }
+}
+
+/** Number of clients currently tracked. Exposed for tests. */
+export function rateLimitStoreSize(): number {
+  return hits.size;
+}
+
 export function checkRateLimit(ip: string, now: number = Date.now()): { allowed: boolean; retryAfterSec: number } {
+  pruneExpired(now);
   const entry = hits.get(ip);
   if (!entry || now >= entry.resetAt) {
     hits.set(ip, { count: 1, resetAt: now + WINDOW_MS });

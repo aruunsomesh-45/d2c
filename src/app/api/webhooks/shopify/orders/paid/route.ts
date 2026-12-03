@@ -32,12 +32,14 @@ export async function POST(req: NextRequest) {
 
       const refundAmount = parseFloat(payload.transactions?.[0]?.amount || payload.amount || "0");
       const reason = payload.note || "Customer return / goodwill adjustment";
-      const creditNote = await issueCreditNoteForRefund(
-        existing.id,
-        refundAmount,
-        reason,
-        String(payload.id)
-      );
+      let creditNote;
+      try {
+        creditNote = await issueCreditNoteForRefund(existing.id, refundAmount, reason, String(payload.id));
+      } catch (error) {
+        // A refund that cannot be credited (for example, larger than the invoice balance) needs a person. Do not retry it.
+        console.error("Credit note not issued:", error instanceof Error ? error.message : error);
+        return NextResponse.json({ received: true, action: "credit_note_not_issued" }, { status: 200 });
+      }
 
       return NextResponse.json({
         success: true,

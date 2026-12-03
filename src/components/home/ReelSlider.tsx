@@ -46,6 +46,15 @@ export const DEFAULT_VIDEO_REELS: ReelVideoItem[] = [
     tag: "STUDIO INSTALLATION",
     href: "/collections/on-repeat-artist-edition",
   },
+  {
+    id: "reel-4",
+    videoUrl: "/videos/reel-4.mp4",
+    posterUrl: "/images/hero-bg.jpg",
+    title: "Studio Reflection Reel",
+    subtitle: "Architectural acrylic mirrors in motion.",
+    tag: "STUDIO REEL",
+    href: "/collections/all",
+  },
 ];
 
 const THUMB_W = 64; // thumbnail width in px

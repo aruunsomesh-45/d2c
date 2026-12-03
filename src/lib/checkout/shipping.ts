@@ -24,13 +24,18 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const E164 = /^\+[1-9]\d{7,14}$/;
 const PINCODE = /^[1-9]\d{5}$/;
 
-export function validateShipping(input: Partial<ShippingInput>): ShippingResult {
+/**
+ * Checks delivery details. `requireEmail: false` is used for Magic Checkout orders, where the email is optional:
+ * a payment must never be refused for a missing email, because the customer has already paid.
+ */
+export function validateShipping(input: Partial<ShippingInput>, options: { requireEmail?: boolean } = {}): ShippingResult {
   const errors: Partial<Record<keyof ShippingInput, string>> = {};
   const name = (input.name ?? "").trim();
   if (name.length < 2 || name.length > 80) errors.name = "Enter your full name";
 
   const email = (input.email ?? "").trim().toLowerCase();
-  if (!EMAIL.test(email) || email.length > 254) errors.email = "Enter a valid email for your order confirmation";
+  const requireEmail = options.requireEmail !== false;
+  if (requireEmail && (!EMAIL.test(email) || email.length > 254)) errors.email = "Enter a valid email for your order confirmation";
 
   const phone = normalizePhone(input.phone ?? "");
   if (!E164.test(phone)) errors.phone = "Enter a valid phone number with country code, for example +91 98765 43210";

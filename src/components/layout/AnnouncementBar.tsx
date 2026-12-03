@@ -9,7 +9,6 @@ interface AnnouncementBarProps {
 export function AnnouncementBar({ isVisible = true }: AnnouncementBarProps) {
   const announcements = [
     { text: "DESIGNED TO MAKE YOUR SPACE FEEL MORE LIKE YOU", tag: null },
-    { text: "ENJOY FLAT 15% OFF SITEWIDE", tag: "CODE: REFLECT15", isDiscount: true },
     { text: "FREE EXPRESS DELIVERY ACROSS INDIA", tag: null },
     { text: "100% TRANSIT DAMAGE REPLACEMENT GUARANTEE", tag: "ZERO RISK" },
   ];

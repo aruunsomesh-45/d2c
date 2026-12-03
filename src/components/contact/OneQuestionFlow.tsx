@@ -109,9 +109,16 @@ export function OneQuestionFlow() {
     }
   }, []);
 
+  // On first render this section is far down the homepage. Focusing it on load would scroll the page down,
+  // so focus moves only after the visitor answers a question.
+  const isFirstStepRef = useRef(true);
   useEffect(() => {
     setValidationError(null);
-    headingRef.current?.focus();
+    if (isFirstStepRef.current) {
+      isFirstStepRef.current = false;
+      return;
+    }
+    headingRef.current?.focus({ preventScroll: true });
 
     if (question.type === "email") {
       setTimeout(() => emailInputRef.current?.focus(), 150);

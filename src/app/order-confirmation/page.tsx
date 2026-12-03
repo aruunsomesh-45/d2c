@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { CheckCircle2, FileText, ArrowRight, Truck, ShieldCheck, Mail, Printer, Clock } from "lucide-react";
-import { getInvoiceByShopifyOrderId, getInvoiceByOrderNumber, getAllInvoices } from "@/lib/invoice/invoiceRepository";
+import { getInvoiceByShopifyOrderId, getInvoiceByOrderNumber } from "@/lib/invoice/invoiceRepository";
 import { formatINR } from "@/lib/invoice/taxCalculator";
 import { Invoice } from "@/types/invoice";
 import { OrderReceiptPrinter } from "@/components/receipt/OrderReceiptPrinter";
@@ -34,11 +34,8 @@ export default async function OrderConfirmationPage({ searchParams }: OrderConfi
     invoice = await getInvoiceByOrderNumber(orderNumber);
   }
 
-  // Fallback to latest sample invoice for preview/testing
-  if (!invoice) {
-    const all = await getAllInvoices();
-    invoice = all[0] || null;
-  }
+  // Only the emailed link, carrying the invoice secret token, may show an order. Never show another customer's order.
+  if (invoice && params.token !== invoice.securityToken) invoice = null;
 
   if (!invoice) {
     return (
@@ -299,7 +296,7 @@ export default async function OrderConfirmationPage({ searchParams }: OrderConfi
             </p>
             <div className="pt-1 flex items-center gap-2 text-[11px] text-[#5D5552]">
               <Mail className="w-3.5 h-3.5 text-[#810100]" />
-              <span className="text-[#810100] font-medium">concierge@juztmirrors.com</span>
+              <span className="text-[#810100] font-medium">juztmirrors@gmail.com</span>
             </div>
           </div>
         </div>

@@ -105,7 +105,7 @@ export default function RefundPolicyPage() {
             <li>Requests made after the return window has closed.</li>
           </ul>
           <p>
-            To exchange an eligible, unused standard mirror for another size or silhouette, email <code className={CODE}>concierge@juztmirrors.com</code>. Once the return passes inspection, we credit the exchange or invoice any price difference.
+            To exchange an eligible, unused standard mirror for another size or silhouette, email <code className={CODE}>juztmirrors@gmail.com</code>. Once the return passes inspection, we credit the exchange or invoice any price difference.
           </p>
         </section>
 
@@ -122,7 +122,7 @@ export default function RefundPolicyPage() {
           <ol className="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm">
             <li>Tell us within <strong>48 hours</strong> of delivery.</li>
             <li>Photograph or film the outer box, the shipping label and the broken mirror.</li>
-            <li>Send the photos to <code className={CODE}>concierge@juztmirrors.com</code> or to our WhatsApp desk at <code className={CODE}>+91 98765 43210</code>, quoting your order ID.</li>
+            <li>Send the photos to <code className={CODE}>juztmirrors@gmail.com</code> or to our WhatsApp desk at <code className={CODE}>+91 98765 43210</code>, quoting your order ID.</li>
             <li>After we verify the photos, we dispatch the replacement.</li>
           </ol>
           <p>
@@ -159,7 +159,7 @@ export default function RefundPolicyPage() {
             </li>
           </ul>
           <p>
-            Refunds go back to the <strong>original payment method</strong> used at checkout, whether that&apos;s UPI, a card, or net banking through Razorpay. We don&apos;t issue cash refunds or cheques. If you have a refund ARN but the money hasn&apos;t arrived after 7 business days, check with your bank first, then contact <code className={CODE}>concierge@juztmirrors.com</code>. We&apos;ll provide the payment trace to help your bank.
+            Refunds go back to the <strong>original payment method</strong> used at checkout, whether that&apos;s UPI, a card, or net banking through Razorpay. We don&apos;t issue cash refunds or cheques. If you have a refund ARN but the money hasn&apos;t arrived after 7 business days, check with your bank first, then contact <code className={CODE}>juztmirrors@gmail.com</code>. We&apos;ll provide the payment trace to help your bank.
           </p>
         </section>
 
@@ -167,10 +167,10 @@ export default function RefundPolicyPage() {
         <section id="disputes" className="scroll-mt-24 space-y-3">
           <h2 className={H2}>7. Disputes & Support</h2>
           <p>
-            For any unresolved return or refund issue, contact our Grievance Officer at <code className={CODE}>grievance@juztmirrors.com</code>. We acknowledge every complaint within 48 hours and aim to resolve it within 30 days, as required by the Consumer Protection (E-Commerce) Rules, 2020.
+            For any unresolved return or refund issue, contact our Grievance Officer at <code className={CODE}>juztmirrors@gmail.com</code>. We acknowledge every complaint within 48 hours and aim to resolve it within 30 days, as required by the Consumer Protection (E-Commerce) Rules, 2020.
           </p>
           <p>
-            For general questions, email <code className={CODE}>concierge@juztmirrors.com</code> or message our WhatsApp desk.
+            For general questions, email <code className={CODE}>juztmirrors@gmail.com</code> or message our WhatsApp desk.
           </p>
         </section>
       </div>

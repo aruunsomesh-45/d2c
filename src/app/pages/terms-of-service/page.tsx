@@ -38,7 +38,7 @@ export default function TermsOfServicePage() {
         <section id="introduction" className="scroll-mt-24 space-y-3">
           <h2 className={H2}>1. Agreement & Eligibility</h2>
           <p>
-            These Terms of Service (&ldquo;Terms&rdquo;) form a binding electronic contract between you and <strong>JuztMirrors</strong> ([Operating Entity: JuztMirrors E-Commerce Private Limited / Proprietary Firm]). They govern your use of <code className={CODE}>juztmirrors.com</code>, our Shopify-powered store and our custom mirror commissions. By browsing or buying from us, you accept these Terms together with our{" "}
+            These Terms of Service (&ldquo;Terms&rdquo;) form a binding electronic contract between you and <strong>JuztMirrors</strong> ([Operating Entity: JuztMirrors E-Commerce Private Limited / Proprietary Firm]). They govern your use of <code className={CODE}>juztmirrors.in</code>, our Shopify-powered store and our custom mirror commissions. By browsing or buying from us, you accept these Terms together with our{" "}
             <a href="/pages/privacy-policy" className={LINK}>Privacy Policy</a>,{" "}
             <a href="/pages/refund-policy" className={LINK}>Refund, Return & Cancellation Policy</a> and{" "}
             <a href="/pages/shipping-policy" className={LINK}>Shipping & Delivery Policy</a>. If you don&apos;t accept them, please stop using the site.
@@ -58,7 +58,7 @@ export default function TermsOfServicePage() {
             You agree not to use our store or products for anything unlawful, including infringing intellectual property or breaking cyber laws. You must not try to hack, scrape or overload the site, spread malware, or submit false orders, chargebacks or unboxing claims. We can stop access and take legal action if these rules are broken under the Information Technology Act, 2000.
           </p>
           <p>
-            If you create an account or give customer details, keep your login private and tell <code className={CODE}>concierge@juztmirrors.com</code> straight away about any unauthorised use. You are responsible for activity under your details.
+            If you create an account or give customer details, keep your login private and tell <code className={CODE}>juztmirrors@gmail.com</code> straight away about any unauthorised use. You are responsible for activity under your details.
           </p>
         </section>
 
@@ -103,7 +103,7 @@ export default function TermsOfServicePage() {
             <div className="p-4 rounded-xl border border-[#C9C4B5]/70 bg-[#EDEBDD]/60 space-y-2">
               <span className="font-semibold block text-xs uppercase tracking-wider">Standard orders</span>
               <p className="text-xs text-[#5D5552]">
-                You can cancel within <strong>2 hours</strong> of ordering by emailing <code className={CODE}>concierge@juztmirrors.com</code>. Once the order enters cutting, inspection or packing, it can&apos;t be cancelled.
+                You can cancel within <strong>2 hours</strong> of ordering by emailing <code className={CODE}>juztmirrors@gmail.com</code>. Once the order enters cutting, inspection or packing, it can&apos;t be cancelled.
               </p>
             </div>
             <div className="p-4 rounded-xl border border-[#C9C4B5]/70 bg-[#EDEBDD]/60 space-y-2">
@@ -162,12 +162,12 @@ export default function TermsOfServicePage() {
           <div className="p-6 rounded-xl border-2 border-[#810100]/40 bg-[#EDEBDD] space-y-2 text-xs sm:text-sm shadow-xs">
             <p><strong className="text-[#1B1717]">Grievance Officer:</strong> Head of Consumer Protection & Grievance Redressal, JuztMirrors E-Commerce Private Limited</p>
             <p><strong className="text-[#1B1717]">Address:</strong> EA Chambers, Express Avenue, 49 &amp; 50 L, Whites Rd, Express Estate, Royapettah, Chennai – 600014, Tamil Nadu, India</p>
-            <p><strong className="text-[#1B1717]">Email:</strong> <code className="bg-[#F5F3E9] text-[#810100] px-1.5 py-0.5 rounded-xs font-mono">grievance@juztmirrors.com</code></p>
+            <p><strong className="text-[#1B1717]">Email:</strong> <code className="bg-[#F5F3E9] text-[#810100] px-1.5 py-0.5 rounded-xs font-mono">juztmirrors@gmail.com</code></p>
             <p><strong className="text-[#1B1717]">WhatsApp:</strong> +91 98765 43210 (Mon–Sat, 10:00 AM – 7:00 PM IST)</p>
             <p><strong className="text-[#1B1717]">Response time:</strong> acknowledgement within <strong className="text-[#810100]">48 hours</strong>, resolution within <strong className="text-[#810100]">30 days</strong>.</p>
           </div>
           <p className="text-xs text-[#5D5552]">
-            For order updates or mounting help, contact our concierge at <code className={CODE}>concierge@juztmirrors.com</code>.
+            For order updates or mounting help, contact our concierge at <code className={CODE}>juztmirrors@gmail.com</code>.
           </p>
         </section>
       </div>

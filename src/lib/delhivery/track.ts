@@ -45,6 +45,14 @@ export function buildTrackingUrl(awb: string, env: NodeJS.ProcessEnv = process.e
   return url.toString();
 }
 
+/** Newest first. Scans with the same time, or a time we cannot read, keep their original order. */
+function newestFirst(a: TrackingScan, b: TrackingScan): number {
+  const ta = Date.parse(a.dateTime);
+  const tb = Date.parse(b.dateTime);
+  if (Number.isNaN(ta) || Number.isNaN(tb)) return 0;
+  return tb - ta;
+}
+
 /**
  * Reads Delhivery's response. Expected shape: { ShipmentData: [ { Shipment: { AWB, Status: {...}, Scans: [ { ScanDetail: {...} } ] } } ] }.
  * An empty ShipmentData list means no shipment was found. Anything else unexpected is an error, not a guess.
@@ -71,7 +79,7 @@ export function parseTrackingResponse(json: unknown, awb: string): TrackingResul
       status: str(d.Scan) || str(d.ScanType),
       instructions: str(d.Instructions),
     }))
-    .sort((a, b) => (a.dateTime < b.dateTime ? 1 : -1));
+    .sort(newestFirst);
 
   return {
     found: true,

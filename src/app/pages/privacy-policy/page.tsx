@@ -37,7 +37,7 @@ export default function PrivacyPolicyPage() {
         <section id="introduction" className="scroll-mt-24 space-y-3">
           <h2 className={H2}>1. Scope & Applicable Laws</h2>
           <p>
-            Welcome to <strong>JuztMirrors</strong> (&ldquo;we&rdquo;, &ldquo;our&rdquo;, &ldquo;us&rdquo;). This policy covers personal data processed through <code className={CODE}>juztmirrors.com</code>, our customer service channels, and our studio in Bengaluru, India. It is written to comply with the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong>, the <strong>Information Technology Act, 2000</strong>, the <strong>SPDI Rules, 2011</strong>, and the <strong>Consumer Protection (E-Commerce) Rules, 2020</strong>.
+            Welcome to <strong>JuztMirrors</strong> (&ldquo;we&rdquo;, &ldquo;our&rdquo;, &ldquo;us&rdquo;). This policy covers personal data processed through <code className={CODE}>juztmirrors.in</code>, our customer service channels, and our studio in Bengaluru, India. It is written to comply with the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong>, the <strong>Information Technology Act, 2000</strong>, the <strong>SPDI Rules, 2011</strong>, and the <strong>Consumer Protection (E-Commerce) Rules, 2020</strong>.
           </p>
           <div className="p-4 rounded-xl bg-[#EDEBDD] border border-[#810100]/30 text-xs sm:text-sm text-[#1B1717] space-y-1">
             <span className="font-semibold block uppercase tracking-wider text-[11px] text-[#810100]">How our store is built</span>
@@ -138,10 +138,10 @@ export default function PrivacyPolicyPage() {
             <li><strong>Nominate</strong> someone to exercise your rights if you die or can&apos;t act for yourself.</li>
           </ul>
           <p>
-            To use these rights, email <code className={CODE}>grievance@juztmirrors.com</code> with the subject <em>&ldquo;Data Principal Rights Request&rdquo;</em>. We verify your identity and reply within 30 calendar days. To stop marketing emails, use the unsubscribe link in any email, or write to <code className={CODE}>concierge@juztmirrors.com</code>. We act on unsubscribe requests within 48 business hours. You can&apos;t opt out of emails about an active order.
+            To use these rights, email <code className={CODE}>juztmirrors@gmail.com</code> with the subject <em>&ldquo;Data Principal Rights Request&rdquo;</em>. We verify your identity and reply within 30 calendar days. To stop marketing emails, use the unsubscribe link in any email, or write to <code className={CODE}>juztmirrors@gmail.com</code>. We act on unsubscribe requests within 48 business hours. You can&apos;t opt out of emails about an active order.
           </p>
           <p>
-            Our site is for adults who can enter contracts under the Indian Contract Act, 1872. We don&apos;t knowingly collect data from anyone under 18 without verifiable parental consent under Section 9 of the DPDP Act. If you think a minor has given us data, tell us at <code className={CODE}>concierge@juztmirrors.com</code> and we&apos;ll delete it. Our site links to third-party sites such as Instagram and courier tracking pages. We aren&apos;t responsible for their privacy practices.
+            Our site is for adults who can enter contracts under the Indian Contract Act, 1872. We don&apos;t knowingly collect data from anyone under 18 without verifiable parental consent under Section 9 of the DPDP Act. If you think a minor has given us data, tell us at <code className={CODE}>juztmirrors@gmail.com</code> and we&apos;ll delete it. Our site links to third-party sites such as Instagram and courier tracking pages. We aren&apos;t responsible for their privacy practices.
           </p>
         </section>
 
@@ -154,7 +154,7 @@ export default function PrivacyPolicyPage() {
           <div className="p-6 rounded-xl bg-[#EDEBDD] border-2 border-[#810100]/40 text-xs sm:text-sm space-y-2.5 shadow-xs">
             <p><strong className="text-[#1B1717]">Company:</strong> JuztMirrors E-Commerce Private Limited</p>
             <p><strong className="text-[#1B1717]">Grievance Officer:</strong> Grievance Redressal Officer, Compliance Department</p>
-            <p><strong className="text-[#1B1717]">Email:</strong> <code className="bg-[#F5F3E9] text-[#810100] px-1.5 py-0.5 rounded-xs font-mono">grievance@juztmirrors.com</code></p>
+            <p><strong className="text-[#1B1717]">Email:</strong> <code className="bg-[#F5F3E9] text-[#810100] px-1.5 py-0.5 rounded-xs font-mono">juztmirrors@gmail.com</code></p>
             <p><strong className="text-[#1B1717]">Address:</strong> EA Chambers, Express Avenue, 49 &amp; 50 L, Whites Rd, Express Estate, Royapettah, Chennai – 600014, Tamil Nadu, India</p>
             <p><strong className="text-[#1B1717]">Hours:</strong> Monday to Saturday, 10:00 AM – 7:00 PM IST</p>
             <p><strong className="text-[#1B1717]">Response time:</strong> acknowledgement within <strong className="text-[#810100]">48 hours</strong>, and resolution within <strong className="text-[#810100]">one month</strong>.</p>

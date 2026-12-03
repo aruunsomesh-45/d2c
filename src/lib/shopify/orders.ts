@@ -16,6 +16,8 @@ export interface PaidOrderInput {
   email: string;
   shipping: PaidOrderShipping;
   lines: { variantId: string; quantity: number }[];
+  /** Delivery charge paid on top of the cart (shipping, plus COD fee for COD). Recorded as a shipping line. */
+  deliveryPaise?: number;
   amountPaise: number;
   currency: "INR";
 }
@@ -40,12 +42,8 @@ function splitName(full: string) {
   return { firstName: first, lastName: rest.join(" ") || "-" };
 }
 
-/**
- * Creates a paid Shopify order for a payment Razorpay has already confirmed.
- * The idempotency key is the Razorpay payment ID: retrying the same payment returns the same order and never
- * creates a second one. The transaction is recorded as a successful Razorpay sale.
- */
-export async function createPaidShopifyOrder(input: PaidOrderInput): Promise<CreatedOrder> {
+/** Pure: builds the order part of the Shopify orderCreate request. Exported so the rules can be tested without a network call. */
+export function buildShopifyOrderInput(input: PaidOrderInput) {
   const { firstName, lastName } = splitName(input.shipping.name);
   const address = {
     firstName,
@@ -58,30 +56,59 @@ export async function createPaidShopifyOrder(input: PaidOrderInput): Promise<Cre
     countryCode: "IN",
     phone: input.shipping.phone,
   };
-  const amount = (input.amountPaise / 100).toFixed(2);
+  const delivery = input.deliveryPaise && input.deliveryPaise > 0 ? input.deliveryPaise : 0;
 
+  return {
+    // The email is optional: Magic Checkout does not always return one. The order is still created without it.
+    ...(input.email ? { email: input.email } : {}),
+    lineItems: input.lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
+    // Shipping and COD fees are recorded as a shipping line, so the Shopify total equals the amount the customer paid.
+    ...(delivery > 0
+      ? {
+          shippingLines: [
+            {
+              title: "Delivery",
+              priceSet: { shopMoney: { amount: (delivery / 100).toFixed(2), currencyCode: "INR" } },
+            },
+          ],
+        }
+      : {}),
+    shippingAddress: address,
+    billingAddress: address,
+    tags: ["Razorpay", "Magic Checkout"],
+    note: `Razorpay order ${input.razorpayOrderId}, payment ${input.razorpayPaymentId}`,
+    transactions: [
+      {
+        kind: "SALE",
+        status: "SUCCESS",
+        gateway: "razorpay",
+        // Shopify's transaction input takes the amount as a money object (amountSet), not a plain "amount" field.
+        amountSet: { shopMoney: { amount: (input.amountPaise / 100).toFixed(2), currencyCode: "INR" } },
+        authorizationCode: input.razorpayPaymentId,
+      },
+    ],
+  };
+}
+
+/**
+ * Creates a paid Shopify order for a payment Razorpay has already confirmed.
+ * The idempotency key is the Razorpay payment ID: retrying the same payment returns the same order and never
+ * creates a second one. The transaction is recorded as a successful Razorpay sale.
+ */
+export async function createPaidShopifyOrder(input: PaidOrderInput): Promise<CreatedOrder> {
   const data = await adminGraphql<{
     orderCreate: { order: CreatedOrder | null; userErrors: { field: string[] | null; message: string }[] };
   }>(ORDER_CREATE, {
     idempotencyKey: `razorpay-${input.razorpayPaymentId}`,
-    options: { sendReceipt: false, sendFulfillmentReceipt: false },
-    order: {
-      email: input.email,
-      lineItems: input.lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
-      shippingAddress: address,
-      billingAddress: address,
-      tags: ["Razorpay", "Magic Checkout"],
-      note: `Razorpay order ${input.razorpayOrderId}, payment ${input.razorpayPaymentId}`,
-      transactions: [
-        {
-          kind: "SALE",
-          status: "SUCCESS",
-          gateway: "razorpay",
-          amount,
-          authorizationCode: input.razorpayPaymentId,
-        },
-      ],
+    // Without this, Shopify does not reduce stock for the sold items. DECREMENT_OBEYING_POLICY reduces stock of
+    // tracked variants and respects each variant's "continue selling when out of stock" setting.
+    options: {
+      // Shopify sends the customer's order confirmation only when there is an email address to send it to.
+      sendReceipt: Boolean(input.email),
+      sendFulfillmentReceipt: false,
+      inventoryBehaviour: "DECREMENT_OBEYING_POLICY",
     },
+    order: buildShopifyOrderInput(input),
   });
 
   const { order, userErrors } = data.orderCreate;
