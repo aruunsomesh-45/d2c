@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/enquiry/rateLimit";
 import { saveContactLead } from "@/lib/contact/lead";
 import { ShopifyAdminError } from "@/lib/shopify/admin";
+import { createWelcomeCoupon } from "@/lib/checkout/welcomeCoupon";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +49,17 @@ export async function POST(req: Request) {
   const source = typeof data.source === "string" && data.source.trim() ? data.source.trim().slice(0, 60) : "website-contact";
 
   try {
+    // The welcome popup gets a real 10% code, shown on screen. The code is created first: if Shopify cannot create
+    // it, the visitor is told so and nothing is saved, so they can try again.
+    if (source === "lead-popup") {
+      const couponCode = await createWelcomeCoupon();
+      await saveContactLead({ name, email, subject, message, source });
+      return NextResponse.json({
+        success: true,
+        couponCode,
+        message: "Your 10% welcome voucher is ready.",
+      });
+    }
     await saveContactLead({ name, email, subject, message, source });
     return NextResponse.json({
       success: true,

@@ -19,6 +19,8 @@ export interface EditorialProduct {
   designStory?: string;
   sku?: string;
   isPriceTba?: boolean;
+  /** Tagged "preorder" in Shopify: a 40% deposit is paid now and the balance before shipping. */
+  isPreorder?: boolean;
   metaTitle?: string;
   metaDescription?: string;
   sellingPrice: number;

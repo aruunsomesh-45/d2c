@@ -69,14 +69,16 @@ export async function addLinesToShopifyCart(
 
 export interface CartForOrder {
   totalPaise: number;
+  /** Subtotal before discounts, in paise. Equal to totalPaise when there is no discount. */
+  subtotalPaise?: number;
   currency: string;
-  lines: { variantId: string; quantity: number; sku: string; title: string; unitPaise: number; imageUrl: string }[];
+  lines: { variantId: string; quantity: number; sku: string; title: string; unitPaise: number; imageUrl: string; preorder: boolean }[];
 }
 
 const CART_FOR_ORDER_QUERY = `
   query cartForOrder($id: ID!) {
     cart(id: $id) {
-      cost { totalAmount { amount currencyCode } }
+      cost { subtotalAmount { amount } totalAmount { amount currencyCode } }
       lines(first: 50) {
         nodes {
           quantity
@@ -86,7 +88,7 @@ const CART_FOR_ORDER_QUERY = `
               sku
               title
               price { amount }
-              product { title featuredImage { url } }
+              product { title tags featuredImage { url } }
             }
           }
         }
@@ -102,7 +104,7 @@ const CART_FOR_ORDER_QUERY = `
 export async function fetchCartForOrder(cartId: string): Promise<CartForOrder | null> {
   const res = await shopifyFetch<{
     cart: {
-      cost: { totalAmount: { amount: string; currencyCode: string } };
+      cost: { subtotalAmount?: { amount: string }; totalAmount: { amount: string; currencyCode: string } };
       lines: {
         nodes: {
           quantity: number;
@@ -111,7 +113,7 @@ export async function fetchCartForOrder(cartId: string): Promise<CartForOrder | 
             sku?: string | null;
             title?: string;
             price?: { amount: string };
-            product?: { title: string; featuredImage?: { url: string } | null };
+            product?: { title: string; tags?: string[]; featuredImage?: { url: string } | null };
           };
         }[];
       };
@@ -135,11 +137,67 @@ export async function fetchCartForOrder(cartId: string): Promise<CartForOrder | 
         title,
         unitPaise: Math.round(parseFloat(m.price?.amount ?? "0") * 100),
         imageUrl: m.product?.featuredImage?.url ?? "",
+        // Products tagged "preorder" take a deposit now; the balance is collected later.
+        preorder: (m.product?.tags ?? []).some((t) => t.trim().toLowerCase() === "preorder"),
       };
     });
   return {
     totalPaise: Math.round(parseFloat(cart.cost.totalAmount.amount) * 100),
+    // Before discounts: the sum of each line at its list price. Shopify's own subtotal already has discounts applied.
+    subtotalPaise: lines.reduce((sum, l) => sum + l.unitPaise * l.quantity, 0),
     currency: cart.cost.totalAmount.currencyCode,
     lines,
+  };
+}
+
+const CART_DISCOUNT_CODES_UPDATE = `
+  mutation cartDiscountCodesUpdate($cartId: ID!, $discountCodes: [String!]!) {
+    cartDiscountCodesUpdate(cartId: $cartId, discountCodes: $discountCodes) {
+      cart {
+        cost { subtotalAmount { amount currencyCode } totalAmount { amount currencyCode } }
+        discountCodes { code applicable }
+      }
+      userErrors { field message }
+    }
+  }
+`;
+
+export interface AppliedDiscount {
+  applicable: boolean;
+  subtotalPaise: number;
+  totalPaise: number;
+  message: string;
+}
+
+/**
+ * Applies one discount code to a Shopify cart and reports whether Shopify accepts it. Shopify's own rules (dates,
+ * minimum spend, product eligibility) are checked here. One-time use is checked separately (discountLedger.ts).
+ */
+export async function applyCartDiscount(cartId: string, code: string): Promise<AppliedDiscount> {
+  const res = await shopifyFetch<{
+    cartDiscountCodesUpdate: {
+      cart: {
+        cost: { subtotalAmount: { amount: string }; totalAmount: { amount: string } };
+        discountCodes: { code: string; applicable: boolean }[];
+      } | null;
+      userErrors: { message: string }[];
+    };
+  }>({
+    query: CART_DISCOUNT_CODES_UPDATE,
+    variables: { cartId, discountCodes: [code] },
+    cache: "no-store",
+  });
+  const payload = res.data?.cartDiscountCodesUpdate;
+  const cart = payload?.cart;
+  const entry = cart?.discountCodes.find((d) => d.code.toUpperCase() === code.toUpperCase());
+  const applicable = !!entry?.applicable && !payload?.userErrors?.length;
+  return {
+    applicable,
+    // Shopify's subtotal after discounts. The before-discount amount comes from the cart before the code was applied.
+    subtotalPaise: cart ? Math.round(parseFloat(cart.cost.subtotalAmount.amount) * 100) : 0,
+    totalPaise: cart ? Math.round(parseFloat(cart.cost.totalAmount.amount) * 100) : 0,
+    message: applicable
+      ? "Discount applied."
+      : payload?.userErrors?.[0]?.message || "This discount code is not valid for your cart.",
   };
 }

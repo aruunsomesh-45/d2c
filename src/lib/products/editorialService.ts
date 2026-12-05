@@ -199,6 +199,7 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
     designStory: spec?.designStory || rawProduct.description,
     sku: spec?.sku,
     isPriceTba,
+    isPreorder: (rawProduct.tags ?? []).some((t) => t.trim().toLowerCase() === "preorder"),
     metaTitle: spec?.metaTitle,
     metaDescription: spec?.metaDescription,
     sellingPrice,

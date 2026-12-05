@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import Lenis from "lenis";
-import { Volume2, VolumeX } from "lucide-react";
+import { Volume2, VolumeX, ChevronDown } from "lucide-react";
 
 export interface FrameSliderVideoItem {
   videoUrl: string;
@@ -44,6 +44,7 @@ interface LayoutState {
 
 export function FrameSlider({ images = [], videos }: FrameSliderProps) {
   const [isMuted, setIsMuted] = useState(true);
+  const [activeIndex, setActiveIndex] = useState(0);
   const items: FrameSliderVideoItem[] =
     videos && videos.length > 0
       ? videos
@@ -185,6 +186,8 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
 
     const updateSlider = (scroll: number) => {
       const progress = getSlideProgress(scroll);
+      const currentActive = Math.min(slideCount - 1, Math.max(0, Math.round(progress)));
+      setActiveIndex((prev) => (prev !== currentActive ? currentActive : prev));
       const thumbStep = layout.thumbWidth + CONFIG.thumbnailGap;
 
       for (let i = 0; i < slideCount; i++) {
@@ -329,7 +332,7 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
                     poster={item.posterUrl}
                     autoPlay
                     loop
-                    muted={isMuted}
+                    muted={isMuted || i !== activeIndex}
                     playsInline
                     className="h-full w-full object-cover will-change-transform"
                   />
@@ -382,6 +385,17 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
             </div>
           ))}
         </div>
+        {/* Centered Scroll Down indicator */}
+        <button
+          type="button"
+          onClick={() => window.scrollBy({ top: window.innerHeight, behavior: "smooth" })}
+          aria-label="Scroll down"
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 rounded-full border border-white/40 bg-[#0B0C0E] px-5 py-2.5 text-[11px] font-sans font-medium uppercase tracking-[0.18em] text-white shadow-lg transition-all hover:bg-black cursor-pointer"
+        >
+          <span>Scroll Down</span>
+          <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
+        </button>
+
         {/* Sound toggle button */}
         <button
           type="button"

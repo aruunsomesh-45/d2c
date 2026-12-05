@@ -105,4 +105,6 @@ export interface CartItem {
   currency: string;
   imageUrl: string;
   lineId?: string;
+  /** Pre-order product: only a 40% deposit is paid now. */
+  preorder?: boolean;
 }

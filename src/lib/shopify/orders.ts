@@ -18,6 +18,10 @@ export interface PaidOrderInput {
   lines: { variantId: string; quantity: number }[];
   /** Delivery charge paid on top of the cart (shipping, plus COD fee for COD). Recorded as a shipping line. */
   deliveryPaise?: number;
+  /** One-time discount applied to the cart. Recorded on the order so the order total equals the amount paid. */
+  discount?: { code: string; amountPaise: number };
+  /** A pre-order: only the deposit is paid now. The order total stays the full price, so Shopify shows the balance as due. */
+  preorder?: boolean;
   amountPaise: number;
   currency: "INR";
 }
@@ -73,9 +77,19 @@ export function buildShopifyOrderInput(input: PaidOrderInput) {
           ],
         }
       : {}),
+    ...(input.discount && input.discount.amountPaise > 0
+      ? {
+          discountCode: {
+            itemFixedDiscountCode: {
+              code: input.discount.code,
+              amountSet: { shopMoney: { amount: (input.discount.amountPaise / 100).toFixed(2), currencyCode: "INR" } },
+            },
+          },
+        }
+      : {}),
     shippingAddress: address,
     billingAddress: address,
-    tags: ["Razorpay", "Magic Checkout"],
+    tags: ["Razorpay", "Magic Checkout", ...(input.preorder ? ["Pre-order"] : [])],
     note: `Razorpay order ${input.razorpayOrderId}, payment ${input.razorpayPaymentId}`,
     transactions: [
       {

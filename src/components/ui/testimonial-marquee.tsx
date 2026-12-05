@@ -2,12 +2,14 @@
 "use client";
 
 import * as React from "react";
+import { BadgeCheck, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface Testimonial {
   name: string;
   text: string;
   avatar: string;
+  rating?: number;
   role?: string;
   username?: string;
   profileLink?: string;
@@ -120,8 +122,12 @@ const TestimonialCard = React.memo(
 
             <div className="flex items-center gap-3 pt-2">
               <div className="flex flex-col">
-                <span className="text-sm font-medium text-foreground">
-                  {item.name}
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+                  <span>{item.name}</span>
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#810100]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#810100]">
+                    <BadgeCheck className="h-3 w-3" />
+                    <span>Verified</span>
+                  </span>
                 </span>
                 {item.username && (
                   <span className="text-xs text-muted-foreground">
@@ -138,14 +144,29 @@ const TestimonialCard = React.memo(
     return (
       <div className="relative group flex h-auto w-[350px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#C9C4B5] bg-[#F5F3E9] p-6 transition-colors hover:bg-[#EDEBDD] transform-gpu [backface-visibility:hidden]">
         <div className="relative z-10 flex flex-col gap-4">
+          <div className="flex items-center gap-0.5 text-[#810100]" aria-label={`${item.rating ?? 5} out of 5 stars`}>
+            {Array.from({ length: 5 }).map((_, idx) => (
+              <Star
+                key={idx}
+                className={cn(
+                  "h-3.5 w-3.5",
+                  idx < (item.rating ?? 5) ? "fill-[#810100] text-[#810100]" : "text-[#C9C4B5]"
+                )}
+              />
+            ))}
+          </div>
           <p className="text-sm leading-relaxed text-[#5D5552] line-clamp-4">
             &quot;{item.text}&quot;
           </p>
 
           <div className="flex items-center gap-3 pt-2">
             <div className="flex flex-col">
-              <span className="text-sm font-medium text-[#1B1717]">
-                {item.name}
+              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1B1717]">
+                <span>{item.name}</span>
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-[#810100]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#810100]">
+                  <BadgeCheck className="h-3 w-3" />
+                  <span>Verified</span>
+                </span>
               </span>
               {item.role && (
                 <span className="text-xs text-[#5D5552]">

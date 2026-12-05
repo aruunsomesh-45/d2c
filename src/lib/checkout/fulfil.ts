@@ -3,6 +3,9 @@ import { fetchCartForOrder, type CartForOrder } from "@/lib/shopify/cart";
 
 import { createPaidShopifyOrder, type CreatedOrder, type PaidOrderInput } from "@/lib/shopify/orders";
 import { refundPaymentInFull } from "@/lib/razorpay/refunds";
+import { claimDiscountCode, releaseDiscountCode } from "./discountLedger";
+import { depositPaise, hasPreorder } from "./preorder";
+import { isPublicCode } from "./publicOffers";
 import { decodeCheckoutNotes } from "./notes";
 import { shippingFromRazorpayOrder } from "./razorpayCustomer";
 
@@ -26,6 +29,7 @@ export type FulfilFailure =
   | "payment_not_captured"
   | "amount_mismatch"
   | "cart_missing"
+  | "discount_already_used"
   | "shopify_error";
 
 export type FulfilResult =
@@ -39,6 +43,12 @@ export interface FulfilDeps {
   createOrder(input: PaidOrderInput): Promise<CreatedOrder>;
   /** Refunds a captured payment in full. Optional: when absent, no automatic refund is attempted. */
   refund?(paymentId: string, reason: string): Promise<{ refunded: boolean; message: string }>;
+  /** Claims a one-time discount code for this payment. Optional: without it, codes are not enforced. */
+  claimDiscount?(code: string, paymentId: string): Promise<{ ok: boolean; reason?: "already_used" | "error"; message: string }>;
+  /** True for public offers (reusable). Public offers are not claimed. Optional: without it, every code is claimed. */
+  isPublic?(code: string): Promise<boolean>;
+  /** Frees a discount claimed by this payment, when the order could not be created for good. */
+  releaseDiscount?(code: string, paymentId: string): Promise<boolean>;
 }
 
 const fail = (reason: FulfilFailure, retryable: boolean, message: string): FulfilResult => ({ ok: false, reason, retryable, message });
@@ -94,8 +104,29 @@ async function fulfilCore(
   // Razorpay adds any delivery fee (and, for COD, the COD fee) to the order amount. Those fees come from the Razorpay
   // order itself, so the expected total is the cart plus exactly those fees. Anything else is still a mismatch.
   const deliveryPaise = deliveryChargePaise(order, payment.method);
-  if (cart.currency !== "INR" || cart.totalPaise + deliveryPaise !== order.amount) {
+  // Pre-orders are charged a deposit (40% of each pre-order item) now; everything else is charged in full.
+  const preorder = hasPreorder(cart.lines);
+  const expectedBase = preorder ? depositPaise(cart.lines) : cart.totalPaise;
+  if (cart.currency !== "INR" || expectedBase + deliveryPaise !== order.amount) {
     return fail("amount_mismatch", false, "The cart total does not match the paid amount.");
+  }
+
+  // A discount code is claimed for this payment before the order is created, so two payments cannot both use it.
+  const discountCode = notes.discountCode;
+  const discountPaise = discountCode ? Math.max(0, (cart.subtotalPaise ?? cart.totalPaise) - cart.totalPaise) : 0;
+  // Public offers are reusable (Shopify limits them per customer), so they are not claimed. Other codes are one-time.
+  const reusable = discountCode && deps.isPublic ? await deps.isPublic(discountCode).catch(() => false) : false;
+  if (discountCode && !reusable && deps.claimDiscount) {
+    let claim: Awaited<ReturnType<NonNullable<FulfilDeps["claimDiscount"]>>>;
+    try {
+      claim = await deps.claimDiscount(discountCode, input.razorpayPaymentId);
+    } catch (error) {
+      return fail("gateway_error", true, error instanceof Error ? error.message : "Could not record the discount");
+    }
+    if (!claim.ok) {
+      if (claim.reason === "already_used") return fail("discount_already_used", false, "This discount code has already been used.");
+      return fail("gateway_error", true, claim.message);
+    }
   }
 
   try {
@@ -103,6 +134,7 @@ async function fulfilCore(
       razorpayPaymentId: input.razorpayPaymentId,
       razorpayOrderId: input.razorpayOrderId,
       email: shipping.email,
+      discount: discountCode && discountPaise > 0 ? { code: discountCode, amountPaise: discountPaise } : undefined,
       shipping: {
         name: shipping.name,
         phone: shipping.phone,
@@ -114,11 +146,16 @@ async function fulfilCore(
       },
       lines: cart.lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
       deliveryPaise,
+      preorder,
       amountPaise: order.amount,
       currency: "INR",
     });
     return { ok: true, order: created, alreadyCreated: false };
   } catch (error) {
+    // No order exists, so the code is freed. A retry of this payment claims it again.
+    if (discountCode && !reusable && deps.releaseDiscount) {
+      await deps.releaseDiscount(discountCode, input.razorpayPaymentId).catch(() => false);
+    }
     return fail("shopify_error", true, error instanceof Error ? error.message : "Shopify order failed");
   }
 }
@@ -134,11 +171,17 @@ export function liveFulfilDeps(creds: RazorpayCredentials): FulfilDeps {
       const payment = await fetchRazorpayPayment(paymentId, creds);
       return refundPaymentInFull(payment, reason, creds);
     },
+    claimDiscount: async (code, paymentId) => {
+      const r = await claimDiscountCode(code, paymentId);
+      return r.ok ? { ok: true, message: "claimed" } : { ok: false, reason: r.reason, message: r.message };
+    },
+    releaseDiscount: (code, paymentId) => releaseDiscountCode(code, paymentId),
+    isPublic: (code) => isPublicCode(code),
   };
 }
 
 /** Reasons where the order cannot be created and the money should go back to the customer. */
-const REFUND_REASONS: FulfilFailure[] = ["order_notes_invalid", "shipping_missing", "amount_mismatch", "cart_missing"];
+const REFUND_REASONS: FulfilFailure[] = ["order_notes_invalid", "shipping_missing", "amount_mismatch", "cart_missing", "discount_already_used"];
 
 /**
  * Turns a verified Razorpay payment into a Shopify order. When the order cannot be created for a permanent reason,

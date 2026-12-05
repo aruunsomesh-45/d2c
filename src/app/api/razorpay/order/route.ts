@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
-import { createShopifyCart, fetchCartForOrder } from "@/lib/shopify/cart";
+import { createShopifyCart, fetchCartForOrder, applyCartDiscount } from "@/lib/shopify/cart";
 import { toPaise } from "@/lib/razorpay/payment";
 import { createRazorpayOrder, RazorpayApiError } from "@/lib/razorpay/orders";
 import { buildRazorpayLineItems } from "@/lib/razorpay/lineItems";
 import { encodeCheckoutNotes } from "@/lib/checkout/notes";
+import { discountedLineItems, normaliseDiscountCode } from "@/lib/checkout/discount";
+import { isPublicCode } from "@/lib/checkout/publicOffers";
+import { depositPaise, hasPreorder } from "@/lib/checkout/preorder";
+import { findRedemption } from "@/lib/checkout/discountLedger";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +23,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Payments are not available right now. Please try again shortly." }, { status: 500 });
   }
 
-  let body: { items?: unknown };
+  let body: { items?: unknown; discountCode?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -45,6 +49,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Could not price the cart" }, { status: 502 });
   }
 
+  // Optional discount code: applied to the Shopify cart, checked against Shopify's rules and the one-time-use record.
+  let discountCode: string | null = null;
+  let discountedTotal: number | null = null;
+  if (body.discountCode !== undefined && body.discountCode !== null && body.discountCode !== "") {
+    discountCode = normaliseDiscountCode(body.discountCode);
+    if (!discountCode) {
+      return NextResponse.json({ error: "Enter a valid discount code." }, { status: 422 });
+    }
+    const applied = await applyCartDiscount(cart.id, discountCode);
+    if (!applied.applicable) {
+      return NextResponse.json({ error: applied.message }, { status: 422 });
+    }
+    const reusable = await isPublicCode(discountCode).catch(() => false);
+    const redeemed = reusable ? null : await findRedemption(discountCode).catch(() => null);
+    if (redeemed) {
+      return NextResponse.json({ error: "This discount code has already been used." }, { status: 422 });
+    }
+    discountedTotal = applied.totalPaise;
+  }
+
   const total = cart.cost.totalAmount;
   if (total.currencyCode !== "INR") {
     return NextResponse.json({ error: "Only INR checkout is supported" }, { status: 422 });
@@ -52,7 +76,7 @@ export async function POST(req: Request) {
 
   let amountPaise: number;
   try {
-    amountPaise = toPaise(total.amount);
+    amountPaise = discountedTotal ?? toPaise(total.amount);
   } catch {
     return NextResponse.json({ error: "Could not read cart total" }, { status: 502 });
   }
@@ -65,7 +89,29 @@ export async function POST(req: Request) {
   if (!shopifyCart || shopifyCart.lines.length === 0) {
     return NextResponse.json({ error: "Could not read your cart. Please try again." }, { status: 502 });
   }
-  const { items: lineItems, totalPaise: lineItemsTotal } = buildRazorpayLineItems(shopifyCart.lines);
+  // Pre-orders: only the deposit (40% of each pre-order item) is charged now.
+  const preorderCart = hasPreorder(shopifyCart.lines);
+  if (preorderCart && discountCode) {
+    return NextResponse.json({ error: "Discount codes cannot be used with pre-orders yet." }, { status: 422 });
+  }
+  if (preorderCart) {
+    amountPaise = depositPaise(shopifyCart.lines);
+    if (amountPaise <= 0) {
+      return NextResponse.json({ error: "Could not work out the deposit. Please try again." }, { status: 422 });
+    }
+  }
+
+  let cartLines = shopifyCart.lines;
+  if (discountCode || preorderCart) {
+    // Split the discounted total across single units so each line price is a whole number of paise.
+    const flat = shopifyCart.lines.flatMap((l) => Array.from({ length: l.quantity }, () => l));
+    const offers = discountedLineItems(
+      flat.map((l) => ({ unitPaise: l.unitPaise, quantity: 1 })),
+      amountPaise
+    );
+    cartLines = flat.map((l, i) => ({ ...l, quantity: 1, offerPaise: offers[i].offerPaise }));
+  }
+  const { items: lineItems, totalPaise: lineItemsTotal } = buildRazorpayLineItems(cartLines);
   if (lineItemsTotal !== amountPaise) {
     return NextResponse.json({ error: "Your cart total changed. Please review your cart and try again." }, { status: 409 });
   }
@@ -78,7 +124,7 @@ export async function POST(req: Request) {
         receipt: `rcpt_${Date.now().toString(36)}`,
         lineItems,
         lineItemsTotalPaise: lineItemsTotal,
-        notes: encodeCheckoutNotes({ cartId: cart.id }),
+        notes: encodeCheckoutNotes({ cartId: cart.id, discountCode }),
       },
       { keyId, keySecret }
     );

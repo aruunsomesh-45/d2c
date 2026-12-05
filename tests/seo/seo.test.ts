@@ -52,7 +52,7 @@ describe("sitemap.xml", () => {
   it("lists the main pages and every product", async () => {
     const urls = (await sitemap()).map((e) => e.url);
     expect(urls).toContain(`${SITE_URL}/`);
-    expect(urls).toContain(`${SITE_URL}/track`);
+    expect(urls).not.toContain(`${SITE_URL}/track`);
     expect(urls).toContain(`${SITE_URL}/products/classic-convex-mirror`);
     expect(urls).toContain(`${SITE_URL}/products/diet-coke-mirror`);
   });

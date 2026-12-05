@@ -55,6 +55,15 @@ export const DEFAULT_VIDEO_REELS: ReelVideoItem[] = [
     tag: "STUDIO REEL",
     href: "/collections/all",
   },
+  {
+    id: "reel-5",
+    videoUrl: "/videos/reel-5.mp4",
+    posterUrl: "/images/hero-bg.jpg",
+    title: "Studio Showcase Reel",
+    subtitle: "Handcrafted acrylic mirrors in your space.",
+    tag: "STUDIO REEL",
+    href: "/collections/all",
+  },
 ];
 
 const THUMB_W = 64; // thumbnail width in px

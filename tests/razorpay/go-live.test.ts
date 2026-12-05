@@ -9,6 +9,11 @@ vi.mock("@/lib/checkout/fulfil", () => ({
   liveFulfilDeps: () => ({}),
 }));
 vi.mock("@/lib/shopify/cart", () => ({ createShopifyCart: vi.fn(), fetchCartForOrder: vi.fn() }));
+// The webhook also reads the linked Razorpay order to confirm it is a checkout order. A checkout order carries a cart reference.
+vi.mock("@/lib/razorpay/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/razorpay/api")>()),
+  fetchRazorpayOrder: vi.fn(async () => ({ id: "order_1", notes: { cart_id: "gid://shopify/Cart/c?key=1" } })),
+}));
 
 import { fulfilPaidPayment } from "@/lib/checkout/fulfil";
 import { POST as createOrder } from "@/app/api/razorpay/order/route";

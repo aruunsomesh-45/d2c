@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { adminGraphql } from "@/lib/shopify/admin";
 
-export const CONTACT_LEAD_TAG = "Just Mirrors Lead";
+export const CONTACT_LEAD_TAG = "JUZT MIRRORS Lead";
 export const ENQUIRY_TYPE = "just_mirrors_enquiry";
 
 export interface ContactLead {

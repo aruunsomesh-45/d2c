@@ -7,6 +7,8 @@ export interface CartLineForRazorpay {
   title: string;
   unitPaise: number;
   imageUrl: string | null;
+  /** Price per unit after discounts, in paise. Defaults to unitPaise. */
+  offerPaise?: number;
 }
 
 /** Shopify variant GID → its numeric part, e.g. "gid://shopify/ProductVariant/123" → "123". */
@@ -33,12 +35,13 @@ export function safeImageUrl(url: string | null | undefined): string | undefined
 export function buildRazorpayLineItems(lines: CartLineForRazorpay[]): { items: RazorpayLineItem[]; totalPaise: number } {
   const items: RazorpayLineItem[] = lines.map((l) => {
     const unit = Math.max(0, Math.round(l.unitPaise));
+    const offer = l.offerPaise === undefined ? unit : Math.max(0, Math.round(l.offerPaise));
     const title = (l.title || "Juztmirrors mirror").trim() || "Juztmirrors mirror";
     return {
       sku: (l.sku ?? "").trim() || `VARIANT-${variantNumber(l.variantId)}`,
       variant_id: l.variantId,
       price: unit,
-      offer_price: unit,
+      offer_price: offer,
       quantity: Math.max(1, Math.round(l.quantity)),
       name: title.slice(0, 120),
       description: title.slice(0, 250),

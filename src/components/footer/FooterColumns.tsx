@@ -73,7 +73,7 @@ export function FooterColumns() {
         </h5>
         <div className="space-y-2 text-xs text-[#EDEBDD] font-sans font-normal leading-relaxed">
           <a
-            href="mailto:juztmirrors@gmail.com"
+            href="mailto:juztmirrors@gmail.com?subject=Custom%20Mirror%20Enquiry&body=Hi%20JuztMirrors%20Team%2C%0A%0AI%20would%20like%20to%20enquire%20about%20a%20mirror.%0A%0A-%20Mirror%20Type%3A%20%0A-%20Size%20%2F%20Shape%3A%20%0A-%20Phone%20Number%3A%20%0A%0AThank%20you!"
             className="flex items-start gap-2 hover:text-[#FFC928] transition-colors group"
           >
             <Mail className="w-3.5 h-3.5 text-[#FFC928] shrink-0 mt-0.5" />
@@ -96,7 +96,7 @@ export function FooterColumns() {
             </span>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-2 flex flex-col gap-1.5">
             <Link
               href="/contact"
               className="inline-flex items-center gap-1.5 text-[#FFC928] hover:underline font-medium text-xs transition-colors"
@@ -104,6 +104,14 @@ export function FooterColumns() {
               <span>Contact Concierge Desk</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
+            <a
+              href="/brochure/juztmirrors-brochure.pdf"
+              download
+              className="inline-flex items-center gap-1.5 text-[#EDEBDD]/85 hover:text-[#FFC928] hover:underline font-medium text-xs transition-colors"
+            >
+              <span>Download Studio Brochure (PDF)</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
           </div>
         </div>
       </div>

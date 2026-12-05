@@ -33,3 +33,29 @@ export function checkRateLimit(ip: string, now: number = Date.now()): { allowed:
   entry.count += 1;
   return { allowed: true, retryAfterSec: 0 };
 }
+
+/**
+ * Read-only check: is this client blocked right now? Does not count the request. Use it before doing the work,
+ * then call recordRateLimitFailure only for attempts that failed, so valid requests never use up the allowance.
+ */
+export function isRateLimited(
+  ip: string,
+  now: number = Date.now(),
+  max: number = MAX_PER_WINDOW
+): { limited: boolean; retryAfterSec: number } {
+  const entry = hits.get(ip);
+  if (!entry || now >= entry.resetAt) return { limited: false, retryAfterSec: 0 };
+  if (entry.count >= max) return { limited: true, retryAfterSec: Math.ceil((entry.resetAt - now) / 1000) };
+  return { limited: false, retryAfterSec: 0 };
+}
+
+/** Counts one failed attempt for this client, starting a window if needed. */
+export function recordRateLimitFailure(ip: string, now: number = Date.now()): void {
+  pruneExpired(now);
+  const entry = hits.get(ip);
+  if (!entry || now >= entry.resetAt) {
+    hits.set(ip, { count: 1, resetAt: now + WINDOW_MS });
+    return;
+  }
+  entry.count += 1;
+}

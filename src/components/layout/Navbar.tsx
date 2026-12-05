@@ -52,10 +52,9 @@ export function Navbar() {
   const navLinks = [
     { label: "Home", href: "/" },
     { label: "Shop All", href: "/collections/all" },
+    { label: "About Us", href: "/about" },
     { label: "Mounting & FAQs", href: "/#faq" },
-    { label: "Track Order", href: "/track" },
-    { label: "Custom Mirrors", href: "/contact" },
-    { label: "Contact", href: "/contact" },
+    { label: "Contact & Custom", href: "/contact" },
   ];
 
   const handleSearchSubmit = (e: React.FormEvent) => {

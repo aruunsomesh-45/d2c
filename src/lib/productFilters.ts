@@ -161,6 +161,16 @@ export function extractProductAttributes(product: ShopifyProduct): ExtractedAttr
     typeSet.add("Acrylic Wall Mirror");
   }
 
+  // Extract sizes from product title/description if not already present
+  const textForSize = `${product.title ?? ""} ${product.description ?? ""}`;
+  const sizeMatches = textForSize.match(/\b\d{2}(?:\s*[x×]\s*\d{2})?\s*(?:inch(?:es)?|"|in)\b/gi);
+  if (sizeMatches) {
+    for (const m of sizeMatches) {
+      const normalized = m.replace(/\s*(?:inch(?:es)?|in)\b/i, '"').replace(/\s+/g, "");
+      sizeSet.add(normalized);
+    }
+  }
+
   return {
     minPrice,
     maxPrice,

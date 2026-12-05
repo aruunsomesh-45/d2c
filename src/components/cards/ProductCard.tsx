@@ -33,6 +33,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const spec = getProductPageSpec(product.handle);
   const skuCode = spec?.sku || `SKU-${rawId.slice(-6)}`;
   const isPriceTba = price <= 0 || Boolean(spec?.isPriceTba) || Boolean(product.tags?.includes("Price TBA"));
+  const isPreorder = (product.tags ?? []).some((t) => t.trim().toLowerCase() === "preorder");
 
   return (
     <div
@@ -72,6 +73,13 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
               isHovered ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}
           />
+        )}
+
+        {/* Pre-order label: products tagged "preorder" in Shopify */}
+        {isPreorder && (
+          <span className="absolute left-3 top-3 z-10 rounded-xs bg-[#810100] px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#EDEBDD]">
+            Pre-order
+          </span>
         )}
 
         {/* 3. Compact Bottom Information Panel */}

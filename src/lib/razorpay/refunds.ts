@@ -39,3 +39,29 @@ export async function refundPaymentInFull(
   }
   return { refunded: true, refundId: body.id, message: "Refund created." };
 }
+
+/**
+ * Refunds part of a captured payment (server-side only). Used for pre-order cancellations, where the cancellation fee
+ * is kept. The refund ID is returned so it can be recorded on the Shopify order.
+ */
+export async function refundPaymentAmount(
+  paymentId: string,
+  amountPaise: number,
+  reason: string,
+  credentials: RazorpayCredentials,
+  fetchImpl: FetchLike = fetch
+): Promise<{ refundId: string }> {
+  if (!Number.isInteger(amountPaise) || amountPaise <= 0) throw new Error("Refund amount must be a positive whole number of paise");
+  const auth = Buffer.from(`${credentials.keyId}:${credentials.keySecret}`).toString("base64");
+  const res = await fetchImpl(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/refund`, {
+    method: "POST",
+    headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ amount: amountPaise, speed: "normal", notes: { reason: reason.slice(0, 200) } }),
+    cache: "no-store",
+  });
+  const body = (await res.json().catch(() => ({}))) as { id?: string; error?: { description?: string } };
+  if (!res.ok || !body.id) {
+    throw new Error(`Refund failed for ${paymentId}: ${body.error?.description ?? `status ${res.status}`}`);
+  }
+  return { refundId: body.id };
+}

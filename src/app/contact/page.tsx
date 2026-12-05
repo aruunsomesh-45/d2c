@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { Mail, MessageSquare, MapPin } from "lucide-react";
 import { OneQuestionFlow } from "@/components/contact/OneQuestionFlow";
+import { EnquiryLauncher } from "@/components/enquiry/EnquiryLauncher";
 import { InstagramIcon } from "@/components/icons/InstagramIcon";
 
 export default function ContactPage() {
@@ -145,7 +146,10 @@ export default function ContactPage() {
 
           {/* Form Side */}
           <div className="lg:col-span-7 flex items-center justify-center w-full">
-            <OneQuestionFlow />
+            <div className="flex w-full flex-col items-center">
+              <OneQuestionFlow />
+              <EnquiryLauncher />
+            </div>
           </div>
         </div>
       </div>

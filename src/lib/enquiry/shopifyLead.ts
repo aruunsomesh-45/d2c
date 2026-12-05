@@ -2,7 +2,7 @@ import { adminGraphql } from "@/lib/shopify/admin";
 import type { ValidEnquiry } from "./validate";
 import { PRODUCT_PREFERENCES, PURCHASE_INTENTS } from "./options";
 
-export const LEAD_TAG = "Just Mirrors Lead";
+export const LEAD_TAG = "JUZT MIRRORS Lead";
 export const ENQUIRY_TYPE = "just_mirrors_enquiry";
 
 type FetchLike = Parameters<typeof adminGraphql>[2];

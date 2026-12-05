@@ -5,6 +5,10 @@ import Link from "next/link";
 import { EditorialProduct, EditorialVariant } from "@/types/editorialProduct";
 import { useCart } from "@/context/CartContext";
 import { Check, Plus, Minus, Truck, ShieldCheck, ArrowRight } from "lucide-react";
+import { depositPaise, PREORDER_DEPOSIT_PERCENT } from "@/lib/checkout/preorder";
+
+const rupees = (paise: number) =>
+  (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 interface EditorialBuyBoxProps {
   product: EditorialProduct;
@@ -42,6 +46,11 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
 
   const isSoldOut = !product.availability || (activeVariant && !activeVariant.available);
 
+  // Pre-orders: 40% deposit now (same rule the server uses), the balance is collected before the item ships.
+  const unitPaise = Math.round(currentPrice * 100);
+  const depositNowPaise = product.isPreorder ? depositPaise([{ unitPaise, quantity: 1, preorder: true }]) : 0;
+  const balancePaiseDue = product.isPreorder ? unitPaise - depositNowPaise : 0;
+
   const handleAddToCart = () => {
     if (isSoldOut || isPriceTba || !activeVariant) return;
 
@@ -59,6 +68,7 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
         price: activeVariant.price,
         imageUrl: product.mainImage.url,
         currency: product.currency,
+        preorder: Boolean(product.isPreorder),
       },
       1
     );
@@ -90,6 +100,12 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
           {product.title}
         </h1>
 
+        {product.isPreorder && (
+          <span className="inline-block w-fit rounded-xs bg-[#810100] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-[#EDEBDD]">
+            Pre-order
+          </span>
+        )}
+
         {product.subtitle && product.subtitle !== product.category && (
           <p className="text-xs sm:text-sm text-[#5D5552] font-sans">
             {product.subtitle}
@@ -108,6 +124,11 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
             <span className="text-2xl sm:text-3xl font-sans font-semibold text-[#810100] tabular-nums">
               ₹{currentPrice.toLocaleString("en-IN")}
             </span>
+            {product.isPreorder && (
+              <span className="text-xs font-sans text-[#5D5552] tabular-nums">
+                Pay ₹{rupees(depositNowPaise)} now ({PREORDER_DEPOSIT_PERCENT}%)
+              </span>
+            )}
             {currentOriginalPrice != null && currentOriginalPrice > currentPrice && (
               <span className="text-base font-sans text-[#5D5552] line-through font-normal tabular-nums">
                 ₹{currentOriginalPrice.toLocaleString("en-IN")}
@@ -239,10 +260,22 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
                 <Check className="w-4 h-4 stroke-[2.5]" />
                 <span>ADDED TO BAG</span>
               </>
+            ) : product.isPreorder ? (
+              <span>PRE-ORDER · PAY ₹{rupees(depositNowPaise)}</span>
             ) : (
               <span>ADD TO CART</span>
             )}
           </button>
+        )}
+
+        {product.isPreorder && !isPriceTba && (
+          <div className="rounded-xs border border-[#C9C4B5] bg-[#F5F3E9] p-4 text-xs font-sans leading-relaxed text-[#1B1717]">
+            <p className="font-semibold uppercase tracking-wider text-[#810100]">Pre-order terms</p>
+            <p className="mt-1.5">
+              Pay {PREORDER_DEPOSIT_PERCENT}% now: <strong>₹{rupees(depositNowPaise)}</strong>. The remaining{" "}
+              <strong>₹{rupees(balancePaiseDue)}</strong> is requested before the item ships. Pre-orders are made to order.
+            </p>
+          </div>
         )}
 
         {/* Reassurance Micro-Badges */}

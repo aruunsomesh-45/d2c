@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-import { trackingLinkFor } from "@/lib/tracking/prefill";
+import { depositPaise, PREORDER_DEPOSIT_PERCENT } from "@/lib/checkout/preorder";
 
 const MAGIC_CHECKOUT_SRC = "https://checkout.razorpay.com/v1/magic-checkout.js";
 
@@ -46,6 +46,64 @@ export function RazorpayCheckout() {
   const [message, setMessage] = useState("");
   const [paymentId, setPaymentId] = useState("");
   const [orderName, setOrderName] = useState("");
+  const [discountInput, setDiscountInput] = useState("");
+  const [discount, setDiscount] = useState<{ code: string; totalRupees: number; savingRupees: number } | null>(null);
+  const [discountError, setDiscountError] = useState("");
+  const [checkingDiscount, setCheckingDiscount] = useState(false);
+  const [offers, setOffers] = useState<{ code: string; label: string }[]>([]);
+
+  // Public offers set up in Shopify. Customers tap one to apply it. A failed load just hides the list.
+  useEffect(() => {
+    fetch("/api/offers")
+      .then((r) => (r.ok ? r.json() : { offers: [] }))
+      .then((d) => setOffers(Array.isArray(d.offers) ? d.offers : []))
+      .catch(() => setOffers([]));
+  }, []);
+
+  // Pre-orders: only the deposit is paid now. The server works out the same amount from Shopify's prices.
+  const preorderCart = cart.some((i) => i.preorder);
+  const cartPaise = cart.reduce((sum, i) => sum + Math.round(i.price * 100) * i.quantity, 0);
+  const depositNowPaise = depositPaise(
+    cart.map((i) => ({ unitPaise: Math.round(i.price * 100), quantity: i.quantity, preorder: Boolean(i.preorder) }))
+  );
+  const balanceLaterPaise = cartPaise - depositNowPaise;
+  const rupees = (paise: number) => (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  // Checks the code against the current cart before payment. The code is only used once payment is confirmed.
+  // A tapped offer passes its code in directly; otherwise the typed code is used.
+  const applyDiscount = async (codeToApply?: string) => {
+    const code = (codeToApply ?? discountInput).trim();
+    if (!code) return;
+    setDiscountInput(code);
+    setCheckingDiscount(true);
+    setDiscountError("");
+    try {
+      const res = await fetch("/api/discount/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: cart.map((i) => ({ merchandiseId: i.variantId, quantity: i.quantity })),
+          code,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.valid) {
+        setDiscount(null);
+        setDiscountError(data.error || "This discount code is not valid.");
+        return;
+      }
+      setDiscount({ code: data.code, totalRupees: data.totalPaise / 100, savingRupees: data.savingPaise / 100 });
+    } catch {
+      setDiscountError("Connection problem. Please try again.");
+    } finally {
+      setCheckingDiscount(false);
+    }
+  };
+
+  const removeDiscount = () => {
+    setDiscount(null);
+    setDiscountError("");
+  };
 
   const pay = async () => {
     if (cart.length === 0) return;
@@ -62,6 +120,8 @@ export function RazorpayCheckout() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: cart.map((i) => ({ merchandiseId: i.variantId, quantity: i.quantity })),
+          // Codes cannot be combined with pre-orders, so none is sent for a pre-order cart.
+          discountCode: preorderCart ? "" : discount?.code ?? "",
         }),
       });
       const order = await orderRes.json().catch(() => ({}));
@@ -140,13 +200,115 @@ export function RazorpayCheckout() {
           </p>
         </header>
 
+        {preorderCart ? (
+          <div className="rounded-xl border border-dashed border-[#810100]/50 bg-[#F8F8FB] p-4 text-sm">
+            <p className="font-medium">Promo codes aren&apos;t available on pre-orders.</p>
+            <p className="mt-1 text-xs opacity-70">
+              To use a code, remove the pre-order item from your cart and check out with your other items.
+            </p>
+          </div>
+        ) : (
+        <section aria-label="Promo code" className="rounded-xl border border-[#C9C4B5] bg-[#F8F8FB] p-4 text-sm">
+          {discount ? (
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#810100] text-[#EDEBDD]">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true">
+                    <path d="M3 8.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <div>
+                  <p className="font-medium">
+                    <span className="font-mono">{discount.code}</span> applied
+                  </p>
+                  <p className="text-xs opacity-70">You save ₹{discount.savingRupees.toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} on this order.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={removeDiscount}
+                className="shrink-0 rounded-md px-2 py-1 text-xs uppercase tracking-wider text-[#810100] underline underline-offset-2 hover:text-[#630000]"
+              >
+                Remove
+              </button>
+            </div>
+          ) : (
+            <>
+              <label htmlFor="discount-code" className="block text-sm font-medium">
+                Have a promo code?
+              </label>
+              <div className="mt-2 flex gap-2">
+                <input
+                  id="discount-code"
+                  value={discountInput}
+                  onChange={(e) => setDiscountInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && discountInput.trim() && !checkingDiscount) {
+                      e.preventDefault();
+                      applyDiscount();
+                    }
+                  }}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  placeholder="Enter code"
+                  aria-invalid={Boolean(discountError)}
+                  aria-describedby={discountError ? "discount-error" : undefined}
+                  className="min-h-11 min-w-0 flex-1 rounded-md border border-[#C9C4B5] bg-white px-3 font-mono text-sm uppercase outline-none focus:border-[#810100] focus:ring-1 focus:ring-[#810100]"
+                />
+                <button
+                  type="button"
+                  onClick={() => applyDiscount()}
+                  disabled={checkingDiscount || !discountInput.trim()}
+                  className="min-h-11 shrink-0 rounded-md bg-[#810100] px-5 text-xs font-semibold uppercase tracking-wider text-[#EDEBDD] hover:bg-[#630000] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {checkingDiscount ? "Checking…" : "Apply"}
+                </button>
+              </div>
+              {discountError && (
+                <p id="discount-error" role="alert" className="mt-2 text-xs text-[#810100]">
+                  {discountError}
+                </p>
+              )}
+              {offers.length > 0 && (
+                <div className="mt-4 border-t border-[#C9C4B5] pt-4">
+                  <p className="text-xs uppercase tracking-[0.15em] opacity-70">Offers you can use</p>
+                  <ul className="mt-2 space-y-2">
+                    {offers.map((o) => (
+                      <li key={o.code}>
+                        <button
+                          type="button"
+                          onClick={() => applyDiscount(o.code)}
+                          disabled={checkingDiscount}
+                          aria-label={`Apply code ${o.code}, ${o.label}`}
+                          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md border border-dashed border-[#810100]/60 bg-white px-3 py-2 text-left hover:border-[#810100] hover:bg-[#810100]/5 disabled:opacity-50"
+                        >
+                          <span>
+                            <span className="block font-mono text-sm font-semibold">{o.code}</span>
+                            <span className="block text-xs opacity-70">{o.label}</span>
+                          </span>
+                          <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-[#810100]">Tap to apply</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+        )}
         <button
           type="button"
           onClick={pay}
           disabled={status === "paying"}
           className="w-full rounded-md bg-[#810100] px-8 py-5 font-sans text-sm font-semibold uppercase tracking-[0.15em] text-[#EDEBDD] transition-colors hover:bg-[#630000] disabled:opacity-60"
         >
-          {status === "paying" ? "Opening payment…" : "Pay securely"}
+          {status === "paying"
+            ? "Opening payment…"
+            : preorderCart
+            ? `Pay deposit ₹${rupees(depositNowPaise)} securely`
+            : "Pay securely"}
         </button>
 
         {status === "error" && message && (
@@ -188,14 +350,33 @@ export function RazorpayCheckout() {
             <dt className="opacity-80">Subtotal</dt>
             <dd>₹{subtotal.toLocaleString("en-IN")}</dd>
           </div>
+          {discount && (
+            <div className="flex justify-between">
+              <dt className="opacity-80">Discount ({discount.code})</dt>
+              <dd>−₹{discount.savingRupees.toLocaleString("en-IN")}</dd>
+            </div>
+          )}
           <div className="flex justify-between">
             <dt className="opacity-80">Shipping</dt>
-            <dd className="opacity-70">Confirmed at payment</dd>
+            <dd className="opacity-70">Free express delivery</dd>
           </div>
-          <div className="flex justify-between border-t border-[#C9C4B5] pt-3 text-base font-semibold">
-            <dt>Total</dt>
-            <dd>₹{subtotal.toLocaleString("en-IN")}</dd>
-          </div>
+          {preorderCart ? (
+            <>
+              <div className="flex justify-between border-t border-[#C9C4B5] pt-3 text-base font-semibold">
+                <dt>Due now ({PREORDER_DEPOSIT_PERCENT}% deposit)</dt>
+                <dd>₹{rupees(depositNowPaise)}</dd>
+              </div>
+              <div className="flex justify-between text-sm">
+                <dt className="opacity-80">Balance, before shipping</dt>
+                <dd>₹{rupees(balanceLaterPaise)}</dd>
+              </div>
+            </>
+          ) : (
+            <div className="flex justify-between border-t border-[#C9C4B5] pt-3 text-base font-semibold">
+              <dt>Total</dt>
+              <dd>₹{(discount ? discount.totalRupees : subtotal).toLocaleString("en-IN")}</dd>
+            </div>
+          )}
         </dl>
       </aside>
     </section>
@@ -259,12 +440,9 @@ function PaymentSuccess({ orderName, paymentId }: { orderName: string; paymentId
       <p className="mt-8 opacity-80">
         A confirmation will be sent to your email. Your tracking number will be emailed when your order ships.
       </p>
-      <p className="mt-3 text-xs opacity-70">Keep your order number. You can track the order at any time without an account.</p>
+      <p className="mt-3 text-xs opacity-70">Keep your order number for your records.</p>
 
       <div className="mt-10 flex flex-col items-center gap-6">
-        <Link href={trackingLinkFor(orderName)} className="inline-block border-b border-[#810100] pb-1 text-sm uppercase tracking-widest text-[#810100] hover:text-[#630000]">
-          Track this order
-        </Link>
         <Link href="/" className="inline-block border-b border-[#810100] pb-1 text-sm uppercase tracking-widest text-[#810100] hover:text-[#630000]">
           Back to homepage
         </Link>

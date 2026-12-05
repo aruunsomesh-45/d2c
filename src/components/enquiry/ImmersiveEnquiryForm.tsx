@@ -194,7 +194,7 @@ export function ImmersiveEnquiryForm({ open, onClose }: { open: boolean; onClose
       ) : (
         <form onSubmit={submit} noValidate className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center gap-12 px-6 py-24 md:px-10">
           <header>
-            <p className="text-xs uppercase tracking-[0.2em] opacity-70">Just Mirrors</p>
+            <p className="text-xs uppercase tracking-[0.2em] opacity-70">JUZT MIRRORS</p>
             <h2 className="mt-3 font-serif text-4xl leading-tight md:text-6xl">Tell us what you have in mind.</h2>
           </header>
 

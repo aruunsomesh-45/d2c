@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { Mail, MessageSquare, MapPin } from "lucide-react";
+import { Phone } from "lucide-react";
 import { OneQuestionFlow } from "@/components/contact/OneQuestionFlow";
 import { InstagramIcon } from "@/components/icons/InstagramIcon";
 
@@ -10,7 +10,7 @@ export function ContactSection() {
   return (
     <section id="contact" className="py-14 sm:py-20 lg:py-24 bg-[#EDEBDD] text-[#1B1717] border-b border-[#C9C4B5] scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-start lg:items-center">
           {/* Info Side */}
           <div className="lg:col-span-5 space-y-6 sm:space-y-8">
             <div>
@@ -57,11 +57,15 @@ export function ContactSection() {
             <div className="space-y-4 pt-4 border-t border-[#C9C4B5]">
               <div className="flex items-start gap-3.5">
                 <div className="p-2.5 bg-[#F5F3E9] rounded-xl text-[#810100] border border-[#C9C4B5] shrink-0">
-                  <Mail className="w-5 h-5 text-[#810100]" />
+                  <Phone className="w-5 h-5 text-[#810100]" />
                 </div>
                 <div>
-                  <h3 className="font-sans text-xs uppercase tracking-wider text-[#1B1717] font-semibold">Direct Email</h3>
-                  <p className="text-[#5D5552] text-xs mt-0.5 break-all sm:break-normal font-sans font-normal">juztmirrors@gmail.com</p>
+                  <h3 className="font-sans text-xs uppercase tracking-wider text-[#1B1717] font-semibold">Phone</h3>
+                  <p className="text-[#5D5552] text-xs mt-0.5 font-sans font-normal">
+                    <a href="tel:+919442563731" className="hover:text-[#810100] transition-colors">+91 94425 63731</a>
+                    {" / "}
+                    <a href="tel:+919566685399" className="hover:text-[#810100] transition-colors">+91 95666 85399</a>
+                  </p>
                 </div>
               </div>
 
@@ -91,6 +95,16 @@ export function ContactSection() {
                   </p>
                 </div>
               </a>
+
+              <div className="pt-2">
+                <a
+                  href="/brochure/juztmirrors-brochure.pdf"
+                  download
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#C9C4B5] bg-[#F5F3E9] px-4 py-2.5 text-xs font-sans font-semibold text-[#1B1717] hover:border-[#810100] hover:text-[#810100] transition-colors"
+                >
+                  <span>Download Studio Brochure (PDF)</span>
+                </a>
+              </div>
             </div>
 
             {/* Social & Community Channels */}

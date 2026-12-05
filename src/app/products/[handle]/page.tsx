@@ -4,6 +4,8 @@ import { getEditorialProduct } from "@/lib/products/editorialService";
 import { EditorialGallery } from "@/components/pdp/EditorialGallery";
 import { EditorialBuyBox } from "@/components/pdp/EditorialBuyBox";
 import { CompleteTheLook } from "@/components/pdp/CompleteTheLook";
+import { TestimonialMarquee } from "@/components/ui/testimonial-marquee";
+import { toMarqueeItems } from "@/lib/testimonials/marquee";
 
 interface ProductPageProps {
   params: Promise<{ handle: string }>;
@@ -63,6 +65,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </div>
         </div>
       </div>
+
+      {/* Product Reviews */}
+      <section className="w-full border-t border-[#C9C4B5]/60 bg-[#EDEBDD] py-10 sm:py-14 mt-10" aria-label="Customer reviews">
+        <TestimonialMarquee items={toMarqueeItems([]).slice(0, 5)} variant="default" speed={45} />
+      </section>
 
       {/* Complete The Look: Dynamic 3-Product Grid */}
       <CompleteTheLook products={product.relatedProducts} />

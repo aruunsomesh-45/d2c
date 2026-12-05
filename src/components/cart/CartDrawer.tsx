@@ -1,11 +1,12 @@
 "use client";
 
+import { depositPaise } from "@/lib/checkout/preorder";
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/utils";
-import { X, Plus, Minus, Trash2, ArrowRight, ShieldCheck, Check, ShoppingBag, Loader2 } from "lucide-react";
+import { X, Plus, Minus, Trash2, ArrowRight, ShieldCheck, ShoppingBag, Loader2 } from "lucide-react";
 
 export function CartDrawer() {
   const {
@@ -21,9 +22,9 @@ export function CartDrawer() {
     proceedToCheckout,
   } = useCart();
 
-  const FREE_SHIPPING_THRESHOLD = 2499;
-  const progressPercent = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
-  const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  // Pre-orders: the deposit due now (40% of pre-order lines, the rest in full). Same rule as the server.
+  const depositNowRupees =
+    depositPaise(cart.map((i) => ({ unitPaise: Math.round(i.price * 100), quantity: i.quantity, preorder: Boolean(i.preorder) }))) / 100;
 
   if (!isOpen) return null;
 
@@ -54,27 +55,9 @@ export function CartDrawer() {
             </button>
           </div>
 
-          {/* Free Shipping Progress */}
-          <div className="bg-[#F5F3E9] px-5 py-3 border-b border-[#C9C4B5]/60">
-            <div className="flex items-center justify-between text-xs font-sans font-normal mb-2">
-              {remainingForFreeShipping > 0 ? (
-                <span className="text-[#5D5552]">
-                  Add <strong className="text-[#810100] font-semibold">{formatPrice(remainingForFreeShipping)}</strong> for Free Express Shipping
-                </span>
-              ) : (
-                <span className="text-[#810100] font-medium flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-[#810100]" />
-                  You unlocked Free Express Shipping!
-                </span>
-              )}
-              <span className="text-[#810100] font-semibold">{progressPercent}%</span>
-            </div>
-            <div className="w-full h-1.5 bg-[#C9C4B5]/50 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#810100] rounded-full transition-all duration-500 shadow-xs"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
+          {/* Delivery promise: shipping is free on every order, so no threshold is shown. */}
+          <div className="bg-[#F5F3E9] px-5 py-3 border-b border-[#C9C4B5]/60 text-xs font-sans text-[#810100] font-medium">
+            Free express delivery across India
           </div>
 
           {/* Cart Item List */}
@@ -178,14 +161,18 @@ export function CartDrawer() {
                 </div>
                 <div className="flex justify-between text-[#5D5552]">
                   <span>Delivery</span>
-                  <span className={remainingForFreeShipping === 0 ? "text-[#810100] bg-[#810100]/10 px-2 py-0.5 rounded font-medium border border-[#810100]/20" : "text-[#1B1717]"}>
-                    {remainingForFreeShipping === 0 ? "FREE" : "Calculated at checkout"}
-                  </span>
+                  <span className="text-[#810100] bg-[#810100]/10 px-2 py-0.5 rounded font-medium border border-[#810100]/20">FREE</span>
                 </div>
                 <div className="flex justify-between text-sm font-medium text-[#1B1717] pt-2 border-t border-[#C9C4B5]">
                   <span>Estimated Total</span>
                   <span className="text-[#810100] font-sans font-bold text-base">{formatPrice(subtotal)}</span>
                 </div>
+                {cart.some((i) => i.preorder) && (
+                  <div className="flex justify-between text-[#1B1717] font-semibold">
+                    <span>Pay now (pre-order deposit)</span>
+                    <span>{formatPrice(depositNowRupees)}</span>
+                  </div>
+                )}
               </div>
 
               {/* Security info */}

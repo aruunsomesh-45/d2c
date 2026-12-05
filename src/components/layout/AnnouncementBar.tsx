@@ -11,6 +11,8 @@ export function AnnouncementBar({ isVisible = true }: AnnouncementBarProps) {
     { text: "DESIGNED TO MAKE YOUR SPACE FEEL MORE LIKE YOU", tag: null },
     { text: "FREE EXPRESS DELIVERY ACROSS INDIA", tag: null },
     { text: "100% TRANSIT DAMAGE REPLACEMENT GUARANTEE", tag: "ZERO RISK" },
+    // Public code: enter WELCOME10 at checkout for 10% off (one use per customer).
+    { text: "USE CODE WELCOME10 FOR 10% OFF AT CHECKOUT", tag: "WELCOME10" },
   ];
 
   return (

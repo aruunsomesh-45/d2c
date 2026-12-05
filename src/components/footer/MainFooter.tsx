@@ -3,9 +3,9 @@
 import React from "react";
 import Image from "next/image";
 import { FooterColumns } from "./FooterColumns";
-import { FooterNewsletter } from "./FooterNewsletter";
 import { FooterLegalLinks } from "./FooterLegalLinks";
 import { AnimatedBrandWordmark } from "./AnimatedBrandWordmark";
+import { FooterNewsletter } from "./FooterNewsletter";
 
 export function MainFooter() {
   return (
@@ -34,15 +34,13 @@ export function MainFooter() {
           </p>
         </div>
 
+        {/* 1b. Newsletter and voucher signup */}
+        <FooterNewsletter />
+
         {/* 2. Link Columns */}
         <FooterColumns />
 
-        {/* 3. Subscribe Field */}
-        <div className="border-t border-neutral-800/80 py-4 sm:py-6">
-          <FooterNewsletter />
-        </div>
-
-        {/* 4. Legal Row */}
+        {/* 3. Legal Row */}
         <FooterLegalLinks />
       </div>
 

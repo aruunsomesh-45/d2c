@@ -208,12 +208,6 @@ html:has(.hero-intro) [data-hero-nav] {
   opacity: 0;
 }
 
-@media (max-width: 767px) {
-  .hero-header-img img {
-    object-position: 62% center;
-  }
-}
-
 .hero-header-img img:first-child {
   opacity: 1;
 }

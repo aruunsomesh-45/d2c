@@ -13,11 +13,11 @@ export function LeadCaptureModal() {
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [couponCode, setCouponCode] = useState<string | null>(null);
 
-  // Never open on checkout, cart or tracking pages: the popup covers the Pay button, the tracking form and the map.
+  // Never open on checkout or cart pages: the popup covers the Pay button.
   const pathname = usePathname();
-  const onCheckoutPath =
-    pathname.startsWith("/checkout") || pathname.startsWith("/cart") || pathname.startsWith("/track") || pathname.startsWith("/dev/track-preview");
+  const onCheckoutPath = pathname.startsWith("/checkout") || pathname.startsWith("/cart");
 
   useEffect(() => {
     if (onCheckoutPath) {
@@ -27,9 +27,10 @@ export function LeadCaptureModal() {
     const isDismissed = sessionStorage.getItem("juztmirrors_lead_dismissed");
     if (isDismissed) return;
 
+    // Wait long enough for a first-time visitor to see the page before the offer appears.
     const timer = setTimeout(() => {
       setIsOpen(true);
-    }, 1500);
+    }, 8000);
 
     return () => clearTimeout(timer);
   }, [onCheckoutPath]);
@@ -65,11 +66,12 @@ export function LeadCaptureModal() {
           website: "",
         }),
       });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        setError(body.error || "We could not save your details just now. Please try again.");
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.couponCode) {
+        setError(body.error || "We could not create your voucher just now. Please try again.");
         return;
       }
+      setCouponCode(body.couponCode);
       setSubmitted(true);
     } catch {
       setError("Connection problem. Please try again.");
@@ -79,7 +81,8 @@ export function LeadCaptureModal() {
   };
 
   const handleCopyCode = () => {
-    // No code to copy: the welcome offer is sent by email.
+    if (!couponCode) return;
+    navigator.clipboard?.writeText(couponCode).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
@@ -158,11 +161,11 @@ export function LeadCaptureModal() {
                 id="modal-headline"
                 className="text-xl sm:text-3xl lg:text-4xl font-serif font-normal tracking-tight text-[#1B1717] leading-tight mb-2 sm:mb-3"
               >
-                Unlock 15% Off Your First Mirror
+                Unlock 10% Off Your First Mirror
               </h2>
 
               <p className="text-[#5D5552] text-xs sm:text-sm font-sans font-normal leading-relaxed mb-6">
-                Join our private Collector’s Circle for secret archival releases, bespoke commission invitations, and an immediate 15% voucher applied across our entire catalog.
+                Join our private Collector’s Circle for secret archival releases, bespoke commission invitations, and an immediate 10% voucher for your first order.
               </p>
 
               {/* Form */}
@@ -210,7 +213,7 @@ export function LeadCaptureModal() {
                     <span className="inline-block w-4 h-4 border-2 border-[#EDEBDD]/20 border-t-[#EDEBDD] rounded-full animate-spin" />
                   ) : (
                     <>
-                      <span>CLAIM MY 15% VOUCHER</span>
+                      <span>CLAIM MY 10% VOUCHER</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -242,21 +245,21 @@ export function LeadCaptureModal() {
               </span>
 
               <h3 className="text-2xl sm:text-3xl font-serif font-normal text-[#1B1717] mb-2">
-                Your 15% Voucher is Ready!
+                Your 10% Voucher is Ready!
               </h3>
 
               <p className="text-[#5D5552] text-xs sm:text-sm font-sans font-normal max-w-md mx-auto mb-6">
-                Use the promo code below at checkout to receive flat 15% off your statement mirror order.
+                Enter this code at checkout to take 10% off your first order. It can be used once.
               </p>
 
               {/* Coupon Code Pill */}
               <div className="p-4 bg-[#F5F3E9] border-2 border-dashed border-[#810100]/50 rounded-2xl flex items-center justify-between max-w-sm mx-auto mb-6">
                 <div className="text-left">
                   <span className="text-[9.5px] font-sans uppercase tracking-wider text-[#5D5552] block font-medium">
-                    WELCOME UPDATES
+                    YOUR PROMO CODE
                   </span>
-                  <span className="font-sans text-xl sm:text-2xl font-bold tracking-wider text-[#810100]">
-                    SENT TO YOUR EMAIL
+                  <span className="font-sans text-xl sm:text-2xl font-bold tracking-wider text-[#810100] break-all">
+                    {couponCode}
                   </span>
                 </div>
 

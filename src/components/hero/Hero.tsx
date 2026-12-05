@@ -358,7 +358,7 @@ export function Hero({ images }: { images: string[] }) {
       {/* Preloader: decorative, hidden from assistive tech */}
       <div className="preloader" aria-hidden="true">
         <div className="preloader-header">
-          <p className="preloader-title">JUST MIRRORS</p>
+          <p className="preloader-title">JUZT MIRRORS</p>
           <p className="preloader-title rotating-word">ART</p>
         </div>
         <p className="preloader-counter">0</p>
@@ -369,14 +369,22 @@ export function Hero({ images }: { images: string[] }) {
         </p>
       </div>
 
-      <section className="hero" aria-label="JUST MIRRORS">
+      <section className="hero" aria-label="JUZT MIRRORS">
         {/* The card: one element, moved across the preloader to the bottom-right, then expanded to the hero background. */}
         <div className="hero-header-img" aria-hidden="true">
-          {frames.map((src, i) => (
-            // Plain <img> on purpose: the URLs must match the ones preloaded and decoded before the intro.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={`${i}-${src}`} src={src} alt="" decoding="async" draggable={false} />
-          ))}
+          {frames.map((src, i) =>
+            i === frames.length - 1 ? (
+              <picture key={`${i}-${src}`}>
+                <source media="(max-width: 767px)" srcSet="/images/hero-bg-mobile.jpg" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt="" decoding="async" draggable={false} />
+              </picture>
+            ) : (
+              // Plain <img> on purpose: the URLs must match the ones preloaded and decoded before the intro.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={`${i}-${src}`} src={src} alt="" decoding="async" draggable={false} />
+            )
+          )}
         </div>
 
         <div className="hero-header">

@@ -28,7 +28,7 @@ describe("checkout notes", () => {
   const cart = "gid://shopify/Cart/abc123?key=xyz";
 
   it("round-trips a real cart ID", () => {
-    expect(decodeCheckoutNotes(encodeCheckoutNotes({ cartId: cart }))).toEqual({ cartId: cart });
+    expect(decodeCheckoutNotes(encodeCheckoutNotes({ cartId: cart }))).toEqual({ cartId: cart, discountCode: null });
   });
 
   it("refuses to decode when the notes are missing, empty, or hold a non-cart ID", () => {

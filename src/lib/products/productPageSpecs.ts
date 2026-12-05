@@ -37,7 +37,6 @@ export const PRODUCT_PAGE_SPECS: Record<string, ProductPageSpec> = {
       "Shop The Weeknd Artist Edition 18-inch convex mirror by juztmirrors. Features an After Hours-red rim, XO hearts & cassette details for music lovers.",
     imageAltText:
       "juztmirrors The Weeknd 18 inch convex mirror with After Hours-red rim, XO hearts and cassette artwork",
-    isPriceTba: true,
     shortDescription:
       "XO hearts, cassette tapes, and an After Hours-red rim on an 18-inch wide-angle convex mirror.",
     designStory:
@@ -81,7 +80,6 @@ export const PRODUCT_PAGE_SPECS: Record<string, ProductPageSpec> = {
       "Shop the BTS Artist Edition 18-inch convex mirror at juztmirrors. A purple frame featuring seven-era fandom details for bedrooms & desk setups.",
     imageAltText:
       "juztmirrors BTS 18 inch convex wall mirror with purple frame and seven-era artwork",
-    isPriceTba: true,
     shortDescription:
       "A purple frame with room for seven eras of fandom on an 18-inch convex mirror.",
     designStory:
@@ -125,7 +123,6 @@ export const PRODUCT_PAGE_SPECS: Record<string, ProductPageSpec> = {
       "Shop the Sabrina Carpenter Artist Edition 18-inch convex mirror by juztmirrors. Warm espresso-toned rim with cherries & kiss marks for vanity & bedroom walls.",
     imageAltText:
       "juztmirrors Sabrina Carpenter 18 inch convex mirror with warm rim, cherries and kiss mark graphics",
-    isPriceTba: true,
     shortDescription:
       "Cherries, kiss marks, and a little Espresso around the rim of an 18-inch convex mirror.",
     designStory:

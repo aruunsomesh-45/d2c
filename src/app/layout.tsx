@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "juztmirrors. — Contemporary Sculptural & Pop-Art Acrylic Mirrors",
   description:
-    "Handcrafted shatterproof acrylic mirrors, wide-angle convex selfie lenses, and pop-culture silhouettes. Free express delivery across India with 100% transit damage guarantee.",
+    "Custom acrylic mirrors in India: convex selfie mirrors, bespoke sizes, custom logo mirrors and artist editions. Shatterproof, made to order, free delivery.",
   icons: {
     icon: "/favicon.png",
     shortcut: "/favicon.png",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "juztmirrors. — Contemporary Sculptural Mirrors",
     description:
-      "Handcrafted shatterproof acrylic mirrors, wide-angle convex selfie lenses, and pop-culture silhouettes.",
+      "Custom acrylic mirrors made to order in India: bespoke sizes, vector cuts and custom logos, plus convex lenses and artist-edition designs.",
     type: "website",
     locale: "en_IN",
     siteName: "juztmirrors.",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "juztmirrors. — Contemporary Sculptural Mirrors",
-    description: "Handcrafted shatterproof acrylic mirrors, wide-angle convex selfie lenses, and pop-culture silhouettes.",
+    description: "Custom acrylic mirrors made to order in India: bespoke sizes, vector cuts and custom logos, plus convex lenses and artist-edition designs.",
     images: [DEFAULT_OG_IMAGE.url],
   },
 };
@@ -77,7 +77,7 @@ export default function RootLayout({
             <Navbar />
             <CartDrawer />
             <LeadCaptureModal />
-            <main className="relative bg-[#EDEBDD] text-[#1B1717] flex-1 min-h-screen">{children}</main>
+            <main className="relative z-10 bg-[#EDEBDD] text-[#1B1717] flex-1 min-h-screen">{children}</main>
             <Footer />
           </CartProvider>
         </SmoothScrollProvider>
