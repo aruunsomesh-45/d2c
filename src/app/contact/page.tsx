@@ -1,9 +1,17 @@
 import React from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { Mail, MessageSquare, MapPin } from "lucide-react";
 import { OneQuestionFlow } from "@/components/contact/OneQuestionFlow";
 import { EnquiryLauncher } from "@/components/enquiry/EnquiryLauncher";
 import { InstagramIcon } from "@/components/icons/InstagramIcon";
+
+export const metadata: Metadata = {
+  title: "Contact & Custom Mirror Quotes | juztmirrors.",
+  description:
+    "Request a custom acrylic mirror quote from juztmirrors. Tell us the size, shape and rim colour, and our design team will reply within 24 hours.",
+  alternates: { canonical: "/contact" },
+};
 
 export default function ContactPage() {
   return (

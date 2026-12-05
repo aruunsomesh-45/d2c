@@ -61,6 +61,18 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
   const slidesRef = useRef<(HTMLDivElement | null)[]>([]);
   const slideMediaRef = useRef<(HTMLElement | null)[]>([]);
 
+  // Only the slide in view and its neighbours play. The others are paused and are not downloaded.
+  useEffect(() => {
+    slideMediaRef.current.forEach((media, i) => {
+      if (!(media instanceof HTMLVideoElement)) return;
+      if (Math.abs(i - activeIndex) <= 1) {
+        media.play().catch(() => {});
+      } else {
+        media.pause();
+      }
+    });
+  }, [activeIndex]);
+
   useEffect(() => {
     const el = wrapperRef.current;
     if (!el) return;
@@ -284,23 +296,11 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
               }}
               className="absolute left-0 top-1/2 overflow-hidden will-change-transform"
             >
-              {item.videoUrl ? (
-                <video
-                  src={item.videoUrl}
-                  poster={item.posterUrl}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <img
+              <img
                   src={item.posterUrl}
                   alt={item.title ?? `Slide ${i + 1} thumbnail`}
                   className="h-full w-full object-cover"
                 />
-              )}
               <div className="absolute inset-0 bg-black/60" />
             </div>
           ))}
@@ -330,9 +330,9 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
                     }}
                     src={item.videoUrl}
                     poster={item.posterUrl}
-                    autoPlay
                     loop
                     muted={isMuted || i !== activeIndex}
+                    preload={Math.abs(i - activeIndex) <= 1 ? "auto" : "none"}
                     playsInline
                     className="h-full w-full object-cover will-change-transform"
                   />
@@ -364,23 +364,11 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
               }}
               className="absolute left-0 top-1/2 overflow-hidden will-change-transform"
             >
-              {item.videoUrl ? (
-                <video
-                  src={item.videoUrl}
-                  poster={item.posterUrl}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <img
+              <img
                   src={item.posterUrl}
                   alt={item.title ?? `Slide ${i + 1} upcoming thumbnail`}
                   className="h-full w-full object-cover"
                 />
-              )}
               <div className="absolute inset-0 bg-black/35" />
             </div>
           ))}

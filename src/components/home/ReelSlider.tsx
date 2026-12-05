@@ -194,11 +194,11 @@ export function ReelSlider({ items = DEFAULT_VIDEO_REELS }: { items?: ReelVideoI
                   }}
                   src={item.videoUrl}
                   poster={item.posterUrl}
-                  autoPlay
+                  autoPlay={isCurrent}
                   loop
                   muted={isMuted}
                   playsInline
-                  preload="metadata"
+                  preload={isCurrent ? "auto" : "none"}
                   className="w-full h-full object-cover"
                 />
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getProducts, getCollections } from "@/lib/shopify/products";
 import { collectHeroImages } from "@/lib/heroImages";
 import { getAllActiveTestimonials } from "@/lib/testimonials/testimonialService";
@@ -13,6 +14,10 @@ import { TestimonialMarquee } from "@/components/ui/testimonial-marquee";
 import { toMarqueeItems } from "@/lib/testimonials/marquee";
 
 export const revalidate = 60; // Next.js ISR: Revalidate every 60 seconds
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function HomePage() {
   const [products, collections, testimonials] = await Promise.all([

@@ -95,16 +95,6 @@ export function ContactSection() {
                   </p>
                 </div>
               </a>
-
-              <div className="pt-2">
-                <a
-                  href="/brochure/juztmirrors-brochure.pdf"
-                  download
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#C9C4B5] bg-[#F5F3E9] px-4 py-2.5 text-xs font-sans font-semibold text-[#1B1717] hover:border-[#810100] hover:text-[#810100] transition-colors"
-                >
-                  <span>Download Studio Brochure (PDF)</span>
-                </a>
-              </div>
             </div>
 
             {/* Social & Community Channels */}

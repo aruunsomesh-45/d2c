@@ -58,7 +58,7 @@ describe("POST /api/contact saves the lead to Shopify", () => {
     expect(customer.variables.identifier).toEqual({ email: "test.lead@example.com" });
     expect(customer.variables.input).not.toHaveProperty("emailMarketingConsent");
 
-    expect(shop.calls.find((c) => c.query.includes("tagsAdd"))!.variables.tags).toEqual(["Just Mirrors Lead"]);
+    expect(shop.calls.find((c) => c.query.includes("tagsAdd"))!.variables.tags).toEqual(["JUZT MIRRORS Lead"]);
 
     const enquiry = shop.calls.find((c) => c.query.includes("metaobjectUpsert"))!;
     expect(enquiry.variables.handle).toMatchObject({ type: "just_mirrors_enquiry" });

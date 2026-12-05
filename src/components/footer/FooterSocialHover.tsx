@@ -125,7 +125,7 @@ export function FooterSocialHover() {
             <span>{hoveredName}</span>
           </span>
         ) : (
-          <span className="text-neutral-500 text-[10px]">Hover to view network</span>
+          <span className="text-neutral-400 text-[10px]">Hover to view network</span>
         )}
       </div>
     </div>

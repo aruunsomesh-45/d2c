@@ -33,8 +33,8 @@ const TEXT_AT = EXPAND_AT + EXPAND_DURATION;
 const TEXT_DURATION = 0.45;
 const FORCE_FINISH_MS = 15000;
 
-const FONT_TIMEOUT_MS = 2500;
-const IMAGE_TIMEOUT_MS = 4000;
+const FONT_TIMEOUT_MS = 1500;
+const IMAGE_TIMEOUT_MS = 1500;
 const INTRO_LOCK_CLASS = "hero-intro-running";
 
 /** Set once the intro has completed, so client navigation back to "/" skips it. A full page load replays it. */

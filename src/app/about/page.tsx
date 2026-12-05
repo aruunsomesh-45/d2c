@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "About Us — juztmirrors.",
   description:
     "From the six of us to your little corner of the world. Meet the six friends behind JuztMirrors in Chennai.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { getProducts, getCollections, getCollectionProducts } from "@/lib/shopify/products";
 import { CollectionCatalog } from "@/components/collections/CollectionCatalog";
 import { CollectionHeaderImage } from "@/components/collections/CollectionHeaderImage";
@@ -18,6 +19,26 @@ const FALLBACK_TABS = [
   { handle: "the-custom-edit", label: "Custom Mirrors" },
   { handle: "beverage-silhouettes", label: "Diet Coke" },
 ];
+
+export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
+  const { handle: rawHandle } = await params;
+  const handle = decodeURIComponent(rawHandle || "").trim().toLowerCase().replace(/\s+/g, "-");
+  if (handle === "all") {
+    return {
+      title: "Shop All Acrylic Mirrors | juztmirrors.",
+      description:
+        "Shop every handcrafted shatterproof acrylic mirror from juztmirrors: convex selfie mirrors, artist editions, diet-cola silhouettes and custom-made pieces.",
+      alternates: { canonical: "/collections/all" },
+    };
+  }
+  const collection = await getCollectionProducts(handle);
+  const name = collection.title || "Collection";
+  return {
+    title: `${name} | juztmirrors.`,
+    description: collection.description?.trim() || `Shop ${name} acrylic mirrors from juztmirrors, made to order in India.`,
+    alternates: { canonical: `/collections/${handle}` },
+  };
+}
 
 export default async function CollectionPage({ params }: CollectionPageProps) {
   const { handle: rawHandle } = await params;

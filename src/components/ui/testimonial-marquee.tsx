@@ -144,7 +144,7 @@ const TestimonialCard = React.memo(
     return (
       <div className="relative group flex h-auto w-[350px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#C9C4B5] bg-[#F5F3E9] p-6 transition-colors hover:bg-[#EDEBDD] transform-gpu [backface-visibility:hidden]">
         <div className="relative z-10 flex flex-col gap-4">
-          <div className="flex items-center gap-0.5 text-[#810100]" aria-label={`${item.rating ?? 5} out of 5 stars`}>
+          <div className="flex items-center gap-0.5 text-[#810100]" role="img" aria-label={`${item.rating ?? 5} out of 5 stars`}>
             {Array.from({ length: 5 }).map((_, idx) => (
               <Star
                 key={idx}

@@ -64,7 +64,7 @@ describe("POST /api/enquiry", () => {
     expect(customer.variables.input).not.toHaveProperty("email");
 
     const tags = shop.calls.find((c) => c.query.includes("tagsAdd"))!;
-    expect(tags.variables.tags).toEqual(["Just Mirrors Lead"]);
+    expect(tags.variables.tags).toEqual(["JUZT MIRRORS Lead"]);
 
     const enquiry = shop.calls.find((c) => c.query.includes("metaobjectUpsert"))!;
     expect(enquiry.variables.handle).toEqual({ type: "just_mirrors_enquiry", handle: `enq-${KEY}` });

@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   experimental: {
     agentUpgrade: "security",
   },
@@ -34,6 +35,24 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // Content-Security-Policy in report-only mode: violations appear in the browser console, nothing is blocked yet.
+          // Once the console is clean on checkout and product pages, rename this key to "Content-Security-Policy".
+          {
+            key: "Content-Security-Policy-Report-Only",
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://cdn.shopify.com",
+              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com",
+              "font-src 'self' https://fonts.gstatic.com https://cdn.fontshare.com data:",
+              "img-src 'self' data: blob: https://cdn.shopify.com https://images.unsplash.com https://placehold.co https://*.razorpay.com",
+              "media-src 'self' blob: https://cdn.shopify.com",
+              "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.myshopify.com https://cdn.shopify.com",
+              "frame-src https://api.razorpay.com https://checkout.razorpay.com",
+              "frame-ancestors 'self'",
+              "base-uri 'self'",
+              "form-action 'self' https://api.razorpay.com",
+            ].join("; "),
+          },
         ],
       },
     ];

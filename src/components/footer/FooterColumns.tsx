@@ -104,14 +104,6 @@ export function FooterColumns() {
               <span>Contact Concierge Desk</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
-            <a
-              href="/brochure/juztmirrors-brochure.pdf"
-              download
-              className="inline-flex items-center gap-1.5 text-[#EDEBDD]/85 hover:text-[#FFC928] hover:underline font-medium text-xs transition-colors"
-            >
-              <span>Download Studio Brochure (PDF)</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
           </div>
         </div>
       </div>

@@ -6,6 +6,7 @@ import { EditorialBuyBox } from "@/components/pdp/EditorialBuyBox";
 import { CompleteTheLook } from "@/components/pdp/CompleteTheLook";
 import { TestimonialMarquee } from "@/components/ui/testimonial-marquee";
 import { toMarqueeItems } from "@/lib/testimonials/marquee";
+import { breadcrumbJsonLd, jsonLdText, productJsonLd } from "@/lib/seo/schema";
 
 interface ProductPageProps {
   params: Promise<{ handle: string }>;
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   return {
     title: product.metaTitle || `${product.title} — juztmirrors.`,
     description: product.metaDescription || product.description,
+    alternates: { canonical: `/products/${product.slug}` },
     openGraph: {
       title: product.metaTitle || `${product.title} | Luxury Acrylic Mirror`,
       description: product.metaDescription || product.description,
@@ -52,8 +54,27 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   // Approved product reviews are not connected yet, so this is empty and the section stays hidden.
   const productReviews = toMarqueeItems([]).slice(0, 5);
 
+  const productPath = `/products/${product.slug}`;
+  const productSchema = productJsonLd({
+    title: product.title,
+    description: product.metaDescription || product.description,
+    path: productPath,
+    imageUrl: product.mainImage.url,
+    sku: product.sku,
+    price: product.sellingPrice,
+    currency: product.currency,
+    inStock: product.availability,
+    preorder: product.isPreorder === true,
+  });
+  const breadcrumbSchema = breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Shop", path: "/collections/all" },
+    { name: product.title, path: productPath },
+  ]);
+
   return (
     <div className="w-full bg-[#EDEBDD] text-[#1B1717] min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText([productSchema, breadcrumbSchema]) }} />
       {/* Upper Purchasing Area: Gallery (~58%) & Buy Box (~42%) */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8 lg:pt-10">
         <div className="flex flex-col lg:flex-row items-start gap-8 lg:gap-14">
