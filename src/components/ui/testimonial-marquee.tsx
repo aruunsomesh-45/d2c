@@ -198,6 +198,8 @@ export function TestimonialMarquee({
   const cnContainer = cn(containerClassName, className);
 
   const itemsToDisplay = React.useMemo(() => {
+    // With no items there is nothing to repeat. Looping on an empty list never ends and freezes the page.
+    if (items.length === 0) return [] as Testimonial[];
     let result = [...items];
     // Ensure we have enough items to fill the width for smooth animation
     // 10 items is a safe heuristic for most screen sizes with 350px cards
@@ -206,6 +208,9 @@ export function TestimonialMarquee({
     }
     return result;
   }, [items]);
+
+  // Nothing to show: render no marquee at all instead of an empty strip.
+  if (items.length === 0) return null;
 
   return (
     <React.Fragment>

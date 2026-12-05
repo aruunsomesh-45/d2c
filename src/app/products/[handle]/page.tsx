@@ -49,6 +49,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     notFound();
   }
 
+  // Approved product reviews are not connected yet, so this is empty and the section stays hidden.
+  const productReviews = toMarqueeItems([]).slice(0, 5);
+
   return (
     <div className="w-full bg-[#EDEBDD] text-[#1B1717] min-h-screen">
       {/* Upper Purchasing Area: Gallery (~58%) & Buy Box (~42%) */}
@@ -66,10 +69,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         </div>
       </div>
 
-      {/* Product Reviews */}
-      <section className="w-full border-t border-[#C9C4B5]/60 bg-[#EDEBDD] py-10 sm:py-14 mt-10" aria-label="Customer reviews">
-        <TestimonialMarquee items={toMarqueeItems([]).slice(0, 5)} variant="default" speed={45} />
-      </section>
+      {/* Product Reviews: shown only when approved reviews exist for this product */}
+      {productReviews.length > 0 && (
+        <section className="w-full border-t border-[#C9C4B5]/60 bg-[#EDEBDD] py-10 sm:py-14 mt-10" aria-label="Customer reviews">
+          <TestimonialMarquee items={productReviews} variant="default" speed={45} />
+        </section>
+      )}
 
       {/* Complete The Look: Dynamic 3-Product Grid */}
       <CompleteTheLook products={product.relatedProducts} />
