@@ -92,7 +92,7 @@ export function FooterColumns() {
           <div className="flex items-start gap-2">
             <MapPin className="w-3.5 h-3.5 text-[#FFC928] shrink-0 mt-0.5" />
             <span className="text-[11px] leading-snug">
-              EA Chambers, Express Avenue, 49 &amp; 50 L, Whites Rd, Express Estate, Royapettah, Chennai – 600014, Tamil Nadu, India
+              Laser Craft Unit 4B, Industrial Estate, Bengaluru, India
             </span>
           </div>
 

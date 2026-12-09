@@ -53,13 +53,59 @@ export async function POST(req: Request) {
     // it, the visitor is told so and nothing is saved, so they can try again.
     if (source === "lead-popup") {
       const couponCode = await createWelcomeCoupon();
-      await saveContactLead({ name, email, subject, message, source });
+      const sheetsUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
+    if (sheetsUrl && source !== "lead-popup") {
+      const sheetRes = await fetch(sheetsUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          timestamp: new Date().toISOString(),
+          name,
+          email,
+          subject,
+          message,
+          source,
+        }),
+      });
+      if (!sheetRes.ok) {
+        throw new Error(`Google Sheets webhook returned ${sheetRes.status}`);
+      }
+      return NextResponse.json({
+        success: true,
+        message: "Thank you for contacting us. We will respond shortly.",
+      });
+    }
+
+    await saveContactLead({ name, email, subject, message, source });
       return NextResponse.json({
         success: true,
         couponCode,
         message: "Your 10% welcome voucher is ready.",
       });
     }
+    const sheetsUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
+    if (sheetsUrl && source !== "lead-popup") {
+      const sheetRes = await fetch(sheetsUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          timestamp: new Date().toISOString(),
+          name,
+          email,
+          subject,
+          message,
+          source,
+        }),
+      });
+      if (!sheetRes.ok) {
+        throw new Error(`Google Sheets webhook returned ${sheetRes.status}`);
+      }
+      return NextResponse.json({
+        success: true,
+        message: "Thank you for contacting us. We will respond shortly.",
+      });
+    }
+
     await saveContactLead({ name, email, subject, message, source });
     return NextResponse.json({
       success: true,
