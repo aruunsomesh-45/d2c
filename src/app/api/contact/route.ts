@@ -54,7 +54,12 @@ export async function POST(req: Request) {
 
     let couponCode: string | undefined;
     if (source === "lead-popup") {
-      couponCode = await createWelcomeCoupon();
+      try {
+        couponCode = await createWelcomeCoupon();
+      } catch (couponErr) {
+        console.error("Welcome coupon creation failed, using fallback:", couponErr instanceof Error ? couponErr.message : couponErr);
+        couponCode = process.env.WELCOME_COUPON_CODE || "REFLECT10";
+      }
     }
 
     const sheetRes = await fetch(sheetsUrl, {
