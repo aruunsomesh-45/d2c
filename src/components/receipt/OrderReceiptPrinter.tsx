@@ -86,7 +86,7 @@ export function OrderReceiptPrinter({ invoice }: OrderReceiptPrinterProps) {
                 Optical Acrylic Design Studio
               </p>
               <p className="text-[9.5px] text-[#121316]/60">
-                Laser Craft Unit 4B, Bengaluru, KA - 560001
+                EA Chambers, 7th Floor, Express Avenue Chamber 2 (No. 49/50L), Whites Road, Express Estate, Royapettah, Chennai, Tamil Nadu 600014
               </p>
               <p className="text-[9.5px] text-[#121316]/60">
                 GSTIN: 29AABCJ9821M1Z5

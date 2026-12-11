@@ -93,8 +93,8 @@ export function PolicyContact() {
             <MapPin className="w-4 h-4 text-[#810100] shrink-0 mt-0.5" />
             <div className="min-w-0">
               <div className="font-semibold text-[#1B1717]">Registered Studio</div>
-              <div className="text-[11px] text-[#5D5552] leading-snug">Laser Craft Unit 4B, Industrial Estate</div>
-              <div className="text-[10px] text-[#5D5552] mt-0.5">Bengaluru, Karnataka 560001</div>
+              <div className="text-[11px] text-[#5D5552] leading-snug">EA Chambers, 7th Floor, Express Avenue Chamber 2 (No. 49/50L), Whites Road</div>
+              <div className="text-[10px] text-[#5D5552] mt-0.5">Express Estate, Royapettah, Chennai, Tamil Nadu 600014</div>
             </div>
           </div>
         </div>

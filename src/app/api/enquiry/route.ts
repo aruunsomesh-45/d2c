@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { validateEnquiry } from "@/lib/enquiry/validate";
 import { checkRateLimit } from "@/lib/enquiry/rateLimit";
-import { createEnquiryRecord, upsertLeadCustomer } from "@/lib/enquiry/shopifyLead";
-import { ShopifyAdminError } from "@/lib/shopify/admin";
+import { sendWhatsAppTemplate } from "@/lib/whatsapp/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -49,16 +48,37 @@ export async function POST(req: Request) {
   }
 
   try {
-    const customerId = await upsertLeadCustomer(result.value);
-    const enquiryId = await createEnquiryRecord(result.value, customerId, new Date());
-    return NextResponse.json({ ok: true, enquiryId });
-  } catch (error) {
-    if (error instanceof ShopifyAdminError && error.retryable) {
+    const sheetsUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
+    if (!sheetsUrl) {
       return NextResponse.json(
         { ok: false, error: "We could not save your enquiry just now. Please try again." },
         { status: 503 }
       );
     }
+
+    const sheetRes = await fetch(sheetsUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        timestamp: new Date().toISOString(),
+        name: result.value.name,
+        phone: result.value.phone,
+        email: result.value.email,
+        productPreference: result.value.productPreference,
+        purchaseIntent: result.value.purchaseIntent,
+        source: "enquiry-form",
+      }),
+    });
+    if (!sheetRes.ok) {
+      throw new Error(`Google Sheets webhook returned ${sheetRes.status}`);
+    }
+
+    await sendWhatsAppTemplate({
+      phone: result.value.phone,
+      name: result.value.name,
+    });
+    return NextResponse.json({ ok: true, enquiryId: result.value.idempotencyKey });
+  } catch (error) {
     console.error("Enquiry save failed:", error instanceof Error ? error.message : error);
     return NextResponse.json(
       { ok: false, error: "We could not save your enquiry. Please try again or contact us directly." },

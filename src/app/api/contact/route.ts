@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/enquiry/rateLimit";
-import { saveContactLead } from "@/lib/contact/lead";
-import { ShopifyAdminError } from "@/lib/shopify/admin";
 import { createWelcomeCoupon } from "@/lib/checkout/welcomeCoupon";
+import { sendWhatsAppTemplate } from "@/lib/whatsapp/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +13,7 @@ function clientIp(req: Request): string {
 const SAVE_FAILED = "We could not save your message just now. Please try again, or email us directly.";
 
 /**
- * Saves a contact or custom-mirror lead to Shopify. Success is reported only after Shopify has saved the customer
- * and the enquiry. If Shopify is not configured or unavailable, the visitor is told the message was not saved.
+ * Saves a contact, custom-mirror quote, or welcome popup lead to Google Sheets.
  */
 export async function POST(req: Request) {
   const limit = checkRateLimit(`contact:${clientIp(req)}`);
@@ -49,74 +47,53 @@ export async function POST(req: Request) {
   const source = typeof data.source === "string" && data.source.trim() ? data.source.trim().slice(0, 60) : "website-contact";
 
   try {
-    // The welcome popup gets a real 10% code, shown on screen. The code is created first: if Shopify cannot create
-    // it, the visitor is told so and nothing is saved, so they can try again.
-    if (source === "lead-popup") {
-      const couponCode = await createWelcomeCoupon();
-      const sheetsUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
-    if (sheetsUrl && source !== "lead-popup") {
-      const sheetRes = await fetch(sheetsUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          timestamp: new Date().toISOString(),
-          name,
-          email,
-          subject,
-          message,
-          source,
-        }),
-      });
-      if (!sheetRes.ok) {
-        throw new Error(`Google Sheets webhook returned ${sheetRes.status}`);
-      }
-      return NextResponse.json({
-        success: true,
-        message: "Thank you for contacting us. We will respond shortly.",
-      });
+    const sheetsUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
+    if (!sheetsUrl) {
+      throw new Error("GOOGLE_SHEETS_WEBHOOK_URL is not configured");
     }
 
-    await saveContactLead({ name, email, subject, message, source });
+    let couponCode: string | undefined;
+    if (source === "lead-popup") {
+      couponCode = await createWelcomeCoupon();
+    }
+
+    const sheetRes = await fetch(sheetsUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        timestamp: new Date().toISOString(),
+        name,
+        email,
+        subject,
+        message,
+        source,
+        ...(couponCode ? { couponCode } : {}),
+      }),
+    });
+    if (!sheetRes.ok) {
+      throw new Error(`Google Sheets webhook returned ${sheetRes.status}`);
+    }
+
+    const phoneMatch = message.match(/(?:\+?91[\s-]?)?[6-9]\d{9}/);
+    await sendWhatsAppTemplate({
+      phone: typeof data.phone === "string" ? data.phone : phoneMatch?.[0],
+      name,
+    });
+
+    if (couponCode) {
       return NextResponse.json({
         success: true,
         couponCode,
         message: "Your 10% welcome voucher is ready.",
       });
     }
-    const sheetsUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
-    if (sheetsUrl && source !== "lead-popup") {
-      const sheetRes = await fetch(sheetsUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          timestamp: new Date().toISOString(),
-          name,
-          email,
-          subject,
-          message,
-          source,
-        }),
-      });
-      if (!sheetRes.ok) {
-        throw new Error(`Google Sheets webhook returned ${sheetRes.status}`);
-      }
-      return NextResponse.json({
-        success: true,
-        message: "Thank you for contacting us. We will respond shortly.",
-      });
-    }
 
-    await saveContactLead({ name, email, subject, message, source });
     return NextResponse.json({
       success: true,
-      message: "Thank you for reaching out! Our design concierge will get back to you within 24 hours.",
+      message: "Thank you for contacting us. We will respond shortly.",
     });
-  } catch (error) {
-    if (error instanceof ShopifyAdminError) {
-      console.error("Contact lead not saved (Shopify):", error.message);
-    } else {
-      console.error("Contact lead not saved:", error instanceof Error ? error.message : error);
-    }
+  } catch (err: unknown) {
+    console.error("Contact lead not saved:", err instanceof Error ? err.message : err);
     return NextResponse.json({ error: SAVE_FAILED }, { status: 503 });
   }
 }

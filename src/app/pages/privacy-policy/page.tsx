@@ -155,7 +155,7 @@ export default function PrivacyPolicyPage() {
             <p><strong className="text-[#1B1717]">Company:</strong> JuztMirrors E-Commerce Private Limited</p>
             <p><strong className="text-[#1B1717]">Grievance Officer:</strong> Grievance Redressal Officer, Compliance Department</p>
             <p><strong className="text-[#1B1717]">Email:</strong> <code className="bg-[#F5F3E9] text-[#810100] px-1.5 py-0.5 rounded-xs font-mono">juztmirrors@gmail.com</code></p>
-            <p><strong className="text-[#1B1717]">Address:</strong> Laser Craft Unit 4B, Industrial Estate, Bengaluru, India</p>
+            <p><strong className="text-[#1B1717]">Address:</strong> EA Chambers, 7th Floor, Express Avenue Chamber 2 (No. 49/50L), Whites Road, Express Estate, Royapettah, Chennai, Tamil Nadu 600014</p>
             <p><strong className="text-[#1B1717]">Hours:</strong> Monday to Saturday, 10:00 AM – 7:00 PM IST</p>
             <p><strong className="text-[#1B1717]">Response time:</strong> acknowledgement within <strong className="text-[#810100]">48 hours</strong>, and resolution within <strong className="text-[#810100]">one month</strong>.</p>
           </div>

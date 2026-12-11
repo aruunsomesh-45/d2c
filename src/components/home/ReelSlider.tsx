@@ -49,7 +49,7 @@ export const DEFAULT_VIDEO_REELS: ReelVideoItem[] = [
   {
     id: "reel-4",
     videoUrl: "/videos/reel-4.mp4",
-    posterUrl: "/images/hero-bg.jpg",
+    posterUrl: "/images/editorial-black.jpg",
     title: "Studio Reflection Reel",
     subtitle: "Architectural acrylic mirrors in motion.",
     tag: "STUDIO REEL",
@@ -58,7 +58,7 @@ export const DEFAULT_VIDEO_REELS: ReelVideoItem[] = [
   {
     id: "reel-5",
     videoUrl: "/videos/reel-5.mp4",
-    posterUrl: "/images/hero-bg.jpg",
+    posterUrl: "/images/editorial-red.jpg",
     title: "Studio Showcase Reel",
     subtitle: "Handcrafted acrylic mirrors in your space.",
     tag: "STUDIO REEL",

@@ -329,7 +329,6 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
                       slideMediaRef.current[i] = el;
                     }}
                     src={item.videoUrl}
-                    poster={item.posterUrl}
                     loop
                     muted={isMuted || i !== activeIndex}
                     preload={Math.abs(i - activeIndex) <= 1 ? "auto" : "none"}
