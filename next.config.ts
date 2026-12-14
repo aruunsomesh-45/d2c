@@ -46,7 +46,7 @@ const nextConfig: NextConfig = {
               "font-src 'self' https://fonts.gstatic.com https://cdn.fontshare.com data:",
               "img-src 'self' data: blob: https://cdn.shopify.com https://images.unsplash.com https://placehold.co https://*.razorpay.com",
               "media-src 'self' blob: https://cdn.shopify.com",
-              "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.myshopify.com https://cdn.shopify.com",
+              "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.myshopify.com https://cdn.shopify.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://www.googletagmanager.com",
               "frame-src https://api.razorpay.com https://checkout.razorpay.com",
               "frame-ancestors 'self'",
               "base-uri 'self'",
