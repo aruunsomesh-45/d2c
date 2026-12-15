@@ -1,121 +1,83 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/enquiry/route";
+import { sendWhatsAppTemplate } from "@/lib/whatsapp/notify";
 
-const KEY = "3f2b7c1e-9a4d-4b8e-8f10-2c5d6e7f8a9b";
-const body = (over: Record<string, unknown> = {}) => ({
-  name: "Test Lead",
-  phone: "+919999900001",
-  email: "",
-  productPreference: "custom-mirrors",
-  purchaseIntent: "ready-to-order",
-  idempotencyKey: KEY,
-  website: "",
-  ...over,
-});
+vi.mock("@/lib/whatsapp/notify", () => ({ sendWhatsAppTemplate: vi.fn() }));
+
+const key = "3f2b7c1e-9a4d-4b8e-8f10-2c5d6e7f8a9b";
+const sheetsUrl = "https://sheets.example.test/enquiry-secret";
+const fetchMock = vi.fn<typeof fetch>();
 let ipCounter = 0;
-const req = (b: unknown) =>
-  new Request("http://localhost/api/enquiry", {
+function request(overrides: Record<string, unknown> = {}, ip = `10.0.0.${++ipCounter}`) {
+  return new Request("http://localhost/api/enquiry", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-forwarded-for": `10.0.0.${++ipCounter}` },
-    body: JSON.stringify(b),
+    headers: { "x-forwarded-for": ip },
+    body: JSON.stringify({
+      name: "Test Lead", phone: "+919999900001", email: "", productPreference: "custom-mirrors",
+      purchaseIntent: "ready-to-order", idempotencyKey: key, website: "", ...overrides,
+    }),
   });
-
-/** Fake Shopify: records each mutation and answers like the real API. */
-function fakeShopify(opts: { failMetaobject?: boolean } = {}) {
-  const calls: { query: string; variables: Record<string, unknown> }[] = [];
-  const fn = vi.fn(async (_url: string, init: RequestInit) => {
-    const { query, variables } = JSON.parse(init.body as string);
-    calls.push({ query, variables });
-    if (query.includes("customerSet")) {
-      return Response.json({ data: { customerSet: { customer: { id: "gid://shopify/Customer/1" }, userErrors: [] } } });
-    }
-    if (query.includes("tagsAdd")) {
-      return Response.json({ data: { tagsAdd: { userErrors: [] } } });
-    }
-    if (query.includes("metaobjectUpsert")) {
-      if (opts.failMetaobject) return new Response("busy", { status: 503 });
-      return Response.json({ data: { metaobjectUpsert: { metaobject: { id: "gid://shopify/Metaobject/9", handle: "enq" }, userErrors: [] } } });
-    }
-    return Response.json({ errors: [{ message: "unexpected" }] }, { status: 400 });
-  });
-  return { fn, calls };
 }
 
 beforeEach(() => {
-  process.env.SHOPIFY_ADMIN_ACCESS_TOKEN = "test-token";
-  process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN = "example-test.myshopify.com";
+  vi.resetAllMocks();
+  vi.stubEnv("SHOPIFY_CLIENT_ID", undefined);
+  vi.stubEnv("SHOPIFY_CLIENT_SECRET", undefined);
+  vi.stubEnv("GOOGLE_SHEETS_WEBHOOK_URL", sheetsUrl);
+  vi.stubGlobal("fetch", fetchMock);
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
 });
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
-  delete process.env.SHOPIFY_ADMIN_ACCESS_TOKEN;
+  vi.restoreAllMocks();
 });
 
-describe("POST /api/enquiry", () => {
-  it("saves the customer and a new enquiry, then answers success", async () => {
-    const shop = fakeShopify();
-    vi.stubGlobal("fetch", shop.fn);
-    const res = await POST(req(body()));
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ ok: true, enquiryId: "gid://shopify/Metaobject/9" });
-
-    const customer = shop.calls.find((c) => c.query.includes("customerSet"))!;
-    expect(customer.variables.identifier).toEqual({ phone: "+919999900001" });
-    expect(customer.variables.input).not.toHaveProperty("emailMarketingConsent");
-    expect(customer.variables.input).not.toHaveProperty("email");
-
-    const tags = shop.calls.find((c) => c.query.includes("tagsAdd"))!;
-    expect(tags.variables.tags).toEqual(["JUZT MIRRORS Lead"]);
-
-    const enquiry = shop.calls.find((c) => c.query.includes("metaobjectUpsert"))!;
-    expect(enquiry.variables.handle).toEqual({ type: "just_mirrors_enquiry", handle: `enq-${KEY}` });
-    const fields = (enquiry.variables.metaobject as { fields: { key: string; value: string }[] }).fields;
-    expect(fields.find((f) => f.key === "enquiry_status")?.value).toBe("new");
-    expect(fields.find((f) => f.key === "customer_reference")?.value).toBe("gid://shopify/Customer/1");
+it("saves validated enquiry fields to Sheets and returns the supplied enquiry reference", async () => {
+  const response = await POST(request());
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ ok: true, enquiryId: key });
+  const [url, init] = fetchMock.mock.calls[0];
+  expect(url).toBe(sheetsUrl);
+  expect(init?.method).toBe("POST");
+  expect(JSON.parse(String(init?.body))).toEqual({
+    timestamp: expect.any(String), name: "Test Lead", phone: "+919999900001", email: null,
+    productPreference: "custom-mirrors", purchaseIntent: "ready-to-order", source: "enquiry-form",
   });
+  expect(sendWhatsAppTemplate).toHaveBeenCalledWith({ phone: "+919999900001", name: "Test Lead" });
+});
 
-  it("does not answer success when the enquiry save fails, and says it is safe to retry", async () => {
-    vi.stubGlobal("fetch", fakeShopify({ failMetaobject: true }).fn);
-    const res = await POST(req(body()));
-    expect(res.status).toBe(503);
-    expect((await res.json()).ok).toBe(false);
-  });
+it("fails closed when Sheets credentials are missing", async () => {
+  vi.stubEnv("GOOGLE_SHEETS_WEBHOOK_URL", undefined);
+  const response = await POST(request());
+  expect(response.status).toBe(503);
+  expect(await response.json()).toMatchObject({ ok: false });
+  expect(fetchMock).not.toHaveBeenCalled();
+});
 
-  it("rejects an invalid phone without calling Shopify", async () => {
-    const shop = fakeShopify();
-    vi.stubGlobal("fetch", shop.fn);
-    const res = await POST(req(body({ phone: "12345" })));
-    expect(res.status).toBe(400);
-    expect(shop.fn).not.toHaveBeenCalled();
-  });
+it("maps upstream failures to a generic retry response and skips notification", async () => {
+  fetchMock.mockResolvedValue(new Response(sheetsUrl, { status: 503 }));
+  const response = await POST(request());
+  expect(response.status).toBe(502);
+  const body = await response.json();
+  expect(body.ok).toBe(false);
+  expect(body.error).toMatch(/try again/i);
+  expect(body.error).not.toContain(sheetsUrl);
+  expect(sendWhatsAppTemplate).not.toHaveBeenCalled();
+});
 
-  it("silently accepts a honeypot submission and saves nothing", async () => {
-    const shop = fakeShopify();
-    vi.stubGlobal("fetch", shop.fn);
-    const res = await POST(req(body({ website: "http://bot" })));
-    expect(res.status).toBe(200);
-    expect(shop.fn).not.toHaveBeenCalled();
-  });
+it("rejects an invalid phone and ignores a honeypot before calling Sheets", async () => {
+  expect((await POST(request({ phone: "12345" }))).status).toBe(400);
+  expect(await (await POST(request({ website: "http://bot" }))).json()).toEqual({ ok: true });
+  expect(fetchMock).not.toHaveBeenCalled();
+});
 
-  it("rate limits repeated submissions from one client", async () => {
-    vi.stubGlobal("fetch", fakeShopify().fn);
-    const ip = "10.9.9.9";
-    const make = () =>
-      new Request("http://localhost/api/enquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-forwarded-for": ip },
-        body: JSON.stringify(body({ idempotencyKey: crypto.randomUUID() })),
-      });
-    const statuses: number[] = [];
-    for (let i = 0; i < 7; i++) statuses.push((await POST(make())).status);
-    expect(statuses.slice(0, 5).every((s) => s === 200)).toBe(true);
-    expect(statuses[5]).toBe(429);
-  });
-
-  it("refuses to run without Shopify Admin access", async () => {
-    delete process.env.SHOPIFY_ADMIN_ACCESS_TOKEN;
-    vi.stubGlobal("fetch", fakeShopify().fn);
-    const res = await POST(req(body()));
-    expect(res.status).toBe(502);
-    expect((await res.json()).ok).toBe(false);
-  });
+it("blocks the sixth submission from one client and supplies a retry delay", async () => {
+  for (let i = 0; i < 5; i++) expect((await POST(request({}, "10.9.9.9"))).status).toBe(200);
+  const response = await POST(request({}, "10.9.9.9"));
+  expect(response.status).toBe(429);
+  expect(Number(response.headers.get("retry-after"))).toBeGreaterThan(0);
+  expect(fetchMock).toHaveBeenCalledTimes(5);
+  expect((await POST(request())).status).toBe(200);
 });

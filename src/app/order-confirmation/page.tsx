@@ -1,3 +1,4 @@
+import { verifyInvoiceAccessToken } from "@/lib/invoice/security";
 import { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -27,15 +28,15 @@ export default async function OrderConfirmationPage({ searchParams }: OrderConfi
 
   let invoice: Invoice | null = null;
 
-  if (orderId) {
+  if (orderId && params.token) {
     invoice = await getInvoiceByShopifyOrderId(orderId);
   }
-  if (!invoice && orderNumber) {
+  if (!invoice && orderNumber && params.token) {
     invoice = await getInvoiceByOrderNumber(orderNumber);
   }
 
   // Only the emailed link, carrying the invoice secret token, may show an order. Never show another customer's order.
-  if (invoice && params.token !== invoice.securityToken) invoice = null;
+  if (invoice && (params.token !== invoice.securityToken || !verifyInvoiceAccessToken(params.token, invoice.id).isValid)) invoice = null;
 
   if (!invoice) {
     return (
@@ -139,9 +140,14 @@ export default async function OrderConfirmationPage({ searchParams }: OrderConfi
 
         {/* Fulfillment Pipeline Timeline */}
         <div className="bg-[#F5F3E9] rounded-2xl border border-[#C9C4B5] p-6 sm:p-7 shadow-xs">
-          <h2 className="text-xs uppercase tracking-wider text-[#5D5552] font-semibold mb-6">
-            Production &amp; Delivery Timeline
-          </h2>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs uppercase tracking-wider text-[#5D5552] font-semibold">
+              Production &amp; Delivery Timeline
+            </h2>
+            <Link href="/track" className="text-sm font-semibold text-[#810100] underline">
+              Track shipment
+            </Link>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 sm:gap-2 relative">
             <div className="space-y-1.5 sm:border-t-2 sm:border-[#810100] sm:pt-3">
               <div className="flex items-center gap-2">
@@ -196,6 +202,7 @@ export default async function OrderConfirmationPage({ searchParams }: OrderConfi
                       src={item.imageUrl || "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=400&q=80"}
                       alt={item.title}
                       fill
+                      sizes="56px"
                       className="object-cover"
                     />
                   </div>

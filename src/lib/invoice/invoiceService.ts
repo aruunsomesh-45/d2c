@@ -1,3 +1,5 @@
+import { shopifyStorage } from "./shopifyStorage";
+import { invoiceTransaction } from "./database";
 import { Invoice, InvoiceLineItem, CreditNote, Address } from "@/types/invoice";
 import { JUZTMIRRORS_SELLER_INFO, DEFAULT_MIRROR_HSN, DEFAULT_ACRYLIC_HSN } from "./constants";
 import {
@@ -24,6 +26,10 @@ export interface InvoiceGenerationResult {
 export async function generateInvoiceFromShopifyOrder(
   order: ShopifyAdminOrder
 ): Promise<InvoiceGenerationResult> {
+  return invoiceTransaction(() => generateInvoice(order));
+}
+
+async function generateInvoice(order: ShopifyAdminOrder): Promise<InvoiceGenerationResult> {
   const shopifyOrderId = String(order.id);
 
   // 1. Idempotency check: Return existing invoice if already issued
@@ -133,8 +139,8 @@ export async function generateInvoiceFromShopifyOrder(
   }
 
   // 5. Generate sequential invoice number and unique ID
-  const invoiceNumber = await getNextInvoiceNumber();
-  const invoiceId = `inv_jm_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+  const invoiceNumber = shopifyStorage() ? "JM-" + order.order_number : await getNextInvoiceNumber();
+  const invoiceId = shopifyStorage() ? "inv_jm_" + shopifyOrderId : `inv_jm_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
   // 6. Generate cryptographically signed, expiring access token (30 days validity)
   const { token, expiresAt } = generateInvoiceAccessToken(invoiceId, shopifyOrderId, 30);
@@ -208,6 +214,10 @@ export async function issueCreditNoteForRefund(
   reason: string,
   shopifyRefundId?: string
 ): Promise<CreditNote | null> {
+  return invoiceTransaction(() => issueCredit(invoiceId, refundAmount, reason, shopifyRefundId));
+}
+
+async function issueCredit(invoiceId: string, refundAmount: number, reason: string, shopifyRefundId?: string) {
   if (!(refundAmount > 0)) throw new Error("Refund amount must be positive");
   const invoice = await getInvoiceById(invoiceId);
   if (!invoice) return null;
@@ -225,7 +235,7 @@ export async function issueCreditNoteForRefund(
     throw new Error("Refund exceeds the amount still refundable on this invoice");
   }
 
-  const creditNoteNumber = await getNextCreditNoteNumber();
+  const creditNoteNumber = shopifyStorage() ? "CN-" + (shopifyRefundId || Date.now()) : await getNextCreditNoteNumber();
   const creditNoteId = `cn_${Date.now()}`;
 
   // 18% GST reversal proportion: refundAmount * (0.18 / 1.18)
@@ -249,11 +259,8 @@ export async function issueCreditNoteForRefund(
 }
 
 /**
- * Automated email dispatch stub: Sends invoice access link to verified customer email.
+ * Never log bearer links or customer contact details.
  */
 export function dispatchInvoiceEmail(invoice: Invoice): void {
-  const invoiceUrl = `/invoice/${invoice.id}?token=${invoice.securityToken}`;
-  console.log(
-    `[InvoiceEmail] Dispatched invoice ${invoice.invoiceNumber} to ${invoice.customer.email}. Secure URL: ${invoiceUrl}`
-  );
+  console.log("[Invoice] Generated " + invoice.invoiceNumber + ". Email delivery is not configured.");
 }

@@ -11,6 +11,6 @@ export async function GET() {
   } catch (error) {
     console.error("Offers not loaded:", error instanceof Error ? error.message : error);
     // Checkout still works without the list: customers can type a code.
-    return NextResponse.json({ offers: [] }, { status: 200 });
+    return NextResponse.json({ offers: [] }, { status: 503 });
   }
 }

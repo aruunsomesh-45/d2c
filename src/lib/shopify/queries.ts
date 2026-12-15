@@ -1,6 +1,6 @@
 export const GET_PRODUCTS_QUERY = `
-  query getProducts($first: Int = 20, $sortKey: ProductSortKeys = BEST_SELLING) {
-    products(first: $first, sortKey: $sortKey) {
+  query getProducts($first: Int = 20, $search: String, $sortKey: ProductSortKeys = BEST_SELLING) {
+    products(first: $first, query: $search, sortKey: $sortKey) {
       edges {
         node {
           id

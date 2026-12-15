@@ -377,12 +377,12 @@ export function Hero({ images }: { images: string[] }) {
               <picture key={`${i}-${src}`}>
                 <source media="(max-width: 767px)" srcSet="/images/hero-bg-mobile.jpg" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" decoding="async" draggable={false} />
+                <img src={src} alt="" decoding="async" draggable={false} suppressHydrationWarning />
               </picture>
             ) : (
               // Plain <img> on purpose: the URLs must match the ones preloaded and decoded before the intro.
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={`${i}-${src}`} src={src} alt="" decoding="async" draggable={false} />
+              <img key={`${i}-${src}`} src={src} alt="" decoding="async" draggable={false} suppressHydrationWarning />
             )
           )}
         </div>

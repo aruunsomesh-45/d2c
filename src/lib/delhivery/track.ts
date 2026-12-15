@@ -3,6 +3,7 @@
 // be checked with a real waybill before launch.
 
 export interface TrackingScan {
+  statusCode?: string;
   dateTime: string;
   location: string;
   status: string;

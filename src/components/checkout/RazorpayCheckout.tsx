@@ -30,11 +30,11 @@ function loadMagicCheckout(): Promise<boolean> {
       document.body.appendChild(script);
     }
     script.addEventListener("load", () => resolve(Boolean(window.Razorpay)));
-    script.addEventListener("error", () => resolve(false));
+    script.addEventListener("error", () => { script.remove(); resolve(false); });
   });
 }
 
-type Status = "idle" | "paying" | "paid" | "error";
+type Status = "confirming" | "pending" | "idle" | "paying" | "paid" | "error";
 
 /**
  * One step only: the customer reviews the order and pays. Magic Checkout collects the contact and the delivery
@@ -52,12 +52,19 @@ export function RazorpayCheckout() {
   const [checkingDiscount, setCheckingDiscount] = useState(false);
   const [offers, setOffers] = useState<{ code: string; label: string }[]>([]);
 
-  // Public offers set up in Shopify. Customers tap one to apply it. A failed load just hides the list.
+  const [offersUnavailable, setOffersUnavailable] = useState(false);
   useEffect(() => {
-    fetch("/api/offers")
-      .then((r) => (r.ok ? r.json() : { offers: [] }))
+    const controller = new AbortController();
+    fetch("/api/offers", { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error("Offers unavailable");
+        return r.json();
+      })
       .then((d) => setOffers(Array.isArray(d.offers) ? d.offers : []))
-      .catch(() => setOffers([]));
+      .catch(() => {
+        if (!controller.signal.aborted) setOffersUnavailable(true);
+      });
+    return () => controller.abort();
   }, []);
 
   // Pre-orders: only the deposit is paid now. The server works out the same amount from Shopify's prices.
@@ -127,6 +134,7 @@ export function RazorpayCheckout() {
       const order = await orderRes.json().catch(() => ({}));
       if (!orderRes.ok) throw new Error(order.error || "We could not start your payment. Please try again.");
 
+      let submitted = false;
       const rzp = new window.Razorpay({
         key: order.keyId,
         amount: order.amount,
@@ -136,13 +144,22 @@ export function RazorpayCheckout() {
         description: "Acrylic mirrors",
         one_click_checkout: true,
         theme: { color: "#810100" },
-        modal: { ondismiss: () => setStatus("idle") },
+        modal: { ondismiss: () => { if (!submitted) setStatus("idle"); } },
         handler: async (response: RazorpayResponse) => {
+          if (submitted) return;
+          submitted = true;
+          setStatus("confirming");
           const verifyRes = await fetch("/api/razorpay/verify", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(response),
-          });
+            signal: AbortSignal.timeout(45000),
+          }).catch(() => null);
+          if (!verifyRes) {
+            setStatus("pending");
+            setMessage(`We could not confirm payment ${response.razorpay_payment_id}. Please contact support before paying again.`);
+            return;
+          }
           const result = await verifyRes.json().catch(() => ({}));
           // Success means the Shopify order exists. The server says so only after every check has passed.
           if (verifyRes.ok && result.verified && result.orderName) {
@@ -153,7 +170,7 @@ export function RazorpayCheckout() {
             setOrderName(result.orderName);
             setStatus("paid");
           } else {
-            setStatus("error");
+            setStatus(result.refunded ? "error" : "pending");
             setMessage(
               result.error ||
                 `We could not confirm your payment. Keep your payment reference (${response.razorpay_payment_id}) and contact us.`
@@ -162,11 +179,11 @@ export function RazorpayCheckout() {
         },
       });
       rzp.on("payment.failed", (resp) => {
+        if (submitted) return;
         setStatus("error");
         setMessage(resp.error?.description || "Payment failed. Please try again.");
       });
       rzp.open();
-      setStatus("idle");
     } catch (err) {
       setStatus("error");
       setMessage(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -270,9 +287,14 @@ export function RazorpayCheckout() {
                   {discountError}
                 </p>
               )}
+              {offersUnavailable && (
+                <p role="status" className="mt-2 text-xs opacity-75">
+                  Offers are temporarily unavailable. You can still enter a code above.
+                </p>
+              )}
               {offers.length > 0 && (
                 <div className="mt-4 border-t border-[#C9C4B5] pt-4">
-                  <p className="text-xs uppercase tracking-[0.15em] opacity-70">Offers you can use</p>
+                  <p className="text-xs uppercase tracking-[0.15em] opacity-70">Choose one offer</p>
                   <ul className="mt-2 space-y-2">
                     {offers.map((o) => (
                       <li key={o.code}>
@@ -301,17 +323,17 @@ export function RazorpayCheckout() {
         <button
           type="button"
           onClick={pay}
-          disabled={status === "paying"}
+          disabled={["paying", "confirming", "pending"].includes(status) || checkingDiscount}
           className="w-full rounded-md bg-[#810100] px-8 py-5 font-sans text-sm font-semibold uppercase tracking-[0.15em] text-[#EDEBDD] transition-colors hover:bg-[#630000] disabled:opacity-60"
         >
-          {status === "paying"
+          {status === "pending" ? "Payment needs confirmation" : status === "confirming" ? "Confirming payment..." : status === "paying"
             ? "Opening payment…"
             : preorderCart
             ? `Pay deposit ₹${rupees(depositNowPaise)} securely`
             : "Pay securely"}
         </button>
 
-        {status === "error" && message && (
+        {(status === "error" || status === "pending") && message && (
           <p role="alert" className="text-sm text-[#810100]">
             {message}
           </p>

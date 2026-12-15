@@ -8,6 +8,7 @@ import { ArrowLeft } from "lucide-react";
 
 interface CollectionPageProps {
   params: Promise<{ handle: string }>;
+  searchParams: Promise<{ q?: string | string[] }>;
 }
 
 export const revalidate = 60;
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: CollectionPageProps): Promise
   };
 }
 
-export default async function CollectionPage({ params }: CollectionPageProps) {
+export default async function CollectionPage({ params, searchParams }: CollectionPageProps) {
   const { handle: rawHandle } = await params;
   const decoded = decodeURIComponent(rawHandle || "").trim().toLowerCase();
   const handle = decoded.replace(/\s+/g, "-");
@@ -60,7 +61,14 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
   let collectionImage: { url: string; altText: string | null } | null = null;
 
   if (handle === "all") {
-    filtered = await getProducts(30);
+    const { q } = await searchParams;
+    const term = typeof q === "string" ? q.trim().slice(0, 80) : "";
+    const words = term.match(/[\p{L}\p{N}]+/gu)?.slice(0, 10) ?? [];
+    filtered = await getProducts(30, words.map(word => "title:" + word + "*").join(" AND "));
+    if (words.length) {
+      title = "Results for “" + term + "”";
+      subtitle = filtered.length ? "Select a mirror to see details." : "No matches. Try another search or browse all mirrors.";
+    }
   } else {
     // Products, title, description, and image come straight from Shopify.
     let collection = await getCollectionProducts(handle);

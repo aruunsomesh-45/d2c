@@ -1,108 +1,77 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/contact/route";
+import { createWelcomeCoupon } from "@/lib/checkout/welcomeCoupon";
+import { sendWhatsAppTemplate } from "@/lib/whatsapp/notify";
 
-const body = (over: Record<string, unknown> = {}) => ({
-  name: "Test Lead",
-  email: "test.lead@example.com",
-  subject: "Custom Inquiry: Convex",
-  message: "I'd like a 24-inch convex mirror for my hallway.",
-  source: "custom-quote",
-  website: "",
-  ...over,
-});
+vi.mock("@/lib/checkout/welcomeCoupon", () => ({ createWelcomeCoupon: vi.fn() }));
+vi.mock("@/lib/whatsapp/notify", () => ({ sendWhatsAppTemplate: vi.fn() }));
 
+const sheetsUrl = "https://sheets.example.test/contact-secret";
+const fetchMock = vi.fn<typeof fetch>();
 let ip = 0;
-const req = (b: unknown) =>
-  new Request("http://localhost/api/contact", {
+function request(overrides: Record<string, unknown> = {}) {
+  return new Request("http://localhost/api/contact", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-forwarded-for": `10.1.0.${++ip}` },
-    body: JSON.stringify(b),
-  }) as never;
-
-function fakeShopify(opts: { failEnquiry?: boolean } = {}) {
-  const calls: { query: string; variables: Record<string, unknown> }[] = [];
-  const fn = vi.fn(async (_url: string, init: RequestInit) => {
-    const { query, variables } = JSON.parse(init.body as string);
-    calls.push({ query, variables });
-    if (query.includes("customerSet")) {
-      return Response.json({ data: { customerSet: { customer: { id: "gid://shopify/Customer/5" }, userErrors: [] } } });
-    }
-    if (query.includes("tagsAdd")) return Response.json({ data: { tagsAdd: { userErrors: [] } } });
-    if (query.includes("metaobjectUpsert")) {
-      if (opts.failEnquiry) return new Response("busy", { status: 503 });
-      return Response.json({ data: { metaobjectUpsert: { metaobject: { id: "gid://shopify/Metaobject/77" }, userErrors: [] } } });
-    }
-    return Response.json({ errors: [{ message: "unexpected" }] }, { status: 400 });
+    headers: { "x-forwarded-for": `10.1.0.${++ip}` },
+    body: JSON.stringify({ name: " Test Lead ", email: "TEST@example.com ", message: "Call +919876543210", ...overrides }),
   });
-  return { fn, calls };
 }
 
 beforeEach(() => {
-  process.env.SHOPIFY_ADMIN_ACCESS_TOKEN = "admin-test";
-  process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN = "example-test.myshopify.com";
+  vi.resetAllMocks();
+  vi.stubEnv("SHOPIFY_CLIENT_ID", undefined);
+  vi.stubEnv("SHOPIFY_CLIENT_SECRET", undefined);
+  vi.stubEnv("GOOGLE_SHEETS_WEBHOOK_URL", sheetsUrl);
+  vi.stubGlobal("fetch", fetchMock);
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
 });
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
-  delete process.env.SHOPIFY_ADMIN_ACCESS_TOKEN;
+  vi.restoreAllMocks();
 });
 
-describe("POST /api/contact saves the lead to Shopify", () => {
-  it("creates the customer by email, tags them, and records the enquiry linked to them", async () => {
-    const shop = fakeShopify();
-    vi.stubGlobal("fetch", shop.fn);
-    const res = await POST(req(body()));
-    expect(res.status).toBe(200);
-    expect((await res.json()).success).toBe(true);
-
-    const customer = shop.calls.find((c) => c.query.includes("customerSet"))!;
-    expect(customer.variables.identifier).toEqual({ email: "test.lead@example.com" });
-    expect(customer.variables.input).not.toHaveProperty("emailMarketingConsent");
-
-    expect(shop.calls.find((c) => c.query.includes("tagsAdd"))!.variables.tags).toEqual(["JUZT MIRRORS Lead"]);
-
-    const enquiry = shop.calls.find((c) => c.query.includes("metaobjectUpsert"))!;
-    expect(enquiry.variables.handle).toMatchObject({ type: "just_mirrors_enquiry" });
-    const fields = (enquiry.variables.metaobject as { fields: { key: string; value: string }[] }).fields;
-    const get = (k: string) => fields.find((f) => f.key === k)?.value;
-    expect(get("customer_email")).toBe("test.lead@example.com");
-    expect(get("customer_reference")).toBe("gid://shopify/Customer/5");
-    expect(get("enquiry_subject")).toBe("Custom Inquiry: Convex");
-    expect(get("enquiry_message")).toBe("I'd like a 24-inch convex mirror for my hallway.");
-    expect(get("enquiry_source")).toBe("custom-quote");
-    expect(get("enquiry_status")).toBe("new");
+it("saves normalized contact fields to Sheets before sending a notification", async () => {
+  const response = await POST(request({ source: "custom-quote", subject: "x".repeat(160), message: "m".repeat(2100) }));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ success: true });
+  const [url, init] = fetchMock.mock.calls[0];
+  expect(url).toBe(sheetsUrl);
+  expect(init?.method).toBe("POST");
+  expect(JSON.parse(String(init?.body))).toEqual({
+    timestamp: expect.any(String), name: "Test Lead", email: "test@example.com",
+    subject: "x".repeat(150), message: "m".repeat(2000), source: "custom-quote",
   });
+  expect(fetchMock.mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(sendWhatsAppTemplate).mock.invocationCallOrder[0]);
+});
 
-  it("never reports success when the enquiry cannot be saved, and says so plainly", async () => {
-    vi.stubGlobal("fetch", fakeShopify({ failEnquiry: true }).fn);
-    const res = await POST(req(body()));
-    expect(res.status).toBe(503);
-    const json = await res.json();
-    expect(json.success).toBeUndefined();
-    expect(json.error).toMatch(/could not save/i);
-  });
+it.each([true, false])("persists the welcome code selected for a popup submission (Shopify success: %s)", async (success) => {
+  vi.stubEnv("WELCOME_COUPON_CODE", "FALLBACK10");
+  if (success) vi.mocked(createWelcomeCoupon).mockResolvedValue("WELCOME10-ABCDEFGH");
+  else vi.mocked(createWelcomeCoupon).mockRejectedValue(new Error("Shopify unavailable"));
+  const couponCode = success ? "WELCOME10-ABCDEFGH" : "FALLBACK10";
+  const response = await POST(request({ source: "lead-popup" }));
+  expect(await response.json()).toMatchObject({ success: true, couponCode });
+  expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toMatchObject({ couponCode });
+  expect(sendWhatsAppTemplate).toHaveBeenCalledWith({ phone: "+919876543210", name: "Test Lead" });
+});
 
-  it("does not report success when Shopify is not configured", async () => {
-    delete process.env.SHOPIFY_ADMIN_ACCESS_TOKEN;
-    const shop = fakeShopify();
-    vi.stubGlobal("fetch", shop.fn);
-    const res = await POST(req(body()));
-    expect(res.status).toBe(503);
-    expect(shop.fn).not.toHaveBeenCalled();
-  });
+it.each([true, false])("returns a generic retry response without notifying when Sheets fails (configured: %s)", async (configured) => {
+  if (configured) fetchMock.mockRejectedValue(new Error(sheetsUrl));
+  else vi.stubEnv("GOOGLE_SHEETS_WEBHOOK_URL", undefined);
+  const response = await POST(request());
+  expect(response.status).toBe(503);
+  const json = await response.json();
+  expect(json).not.toHaveProperty("success");
+  expect(json.error).toMatch(/could not save/i);
+  expect(json.error).not.toContain(sheetsUrl);
+  expect(sendWhatsAppTemplate).not.toHaveBeenCalled();
+  expect(fetchMock).toHaveBeenCalledTimes(configured ? 1 : 0);
+});
 
-  it("rejects an invalid email before contacting Shopify", async () => {
-    const shop = fakeShopify();
-    vi.stubGlobal("fetch", shop.fn);
-    const res = await POST(req(body({ email: "not-an-email" })));
-    expect(res.status).toBe(400);
-    expect(shop.fn).not.toHaveBeenCalled();
-  });
-
-  it("silently ignores a honeypot submission", async () => {
-    const shop = fakeShopify();
-    vi.stubGlobal("fetch", shop.fn);
-    const res = await POST(req(body({ website: "http://bot" })));
-    expect(res.status).toBe(200);
-    expect(shop.fn).not.toHaveBeenCalled();
-  });
+it("rejects invalid email and ignores honeypot requests without saving", async () => {
+  expect((await POST(request({ email: "invalid" }))).status).toBe(400);
+  expect(await (await POST(request({ website: "http://bot" }))).json()).toEqual({ success: true });
+  expect(fetchMock).not.toHaveBeenCalled();
 });

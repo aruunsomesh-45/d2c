@@ -1,9 +1,12 @@
+import { withAdminToken } from "../shopify/adminToken";
 /**
  * Server-Side Shopify Admin API Client
  * Used exclusively on server routes for authorized order retrieval and webhook processing.
  */
 
 export interface ShopifyAdminOrder {
+  test?: boolean;
+  note?: string | null;
   id: number | string;
   name: string; // e.g. "#1048"
   order_number: number;
@@ -11,6 +14,7 @@ export interface ShopifyAdminOrder {
   phone?: string;
   financial_status: "paid" | "pending" | "authorized" | "partially_refunded" | "refunded" | "voided";
   fulfillment_status?: string;
+  cancelled_at?: string | null;
   created_at: string;
   processed_at?: string;
   currency: string;
@@ -59,6 +63,10 @@ export interface ShopifyAdminOrder {
     variant_title?: string;
     sku?: string;
     quantity: number;
+    current_quantity?: number;
+    fulfillable_quantity?: number;
+    requires_shipping?: boolean;
+    grams?: number;
     price: string;
     total_discount: string;
     product_id?: number | string;
@@ -81,7 +89,6 @@ export interface ShopifyAdminOrder {
   }>;
 }
 
-const SHOPIFY_ADMIN_TOKEN = process.env.SHOPIFY_ADMIN_ACCESS_TOKEN;
 const SHOPIFY_STORE_DOMAIN =
   process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN || "qwqrk9-d0.myshopify.com";
 const API_VERSION = process.env.NEXT_PUBLIC_SHOPIFY_API_VERSION || "2024-01";
@@ -90,24 +97,18 @@ export async function fetchShopifyAdminOrder(orderId: string | number): Promise<
   const cleanId = String(orderId).replace(/\D/g, "");
   if (!cleanId) return null;
 
-  if (!SHOPIFY_ADMIN_TOKEN) {
-    console.warn(
-      `[ShopifyAdmin] SHOPIFY_ADMIN_ACCESS_TOKEN is not configured. Falling back to local order repository.`
-    );
-    return null;
-  }
-
   const url = `https://${SHOPIFY_STORE_DOMAIN}/admin/api/${API_VERSION}/orders/${cleanId}.json`;
 
   try {
-    const res = await fetch(url, {
+    const res = await withAdminToken(SHOPIFY_STORE_DOMAIN, fetch, token => fetch(url, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        "X-Shopify-Access-Token": SHOPIFY_ADMIN_TOKEN,
+        "X-Shopify-Access-Token": token,
       },
-      next: { revalidate: 0 },
-    });
+      cache: "no-store",
+      redirect: "error",
+    }));
 
     if (!res.ok) {
       console.error(`Shopify Admin API responded with HTTP ${res.status}: ${res.statusText}`);

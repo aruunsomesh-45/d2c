@@ -3,6 +3,7 @@
 // so the page cannot be used to check whether someone else has an order.
 
 import { adminGraphql } from "@/lib/shopify/admin";
+import { isShadowfaxAwb, SHADOWFAX_COMPANY } from "@/lib/shadowfax/track";
 
 export interface OrderShipment {
   awb: string;
@@ -12,7 +13,7 @@ export interface OrderShipment {
 export type OrderLookup =
   | { state: "not_found" }
   | { state: "not_shipped"; orderName: string }
-  | { state: "shipped"; orderName: string; shipments: OrderShipment[] };
+  | { state: "shipped" | "booked"; orderName: string; shipments: OrderShipment[] };
 
 /** "1042" or "#1042" → "1042". Anything else is rejected, so the value is safe to put in a Shopify search query. */
 export function normaliseOrderNumber(raw: string): string | null {
@@ -27,6 +28,7 @@ export function isPlausibleEmail(raw: string): boolean {
 interface OrderNode {
   name: string;
   email: string | null;
+  shadowfaxBooking?: { value: string } | null;
   fulfillments: { trackingInfo: { number: string | null; company: string | null }[] }[];
 }
 
@@ -35,6 +37,7 @@ const ORDER_QUERY = `query TrackingOrder($q: String!) {
     nodes {
       name
       email
+      shadowfaxBooking: metafield(namespace: "shadowfax", key: "booking") { value }
       fulfillments(first: 20) {
         trackingInfo { number company }
       }
@@ -65,6 +68,12 @@ export async function lookupOrderShipments(
     }
   }
 
-  if (shipments.length === 0) return { state: "not_shipped", orderName: order.name };
+  if (shipments.length === 0) {
+    const awb = order.shadowfaxBooking?.value;
+    if (awb && isShadowfaxAwb(awb)) {
+      return { state: "booked", orderName: order.name, shipments: [{ awb, company: SHADOWFAX_COMPANY }] };
+    }
+    return { state: "not_shipped", orderName: order.name };
+  }
   return { state: "shipped", orderName: order.name, shipments };
 }

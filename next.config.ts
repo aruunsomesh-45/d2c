@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1"],
+  transpilePackages: ["pg"],
   reactStrictMode: true,
   poweredByHeader: false,
   experimental: {
@@ -47,7 +49,7 @@ const nextConfig: NextConfig = {
               "img-src 'self' data: blob: https://cdn.shopify.com https://images.unsplash.com https://placehold.co https://*.razorpay.com",
               "media-src 'self' blob: https://cdn.shopify.com",
               "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.myshopify.com https://cdn.shopify.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://www.googletagmanager.com",
-              "frame-src https://api.razorpay.com https://checkout.razorpay.com",
+              "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.openstreetmap.org",
               "frame-ancestors 'self'",
               "base-uri 'self'",
               "form-action 'self' https://api.razorpay.com",

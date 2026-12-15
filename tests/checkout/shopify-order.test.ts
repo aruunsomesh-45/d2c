@@ -14,12 +14,10 @@ const input = {
 };
 
 beforeEach(() => {
-  process.env.SHOPIFY_ADMIN_ACCESS_TOKEN = "admin-test";
   process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN = "example-test.myshopify.com";
 });
 afterEach(() => {
   vi.unstubAllGlobals();
-  delete process.env.SHOPIFY_ADMIN_ACCESS_TOKEN;
 });
 
 describe("createPaidShopifyOrder", () => {
@@ -63,3 +61,9 @@ describe("fulfilPaidPayment with an unreachable gateway", () => {
     expect(createOrder).not.toHaveBeenCalled();
   });
 });
+
+vi.mock("@/lib/shopify/adminToken", async (original) => ({
+  ...await original<typeof import("@/lib/shopify/adminToken")>(),
+  withAdminToken: (_domain: string, _send: unknown, request: (token: string) => Promise<Response>) =>
+    request("admin-test"),
+}));

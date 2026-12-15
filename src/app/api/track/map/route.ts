@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/enquiry/rateLimit";
 import { geocodeLocation } from "@/lib/geo/geocode";
+import { demoMapPoint } from "@/lib/tracking/demo";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,9 @@ export async function GET(req: Request) {
 
   const points = [];
   for (const place of places) {
-    const point = await geocodeLocation(place);
+    const point = process.env.NODE_ENV === "development" && place === demoMapPoint.name
+      ? demoMapPoint
+      : await geocodeLocation(place);
     if (point) points.push(point);
   }
   return NextResponse.json({ points });

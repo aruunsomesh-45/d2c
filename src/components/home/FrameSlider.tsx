@@ -299,7 +299,7 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
               <img
                   src={item.posterUrl}
                   alt={item.title ?? `Slide ${i + 1} thumbnail`}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover" suppressHydrationWarning
                 />
               <div className="absolute inset-0 bg-black/60" />
             </div>
@@ -366,7 +366,7 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
               <img
                   src={item.posterUrl}
                   alt={item.title ?? `Slide ${i + 1} upcoming thumbnail`}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover" suppressHydrationWarning
                 />
               <div className="absolute inset-0 bg-black/35" />
             </div>

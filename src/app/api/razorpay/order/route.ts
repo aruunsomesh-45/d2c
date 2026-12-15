@@ -57,7 +57,10 @@ export async function POST(req: Request) {
     if (!discountCode) {
       return NextResponse.json({ error: "Enter a valid discount code." }, { status: 422 });
     }
-    const applied = await applyCartDiscount(cart.id, discountCode);
+    const applied = await applyCartDiscount(cart.id, discountCode).catch(() => null);
+    if (!applied) {
+      return NextResponse.json({ error: "Could not verify your discount. Please try again." }, { status: 503 });
+    }
     if (!applied.applicable) {
       return NextResponse.json({ error: applied.message }, { status: 422 });
     }
@@ -85,7 +88,7 @@ export async function POST(req: Request) {
   }
 
   // Line items come from Shopify's cart, so the names and prices Razorpay shows are the ones Shopify charges.
-  const shopifyCart = await fetchCartForOrder(cart.id);
+  const shopifyCart = await fetchCartForOrder(cart.id).catch(() => null);
   if (!shopifyCart || shopifyCart.lines.length === 0) {
     return NextResponse.json({ error: "Could not read your cart. Please try again." }, { status: 502 });
   }

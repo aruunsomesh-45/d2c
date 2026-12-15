@@ -157,3 +157,14 @@ describe("POST /api/track/order", () => {
     expect((await post({ orderNumber: "1042", email: "asha@example.com" })).status).toBe(503);
   });
 });
+it("returns only a public status when given an order number alone", async () => {
+  vi.mocked(adminGraphql).mockResolvedValueOnce({ orders: { nodes: [{
+    name: "#1042", displayFulfillmentStatus: "FULFILLED", email: "private@example.com",
+    fulfillments: [{ displayStatus: "OUT_FOR_DELIVERY" }],
+  }] } });
+  const res = await POST(new Request("http://localhost/api/track/order", {
+    method: "POST", body: JSON.stringify({ orderNumber: "1042" }),
+    headers: { "x-forwarded-for": "192.0.2.135" },
+  }));
+  expect(await res.json()).toEqual({ found: true, status: "Out for delivery" });
+});

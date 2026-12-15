@@ -244,7 +244,7 @@ export function LeadCaptureModal() {
                 WELCOME TO THE CIRCLE
               </span>
 
-              <h3 className="text-2xl sm:text-3xl font-serif font-normal text-[#1B1717] mb-2">
+              <h3 id="modal-headline" className="text-2xl sm:text-3xl font-serif font-normal text-[#1B1717] mb-2">
                 Your 10% Voucher is Ready!
               </h3>
 

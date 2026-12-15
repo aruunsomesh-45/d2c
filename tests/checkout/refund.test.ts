@@ -84,6 +84,15 @@ describe("refundPaymentInFull", () => {
     expect(JSON.parse(String(init.body)).amount).toBe(1000);
   });
 
+  it("reuses the same refund request after a dropped response", async () => {
+    const send = vi.fn().mockRejectedValueOnce(new Error("reset")).mockResolvedValueOnce(Response.json({ id:"rfnd_2" }));
+    expect((await refundPaymentInFull(payment, "reason", creds, send)).refunded).toBe(true);
+    const [first, second] = send.mock.calls.map(call => call[1]);
+    expect(first.headers["X-Refund-Idempotency"]).toBe("jm-full-pay_9-1000");
+    expect(second.headers).toEqual(first.headers);
+    expect(second.body).toBe(first.body);
+  });
+
   it("does not refund twice", async () => {
     const f = vi.fn();
     const r = await refundPaymentInFull({ ...payment, amount_refunded: 1000 }, "reason", creds, f as never);

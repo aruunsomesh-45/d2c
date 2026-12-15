@@ -1,12 +1,5 @@
-// Server-only Shopify Admin GraphQL client. The access token is read from the environment and never
-// sent to the browser. Import this module only from server code (route handlers, server components).
-
-export class ShopifyAdminError extends Error {
-  constructor(message: string, public readonly retryable: boolean) {
-    super(message);
-    this.name = "ShopifyAdminError";
-  }
-}
+import { ShopifyAdminError, withAdminToken } from "./adminToken";
+export { ShopifyAdminError };
 
 type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -15,22 +8,24 @@ export async function adminGraphql<T>(
   variables: Record<string, unknown>,
   fetchImpl: FetchLike = fetch
 ): Promise<T> {
-  const token = process.env.SHOPIFY_ADMIN_ACCESS_TOKEN;
   const domain = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
   const version = process.env.NEXT_PUBLIC_SHOPIFY_API_VERSION || "2025-01";
-  if (!token || !domain) {
+  if (!domain) {
     throw new ShopifyAdminError("Shopify Admin access is not configured", false);
   }
 
   let res: Response;
   try {
-    res = await fetchImpl(`https://${domain}/admin/api/${version}/graphql.json`, {
+    res = await withAdminToken(domain, fetchImpl, token => fetchImpl(`https://${domain}/admin/api/${version}/graphql.json`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": token },
       body: JSON.stringify({ query, variables }),
       cache: "no-store",
-    });
-  } catch {
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
+    }));
+  } catch (error) {
+    if (error instanceof ShopifyAdminError) throw error;
     throw new ShopifyAdminError("Could not reach Shopify", true);
   }
 

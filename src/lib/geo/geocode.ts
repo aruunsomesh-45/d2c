@@ -51,6 +51,9 @@ export function candidatesFor(raw: string): string[] {
   const state = raw.match(/\(([^)]+)\)/)?.[1]?.trim();
   const out = [full];
   if (city && state) out.push(`${city}, ${state}, India`);
+  // Shadowfax often provides a city followed by a generic hub label, without a state.
+  const hubCity = !state && raw.trim().match(/^(.+?) +hub$/i)?.[1]?.trim();
+  if (hubCity) out.push(cleanLocationName(hubCity));
   return [...new Set(out.filter((c) => c && c !== "India"))];
 }
 
@@ -63,6 +66,7 @@ async function lookup(name: string, fetchImpl: typeof fetch): Promise<{ lat: num
   const res = await fetchImpl(url.toString(), {
     headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
     cache: "no-store",
+    signal: AbortSignal.timeout(4000),
   });
   if (!res.ok) throw new Error(`Geocoder responded with ${res.status}`);
   const rows = (await res.json()) as { lat: string; lon: string }[];

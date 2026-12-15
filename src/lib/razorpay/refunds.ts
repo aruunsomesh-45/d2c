@@ -23,9 +23,11 @@ export async function refundPaymentInFull(
   if (alreadyRefunded >= payment.amount) return { refunded: true, message: "The payment was already refunded." };
 
   const auth = Buffer.from(`${credentials.keyId}:${credentials.keySecret}`).toString("base64");
-  const res = await fetchImpl(`https://api.razorpay.com/v1/payments/${encodeURIComponent(payment.id)}/refund`, {
+  const request = () => fetchImpl(`https://api.razorpay.com/v1/payments/${encodeURIComponent(payment.id)}/refund`, {
     method: "POST",
-    headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json",
+      "X-Refund-Idempotency": `jm-full-${payment.id}-${payment.amount - alreadyRefunded}` },
+    signal: AbortSignal.timeout(5000),
     body: JSON.stringify({
       amount: payment.amount - alreadyRefunded,
       speed: "normal",
@@ -33,6 +35,9 @@ export async function refundPaymentInFull(
     }),
     cache: "no-store",
   });
+  // Reuse the exact amount, key and body if the first acknowledgement is lost.
+  const first = await request().catch(() => null);
+  const res = !first || first.status >= 500 ? await request() : first;
   const body = (await res.json().catch(() => ({}))) as { id?: string; error?: { description?: string } };
   if (!res.ok || !body.id) {
     return { refunded: false, message: body.error?.description ?? `Refund request failed (${res.status})` };

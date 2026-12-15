@@ -18,18 +18,24 @@ export async function shopifyFetch<T>({
   if (!storefrontAccessToken) {
     throw new Error("NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN is not set");
   }
-  try {
-    const response = await fetch(endpoint, {
+  const request = () => fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "X-Shopify-Storefront-Access-Token": storefrontAccessToken,
       },
       body: JSON.stringify({ query, variables }),
-      next: { revalidate },
+      ...(cache === "no-store" ? {} : { next: { revalidate } }),
       cache,
     });
 
+  try {
+    const response = await request().catch((error) => {
+      // Replay reads and absolute discount replacement only. Never retry additive mutations.
+      const safe = /^\s*(?:query\b|mutation\s+cartDiscountCodesUpdate\b)/.test(query);
+      if (safe && ["ECONNRESET", "UND_ERR_SOCKET"].includes(error?.cause?.code)) return request();
+      throw error;
+    });
     if (!response.ok) {
       throw new Error(`Shopify GraphQL HTTP error: ${response.status} ${response.statusText}`);
     }

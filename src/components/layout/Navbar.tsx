@@ -2,12 +2,14 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import { Search, ShoppingBag, Menu, X, ArrowRight } from "lucide-react";
 import { AnnouncementBar } from "./AnnouncementBar";
 
 export function Navbar() {
+  const router = useRouter();
   const { totalQuantity, openCart } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -53,6 +55,8 @@ export function Navbar() {
     { label: "Home", href: "/" },
     { label: "Shop All", href: "/collections/all" },
     { label: "About Us", href: "/about" },
+    { label: "Blogs", href: "/blogs" },
+    { label: "Your Orders", href: "/orders" },
     { label: "Mounting & FAQs", href: "/#faq" },
     { label: "Contact & Custom", href: "/contact" },
   ];
@@ -60,10 +64,8 @@ export function Navbar() {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSearchOpen(false);
-    const el = document.getElementById("collection");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
+    const term = searchQuery.trim();
+    router.push(term ? "/collections/all?q=" + encodeURIComponent(term) : "/collections/all");
   };
 
   return (
@@ -118,7 +120,7 @@ export function Navbar() {
               {/* 1. Search Icon (Desktop only) */}
               <button
                 onClick={() => setSearchOpen(!searchOpen)}
-                className="hidden md:flex text-[#1B1717] hover:text-[#810100] p-1.5 transition-colors cursor-pointer"
+                className="flex text-[#1B1717] hover:text-[#810100] p-1.5 transition-colors cursor-pointer"
                 aria-label="Search mirror collection"
                 title="Search collection"
               >
@@ -164,6 +166,8 @@ export function Navbar() {
                   autoFocus
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  maxLength={80}
+                  aria-label="Search products"
                   placeholder="Search mirror collection..."
                   className="w-full bg-[#F5F3E9] border border-[#C9C4B5] rounded-full pl-9 pr-10 py-2 text-xs text-[#1B1717] placeholder-[#5D5552] focus:outline-none focus:border-[#810100] focus:ring-1 focus:ring-[#810100]"
                 />

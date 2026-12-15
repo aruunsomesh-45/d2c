@@ -1,0 +1,13 @@
+.env*
+.vercel
+data/invoices
+external
+node_modules
+.next
+test-results
+playwright-report
+.git
+*.log
+*.tsbuildinfo
+postman
+AUDIT

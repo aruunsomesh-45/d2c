@@ -20,14 +20,14 @@ export function rateLimitStoreSize(): number {
   return hits.size;
 }
 
-export function checkRateLimit(ip: string, now: number = Date.now()): { allowed: boolean; retryAfterSec: number } {
+export function checkRateLimit(ip: string, now: number = Date.now(), max = MAX_PER_WINDOW): { allowed: boolean; retryAfterSec: number } {
   pruneExpired(now);
   const entry = hits.get(ip);
   if (!entry || now >= entry.resetAt) {
     hits.set(ip, { count: 1, resetAt: now + WINDOW_MS });
     return { allowed: true, retryAfterSec: 0 };
   }
-  if (entry.count >= MAX_PER_WINDOW) {
+  if (entry.count >= max) {
     return { allowed: false, retryAfterSec: Math.ceil((entry.resetAt - now) / 1000) };
   }
   entry.count += 1;

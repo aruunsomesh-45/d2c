@@ -12,6 +12,8 @@ const PRODUCT_TYPES = [
 ];
 
 export function OneQuestionFlow() {
+  const [ready, setReady] = useState(false);
+  React.useEffect(() => setReady(true), []);
   const [productType, setProductType] = useState(PRODUCT_TYPES[0]);
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -103,7 +105,7 @@ export function OneQuestionFlow() {
   }
 
   return (
-    <form
+    <form aria-busy={!ready}
       onSubmit={handleSubmit}
       className="bg-[#F5F3E9] border border-[#C9C4B5] rounded-2xl p-5 sm:p-7 space-y-5 shadow-xs"
     >
@@ -191,7 +193,7 @@ export function OneQuestionFlow() {
 
       <button
         type="submit"
-        disabled={isSubmitting}
+        disabled={!ready || isSubmitting}
         className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#810100] hover:bg-[#630000] disabled:opacity-60 px-6 py-3 text-xs sm:text-sm font-sans font-semibold uppercase tracking-wider text-[#EDEBDD] transition-colors cursor-pointer"
       >
         <span>{isSubmitting ? "Sending..." : "Request Custom Quote"}</span>

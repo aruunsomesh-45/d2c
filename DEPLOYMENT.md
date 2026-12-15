@@ -14,7 +14,8 @@
 | NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN | Yes | Store domain |
 | NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN | Yes | Public Storefront token (rotate it: it is in git history) |
 | NEXT_PUBLIC_SHOPIFY_API_VERSION | Yes | API version, for example 2025-01 |
-| SHOPIFY_ADMIN_ACCESS_TOKEN | Yes for leads and orders | Server-only Admin token |
+| SHOPIFY_CLIENT_ID | Yes | Server-only Shopify app client ID |
+| SHOPIFY_CLIENT_SECRET | Yes | Server-only Shopify app secret for automatic renewal |
 | SHOPIFY_WEBHOOK_SECRET | Yes | Verifies `orders/paid` webhooks (requests are refused without it) |
 | INVOICE_SECURITY_SECRET | Yes | Signs invoice tokens; at least 32 characters |
 | REVALIDATION_SECRET_TOKEN | Yes | Protects `/api/revalidate` |
@@ -43,3 +44,12 @@ Copy `.env.example` for local development. Never commit `.env*.local`.
 
 ## Rollback
 Redeploy the previous build from the host's dashboard. Shopify data is not changed by a code rollback.
+
+## Shadowfax
+
+1. Set the server-side variables in `.env.example`. Start with a Shadowfax staging token and URL, and a real seller pickup/return address in `SHADOWFAX_PICKUP_ADDRESS`. The address JSON uses `name`, `contact`, `address_line_1`, `city`, and `pincode`, with optional `address_line_2` and `state`. Configure `SHADOWFAX_PACKAGE_WEIGHT_KG` if Shopify's item weights are missing or the packed weight is greater.
+2. Keep the Shopify `orders/paid` subscription pointed at `/api/webhooks/shopify/orders/paid`. The Admin app needs `read_orders`, `write_orders`, `read_merchant_managed_fulfillment_orders`, `write_merchant_managed_fulfillment_orders`, and `write_fulfillments`, plus access to the order's protected shipping data and permission to fulfill and ship orders.
+3. Register the forward callback in Shadowfax 360 at `https://<your-domain>/api/webhooks/shadowfax` using the default callback payload and the custom `Authorization: Bearer <SHADOWFAX_WEBHOOK_SECRET>` header.
+4. Set `SHADOWFAX_AUTO_BOOK=true` on staging, place a paid Razorpay test order, and check that Shopify's `shadowfax.booking` order metafield contains the AWB. Open `/track` using the order number and checkout email, then verify that the first dispatch milestone creates a Shopify fulfillment and later callbacks add delivery events.
+
+Automatic booking covers paid INR Razorpay orders shipped as one parcel from a single Shopify fulfillment location. Orders requiring an e-way bill, custom fulfillment arrangements, and orders already fulfilled elsewhere need manual handling. If `shadowfax.booking` remains `pending`, look up the client order ID `JM-<Shopify numeric order ID>` in Shadowfax 360. If it exists, record the assigned AWB or replay the carrier callback. Clear the pending claim and replay the Shopify webhook only after confirming the carrier never accepted the booking. This avoids duplicate pickups when a carrier response times out.

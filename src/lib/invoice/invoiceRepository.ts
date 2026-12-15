@@ -1,7 +1,8 @@
+import { shopifyStorage, readInvoice, invoiceForNumber, saveInvoice } from "./shopifyStorage";
+import { databaseEnabled, allocateNumber, persistInvoice, persistAudit, queryInvoices } from "./database";
 import fs from "fs/promises";
 import path from "path";
 import { Invoice, CreditNote, AuditLogEntry } from "@/types/invoice";
-import { SAMPLE_INVOICES } from "./sampleData";
 
 const DATA_DIR = path.join(process.cwd(), "data", "invoices");
 const INVOICES_FILE = path.join(DATA_DIR, "invoices.json");
@@ -43,20 +44,14 @@ async function loadInvoices(): Promise<Map<string, Invoice>> {
     for (const inv of parsed) {
       map.set(inv.id, inv);
     }
-  } catch {
-    // File doesn't exist or is invalid: seed with verified sample data
-    for (const inv of SAMPLE_INVOICES) {
-      map.set(inv.id, inv);
-    }
-    try {
-      await fs.writeFile(INVOICES_FILE, JSON.stringify(Array.from(map.values()), null, 2), "utf-8");
-    } catch (saveErr) {
-      console.warn("Could not save initial sample invoices to disk:", saveErr);
-    }
+  } catch (error) {
+    // Only a missing file represents a new store. Preserve unreadable records for recovery.
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  } finally {
+    isInitializing = false;
   }
 
   inMemoryInvoices = map;
-  isInitializing = false;
   return inMemoryInvoices;
 }
 
@@ -69,6 +64,8 @@ async function saveInvoices(invoices: Map<string, Invoice>): Promise<void> {
 }
 
 export async function logAuditEntry(entry: Omit<AuditLogEntry, "timestamp">): Promise<void> {
+  if (shopifyStorage()) return; // Shopify retains the invoice and its credit notes together.
+  if (databaseEnabled()) return persistAudit({ ...entry, timestamp: new Date().toISOString() });
   try {
     await ensureDataDirectory();
     const fullEntry: AuditLogEntry = {
@@ -79,8 +76,8 @@ export async function logAuditEntry(entry: Omit<AuditLogEntry, "timestamp">): Pr
     try {
       const data = await fs.readFile(AUDIT_FILE, "utf-8");
       logs = JSON.parse(data);
-    } catch {
-      logs = [];
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
     logs.push(fullEntry);
     await fs.writeFile(AUDIT_FILE, JSON.stringify(logs, null, 2), "utf-8");
@@ -90,11 +87,15 @@ export async function logAuditEntry(entry: Omit<AuditLogEntry, "timestamp">): Pr
 }
 
 export async function getInvoiceById(id: string): Promise<Invoice | null> {
+  if (shopifyStorage()) return /^inv_jm_\d+$/.test(id) ? readInvoice(id.slice(7)) : null;
+  if (databaseEnabled()) return (await queryInvoices("id", id))[0] ?? null;
   const invoices = await loadInvoices();
   return invoices.get(id) || null;
 }
 
 export async function getInvoiceByNumber(invoiceNumber: string): Promise<Invoice | null> {
+  if (shopifyStorage()) return /^JM-\d+$/.test(invoiceNumber) ? invoiceForNumber(invoiceNumber.slice(3)) : null;
+  if (databaseEnabled()) return (await queryInvoices("number", invoiceNumber.toUpperCase()))[0] ?? null;
   const invoices = await loadInvoices();
   for (const inv of invoices.values()) {
     if (inv.invoiceNumber.toLowerCase() === invoiceNumber.toLowerCase()) {
@@ -105,6 +106,8 @@ export async function getInvoiceByNumber(invoiceNumber: string): Promise<Invoice
 }
 
 export async function getInvoiceByShopifyOrderId(shopifyOrderId: string): Promise<Invoice | null> {
+  if (shopifyStorage()) return readInvoice(shopifyOrderId.replace(/^gid:\/\/shopify\/Order\//, ""));
+  if (databaseEnabled()) return (await queryInvoices("order_id", shopifyOrderId))[0] ?? null;
   const invoices = await loadInvoices();
   for (const inv of invoices.values()) {
     if (inv.shopifyOrderId === shopifyOrderId) {
@@ -115,6 +118,8 @@ export async function getInvoiceByShopifyOrderId(shopifyOrderId: string): Promis
 }
 
 export async function getInvoiceByOrderNumber(orderNumber: string): Promise<Invoice | null> {
+  if (shopifyStorage()) return invoiceForNumber(orderNumber);
+  if (databaseEnabled()) return (await queryInvoices("order_number", orderNumber.replace(/^#/, "").trim()))[0] ?? null;
   const clean = orderNumber.replace(/^#/, "").trim();
   const invoices = await loadInvoices();
   for (const inv of invoices.values()) {
@@ -127,6 +132,8 @@ export async function getInvoiceByOrderNumber(orderNumber: string): Promise<Invo
 }
 
 export async function getAllInvoices(): Promise<Invoice[]> {
+  if (shopifyStorage()) throw new Error("Use an individual Shopify order lookup");
+  if (databaseEnabled()) return queryInvoices();
   const invoices = await loadInvoices();
   return Array.from(invoices.values()).sort(
     (a, b) => new Date(b.issueDate).getTime() - new Date(a.issueDate).getTime()
@@ -137,9 +144,13 @@ export async function getAllInvoices(): Promise<Invoice[]> {
  * Persist a new invoice with atomic sequential numbering.
  */
 export async function saveNewInvoice(invoice: Invoice): Promise<Invoice> {
-  const invoices = await loadInvoices();
-  invoices.set(invoice.id, invoice);
-  await saveInvoices(invoices);
+  if (shopifyStorage()) await saveInvoice(invoice);
+  else if (databaseEnabled()) await persistInvoice(invoice);
+  else {
+    const invoices = await loadInvoices();
+    await saveInvoices(new Map(invoices).set(invoice.id, invoice));
+    invoices.set(invoice.id, invoice);
+  }
 
   await logAuditEntry({
     action: "INVOICE_GENERATED",
@@ -159,11 +170,13 @@ export async function attachCreditNoteToInvoice(
   invoiceId: string,
   creditNote: CreditNote
 ): Promise<Invoice | null> {
-  const invoices = await loadInvoices();
-  const invoice = invoices.get(invoiceId);
+  const current = await getInvoiceById(invoiceId);
+  const invoice = shopifyStorage() ? current : structuredClone(current);
   if (!invoice) return null;
 
   const existingNotes = invoice.creditNotes || [];
+  if (creditNote.shopifyRefundId && existingNotes.some(n => n.shopifyRefundId === creditNote.shopifyRefundId)) return invoice;
+  if (shopifyStorage() && creditNote.refundAmount > invoice.pricing.amountPaid) throw new Error("Refund exceeds remaining balance");
   invoice.creditNotes = [...existingNotes, creditNote];
 
   // Adjust financial status and captured amount paid
@@ -176,8 +189,13 @@ export async function attachCreditNoteToInvoice(
     invoice.pricing.amountPaid === 0 ? "refunded" : "partially_refunded";
   invoice.updatedAt = new Date().toISOString();
 
-  invoices.set(invoice.id, invoice);
-  await saveInvoices(invoices);
+  if (shopifyStorage()) await saveInvoice(invoice);
+  else if (databaseEnabled()) await persistInvoice(invoice);
+  else {
+    const invoices = await loadInvoices();
+    await saveInvoices(new Map(invoices).set(invoice.id, invoice));
+    invoices.set(invoice.id, invoice);
+  }
 
   await logAuditEntry({
     action: "CREDIT_NOTE_ISSUED",
@@ -194,10 +212,11 @@ export async function attachCreditNoteToInvoice(
  * Sequential Invoice Number generator: JM-YYYY-XXXXXX
  */
 export async function getNextInvoiceNumber(): Promise<string> {
-  const invoices = await loadInvoices();
   const year = new Date().getFullYear();
   const prefix = `JM-${year}-`;
 
+  if (databaseEnabled()) return allocateNumber(prefix, 1001, 6);
+  const invoices = await loadInvoices();
   let maxSeq = 1000;
   for (const inv of invoices.values()) {
     if (inv.invoiceNumber.startsWith(prefix)) {
@@ -216,10 +235,11 @@ export async function getNextInvoiceNumber(): Promise<string> {
  * Sequential Credit Note Number generator: CN-YYYY-XXXX
  */
 export async function getNextCreditNoteNumber(): Promise<string> {
-  const invoices = await loadInvoices();
   const year = new Date().getFullYear();
   const prefix = `CN-${year}-`;
 
+  if (databaseEnabled()) return allocateNumber(prefix, 1, 4);
+  const invoices = await loadInvoices();
   let maxSeq = 0;
   for (const inv of invoices.values()) {
     if (inv.creditNotes) {

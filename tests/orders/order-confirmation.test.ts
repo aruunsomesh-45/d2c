@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { generateInvoiceAccessToken } from "@/lib/invoice/security";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const invoice = {
@@ -28,13 +29,16 @@ const render = async (params: Record<string, string>) => {
   return renderToStaticMarkup(el as React.ReactElement);
 };
 
+afterEach(() => vi.unstubAllEnvs());
 beforeEach(() => {
+  vi.stubEnv("INVOICE_SECURITY_SECRET","fixture".repeat(8));
+  invoice.securityToken = generateInvoiceAccessToken(invoice.id,"1",1).token;
   vi.mocked(getAllInvoices).mockClear();
 });
 
 describe("order confirmation page: only the emailed link shows an order", () => {
   it("shows an order when the correct secret token is present", async () => {
-    const html = await render({ order_id: "gid://shopify/Order/1", token: "secret-token-abc" });
+    const html = await render({ order_id: "gid://shopify/Order/1", token: invoice.securityToken });
     expect(html).toContain("#1042");
     expect(html).not.toContain("No Order Information Found");
   });

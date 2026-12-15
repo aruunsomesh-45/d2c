@@ -1,8 +1,11 @@
+import { syncPaidOrder } from "@/lib/invoice/paidOrderSheet";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyShopifyWebhookHmac } from "@/lib/invoice/security";
 import { generateInvoiceFromShopifyOrder, issueCreditNoteForRefund } from "@/lib/invoice/invoiceService";
 import { getInvoiceByShopifyOrderId } from "@/lib/invoice/invoiceRepository";
 import { fetchShopifyAdminOrder, ShopifyAdminOrder } from "@/lib/invoice/shopifyAdmin";
+import { bookShopifyShipment } from "@/lib/shadowfax/booking";
+import { shadowfaxConfigured } from "@/lib/shadowfax/track";
 
 export async function POST(req: NextRequest) {
   try {
@@ -11,16 +14,23 @@ export async function POST(req: NextRequest) {
     const topic = req.headers.get("x-shopify-topic") || "orders/paid";
 
     // 1. Signature Verification. Fail closed: without a configured secret nothing can be verified, so nothing is processed.
-    if (!process.env.SHOPIFY_WEBHOOK_SECRET) {
+    const secret = process.env.SHOPIFY_WEBHOOK_SECRET || process.env.SHOPIFY_CLIENT_SECRET;
+    if (!secret) {
       console.error("[Webhook] SHOPIFY_WEBHOOK_SECRET is not configured. Rejecting webhook.");
       return NextResponse.json({ error: "Webhook not configured" }, { status: 503 });
     }
-    if (!verifyShopifyWebhookHmac(rawBody, hmacHeader)) {
+    if (!verifyShopifyWebhookHmac(rawBody, hmacHeader, secret) &&
+        !(process.env.SHOPIFY_CLIENT_SECRET && verifyShopifyWebhookHmac(rawBody, hmacHeader, process.env.SHOPIFY_CLIENT_SECRET))) {
       console.warn("[Webhook] Invalid HMAC signature detected from caller.");
       return NextResponse.json({ error: "Invalid HMAC signature" }, { status: 401 });
     }
 
+    const shop = req.headers.get("x-shopify-shop-domain");
+    if (shop && process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN && shop !== process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN) {
+      return NextResponse.json({ error: "Unexpected store" }, { status: 403 });
+    }
     const payload = JSON.parse(rawBody);
+    if (payload.test === true) return NextResponse.json({ action: "test_ignored" });
 
     // 2. Handle Refund Events (Credit Note creation)
     if (topic === "refunds/create" || payload.refund_line_items) {
@@ -36,6 +46,7 @@ export async function POST(req: NextRequest) {
       try {
         creditNote = await issueCreditNoteForRefund(existing.id, refundAmount, reason, String(payload.id));
       } catch (error) {
+        if (!(error instanceof Error) || !/^Refund (exceeds|amount must)/.test(error.message)) throw error;
         // A refund that cannot be credited (for example, larger than the invoice balance) needs a person. Do not retry it.
         console.error("Credit note not issued:", error instanceof Error ? error.message : error);
         return NextResponse.json({ received: true, action: "credit_note_not_issued" }, { status: 200 });
@@ -73,6 +84,19 @@ export async function POST(req: NextRequest) {
     // 4. Generate or retrieve invoice idempotently
     const { invoice, isExisting } = await generateInvoiceFromShopifyOrder(order);
 
+    const [sheet, booking] = await Promise.allSettled([
+      syncPaidOrder(order),
+      (async () => {
+        if (process.env.SHADOWFAX_AUTO_BOOK !== "true" || !["orders/paid", "orders/create"].includes(topic)) return;
+        if (!shadowfaxConfigured()) throw new Error("Missing carrier configuration");
+        await bookShopifyShipment(order);
+      })(),
+    ]);
+    if (sheet.status === "rejected" || booking.status === "rejected") {
+      console.error("Order delivery incomplete", order.id, sheet.status, booking.status);
+      return NextResponse.json({ error: "Order synchronization incomplete" }, { status: 503 });
+    }
+
     return NextResponse.json({
       success: true,
       action: isExisting ? "idempotent_cached" : "invoice_generated",
@@ -80,10 +104,10 @@ export async function POST(req: NextRequest) {
       invoiceNumber: invoice.invoiceNumber,
       financialStatus: invoice.financialStatus,
     });
-  } catch (error) {
-    console.error("[Webhook Error] /api/webhooks/shopify/orders/paid failed:", error);
+  } catch {
+    console.error("Shopify webhook processing failed");
     return NextResponse.json(
-      { error: "Webhook processing error", details: (error as Error).message },
+      { error: "Webhook processing error" },
       { status: 500 }
     );
   }

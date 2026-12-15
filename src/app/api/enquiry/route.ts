@@ -1,3 +1,5 @@
+import { deliverLead } from "@/lib/contact/delivery";
+import { upsertLeadCustomer, createEnquiryRecord } from "@/lib/enquiry/shopifyLead";
 import { NextResponse } from "next/server";
 import { validateEnquiry } from "@/lib/enquiry/validate";
 import { checkRateLimit } from "@/lib/enquiry/rateLimit";
@@ -10,10 +12,6 @@ function clientIp(req: Request): string {
   return forwarded?.split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
 }
 
-/**
- * Saves an enquiry to Shopify: the customer (found or created by phone) and a new enquiry record linked to them.
- * Responds with success only after Shopify has confirmed both. Retrying the same submission is safe.
- */
 export async function POST(req: Request) {
   const limit = checkRateLimit(clientIp(req));
   if (!limit.allowed) {
@@ -48,35 +46,29 @@ export async function POST(req: Request) {
   }
 
   try {
-    const sheetsUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
-    if (!sheetsUrl) {
+
+    const submitted = new Date();
+    const lead = result.value;
+    const delivery = await deliverLead({
+      timestamp: submitted.toISOString(),
+      name: lead.name, phone: lead.phone, email: lead.email,
+      productPreference: lead.productPreference, purchaseIntent: lead.purchaseIntent,
+      source: "enquiry-form",
+    }, async () => {
+      const customerId = await upsertLeadCustomer(lead);
+      return createEnquiryRecord(lead, customerId, submitted);
+    });
+    if (!delivery.sheets && !delivery.shopify) {
       return NextResponse.json(
-        { ok: false, error: "We could not save your enquiry just now. Please try again." },
-        { status: 503 }
+        { ok: false, error: "We could not save your enquiry. Please try again." },
+        { status: process.env.GOOGLE_SHEETS_WEBHOOK_URL ? 502 : 503 }
       );
     }
 
-    const sheetRes = await fetch(sheetsUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        timestamp: new Date().toISOString(),
-        name: result.value.name,
-        phone: result.value.phone,
-        email: result.value.email,
-        productPreference: result.value.productPreference,
-        purchaseIntent: result.value.purchaseIntent,
-        source: "enquiry-form",
-      }),
-    });
-    if (!sheetRes.ok) {
-      throw new Error(`Google Sheets webhook returned ${sheetRes.status}`);
-    }
-
-    await sendWhatsAppTemplate({
+    await Promise.resolve(sendWhatsAppTemplate({
       phone: result.value.phone,
       name: result.value.name,
-    });
+    })).catch(() => console.error("Lead notification failed"));
     return NextResponse.json({ ok: true, enquiryId: result.value.idempotencyKey });
   } catch (error) {
     console.error("Enquiry save failed:", error instanceof Error ? error.message : error);

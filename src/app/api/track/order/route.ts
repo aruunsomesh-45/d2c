@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/enquiry/rateLimit";
-import { DelhiveryError, trackShipment } from "@/lib/delhivery/track";
-import { ShopifyAdminError } from "@/lib/shopify/admin";
+import { DelhiveryError } from "@/lib/delhivery/track";
+import { ShadowfaxError } from "@/lib/shadowfax/track";
+import { trackCarrierShipment } from "@/lib/tracking/carrier";
+import { adminGraphql, ShopifyAdminError } from "@/lib/shopify/admin";
 import { isPlausibleEmail, lookupOrderShipments, normaliseOrderNumber } from "@/lib/tracking/orderTracking";
 
 export const dynamic = "force-dynamic";
@@ -11,10 +13,7 @@ function clientIp(req: Request): string {
   return forwarded?.split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
 }
 
-/**
- * Tracking for a customer's order, identified by order number and the email used at checkout.
- * Responses never include the customer's details: only the status, the tracking number and the scan history.
- */
+// Number-only requests expose a limited status. Detailed lookups still require the matching email.
 export async function POST(req: Request) {
   const limit = checkRateLimit(`track-order:${clientIp(req)}`, Date.now());
   if (!limit.allowed) {
@@ -31,12 +30,29 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  const orderNumber = typeof body.orderNumber === "string" ? normaliseOrderNumber(body.orderNumber) : null;
-  const email = typeof body.email === "string" ? body.email : "";
+  const orderNumber = typeof body?.orderNumber === "string" ? normaliseOrderNumber(body.orderNumber) : null;
+  const email = typeof body?.email === "string" ? body.email : "";
   if (!orderNumber) return NextResponse.json({ error: "Enter the order number from your confirmation." }, { status: 400 });
-  if (!isPlausibleEmail(email)) return NextResponse.json({ error: "Enter the email you used at checkout." }, { status: 400 });
+  if (body.email !== undefined && !isPlausibleEmail(email)) return NextResponse.json({ error: "Enter the email you used at checkout." }, { status: 400 });
 
   try {
+    if (body.email === undefined) {
+      const data = await adminGraphql<{ orders: { nodes: {
+        name: string; cancelledAt: string | null; displayFulfillmentStatus: string;
+        fulfillments: { displayStatus: string | null }[];
+      }[] } }>(`query OrderStatus($q: String!) {
+        orders(first: 5, query: $q) {
+          nodes { name cancelledAt displayFulfillmentStatus fulfillments(first: 1) { displayStatus } }
+        }
+      }`, { q: "name:" + orderNumber });
+      const order = data.orders.nodes.find(o => normaliseOrderNumber(o.name) === orderNumber);
+      if (!order) return NextResponse.json({ error: "Check your order number and try again." }, { status: 404 });
+      const state = order.displayFulfillmentStatus;
+      const label = order.cancelledAt ? "CANCELLED" : state === "UNFULFILLED" ? "ORDER_RECEIVED"
+        : state === "FULFILLED" ? order.fulfillments[0]?.displayStatus || state : state;
+      const status = label[0] + label.slice(1).toLowerCase().replaceAll("_", " ");
+      return NextResponse.json({ found: true, status }, { headers: { "Cache-Control": "no-store" } });
+    }
     const lookup = await lookupOrderShipments(orderNumber, email);
     if (lookup.state === "not_found") {
       return NextResponse.json(
@@ -56,26 +72,27 @@ export async function POST(req: Request) {
 
     // Track the first parcel. Multi-parcel orders are listed so the customer can see the others' numbers.
     const primary = lookup.shipments[0];
-    const result = await trackShipment(primary.awb);
+    const result = await trackCarrierShipment(primary.awb, primary.company);
     return NextResponse.json({
       found: true,
-      shipped: true,
+      shipped: lookup.state === "shipped",
       orderName: lookup.orderName,
       awb: primary.awb,
-      company: primary.company,
+      company: result.company || primary.company,
       otherAwbs: lookup.shipments.slice(1).map((s) => s.awb),
       trackingFound: result.found,
       status: result.status,
       statusDateTime: result.statusDateTime,
       location: result.location,
       scans: result.scans,
+      ...(result.company && { statusCode: result.statusCode, estimatedDelivery: result.estimatedDelivery }),
       updatedAt: new Date().toISOString(),
     });
   } catch (error) {
     if (error instanceof ShopifyAdminError) {
       return NextResponse.json({ error: "Order lookup is unavailable right now. Please try again shortly." }, { status: error.retryable ? 503 : 502 });
     }
-    if (error instanceof DelhiveryError) {
+    if (error instanceof DelhiveryError || error instanceof ShadowfaxError) {
       return NextResponse.json({ error: error.message }, { status: error.retryable ? 503 : 502 });
     }
     console.error("Order tracking failed:", error instanceof Error ? error.message : error);

@@ -1,3 +1,5 @@
+import { deliverLead } from "@/lib/contact/delivery";
+import { saveContactLead } from "@/lib/contact/lead";
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/enquiry/rateLimit";
 import { createWelcomeCoupon } from "@/lib/checkout/welcomeCoupon";
@@ -12,9 +14,6 @@ function clientIp(req: Request): string {
 
 const SAVE_FAILED = "We could not save your message just now. Please try again, or email us directly.";
 
-/**
- * Saves a contact, custom-mirror quote, or welcome popup lead to Google Sheets.
- */
 export async function POST(req: Request) {
   const limit = checkRateLimit(`contact:${clientIp(req)}`);
   if (!limit.allowed) {
@@ -47,10 +46,6 @@ export async function POST(req: Request) {
   const source = typeof data.source === "string" && data.source.trim() ? data.source.trim().slice(0, 60) : "website-contact";
 
   try {
-    const sheetsUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
-    if (!sheetsUrl) {
-      throw new Error("GOOGLE_SHEETS_WEBHOOK_URL is not configured");
-    }
 
     let couponCode: string | undefined;
     if (source === "lead-popup") {
@@ -62,28 +57,22 @@ export async function POST(req: Request) {
       }
     }
 
-    const sheetRes = await fetch(sheetsUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        timestamp: new Date().toISOString(),
-        name,
-        email,
-        subject,
-        message,
-        source,
-        ...(couponCode ? { couponCode } : {}),
-      }),
-    });
-    if (!sheetRes.ok) {
-      throw new Error(`Google Sheets webhook returned ${sheetRes.status}`);
+    const lead = { name, email, subject, message, source };
+    const phone = typeof data.phone === "string" ? data.phone.trim().slice(0, 24) : "";
+    const delivery = await deliverLead({
+      timestamp: new Date().toISOString(), ...lead,
+      ...(phone ? { phone } : {}),
+      ...(couponCode ? { couponCode } : {}),
+    }, () => saveContactLead(lead));
+    if (!delivery.sheets && !delivery.shopify) {
+      return NextResponse.json({ error: SAVE_FAILED }, { status: 503 });
     }
 
     const phoneMatch = message.match(/(?:\+?91[\s-]?)?[6-9]\d{9}/);
-    await sendWhatsAppTemplate({
+    await Promise.resolve(sendWhatsAppTemplate({
       phone: typeof data.phone === "string" ? data.phone : phoneMatch?.[0],
       name,
-    });
+    })).catch(() => console.error("Lead notification failed"));
 
     if (couponCode) {
       return NextResponse.json({

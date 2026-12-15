@@ -22,7 +22,7 @@ export interface ShopifyCollectionSummary {
 // Active and published to this channel, so drafts and unpublished items never reach the site.
 // There is no mock catalog fallback: if a product is not in Shopify, it is not shown.
 
-export async function getProducts(limit: number = 20): Promise<ShopifyProduct[]> {
+export async function getProducts(limit: number = 20, search?: string): Promise<ShopifyProduct[]> {
   try {
     const res = await shopifyFetch<{
       products: {
@@ -32,7 +32,7 @@ export async function getProducts(limit: number = 20): Promise<ShopifyProduct[]>
       };
     }>({
       query: GET_PRODUCTS_QUERY,
-      variables: { first: limit },
+      variables: { first: limit, ...(search ? { search } : {}) },
       revalidate: 60,
     });
 
