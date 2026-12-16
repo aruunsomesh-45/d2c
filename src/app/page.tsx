@@ -35,6 +35,13 @@ export default async function HomePage() {
       {/* SECTION 2: Curated Reflections (Bestsellers Section) */}
       <BestsellersSection products={products} />
 
+      {/* Testimonial marquee: approved customer reviews only. Hidden when there are none. */}
+      {marqueeItems.length > 0 && (
+        <section className="w-full border-t border-[#C9C4B5]/60 bg-[#EDEBDD] py-10 sm:py-14" aria-label="Customer reviews">
+          <TestimonialMarquee items={marqueeItems} variant="default" speed={45} />
+        </section>
+      )}
+
       {/* SECTION 3: Curated by Vibe & Silhouette (Collection Discovery) */}
       <CollectionDiscovery collections={collections} />
 
@@ -43,13 +50,6 @@ export default async function HomePage() {
 
       {/* SECTION 5: Studio Concierge & Custom Commission Inquiry */}
       <ContactSection />
-
-      {/* Testimonial marquee: approved customer reviews only. Hidden when there are none. */}
-      {marqueeItems.length > 0 && (
-        <section className="w-full border-t border-[#C9C4B5]/60 bg-[#EDEBDD] py-10 sm:py-14" aria-label="Customer reviews">
-          <TestimonialMarquee items={marqueeItems} variant="default" speed={45} />
-        </section>
-      )}
 
       {/* SECTION 6: Studio reel frame slider */}
       <FrameSlider videos={DEFAULT_VIDEO_REELS} />
