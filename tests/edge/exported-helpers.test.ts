@@ -49,7 +49,7 @@ it("merges conflicting utility classes and handles empty classes", () => {
 });
 
 it("formats prices with Indian grouping, currency choice, and an invalid-value fallback", () => {
-  expect(formatPrice("123456.60")).toBe("₹1,23,457");
+  expect(formatPrice("123456.60")).toBe("₹1,23,456.60");
   expect(formatPrice(0, "USD")).toBe("$0");
   expect(formatPrice("")).toBe("₹0");
 });

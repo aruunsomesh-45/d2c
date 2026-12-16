@@ -110,10 +110,10 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
       id: v.id,
       title: v.title,
       size: parsedSize,
-      price: Math.round(parseFloat(v.price.amount)),
+      price: parseFloat(v.price.amount),
       compareAtPrice:
         v.compareAtPrice && parseFloat(v.compareAtPrice.amount) > 0
-          ? Math.round(parseFloat(v.compareAtPrice.amount))
+          ? parseFloat(v.compareAtPrice.amount)
           : null,
       currency: v.price.currencyCode || "INR",
       available: v.availableForSale,
@@ -128,13 +128,13 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
     price: v.price,
   }));
 
-  const sellingPrice = variants.length > 0 ? variants[0].price : Math.round(parseFloat(rawProduct.priceRange.minVariantPrice.amount));
+  const sellingPrice = variants.length > 0 ? variants[0].price : parseFloat(rawProduct.priceRange.minVariantPrice.amount);
   const originalPrice =
     variants.length > 0 && variants[0].compareAtPrice
       ? variants[0].compareAtPrice
       : rawProduct.compareAtPriceRange &&
         parseFloat(rawProduct.compareAtPriceRange.minVariantPrice.amount) > 0
-      ? Math.round(parseFloat(rawProduct.compareAtPriceRange.minVariantPrice.amount))
+      ? parseFloat(rawProduct.compareAtPriceRange.minVariantPrice.amount)
       : null;
 
   // Curate related products (3 products excluding current)
@@ -143,8 +143,8 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
     .slice(0, 3)
     .map((p) => {
       const v0 = p.variants.edges[0]?.node;
-      const pSelling = v0 ? Math.round(parseFloat(v0.price.amount)) : Math.round(parseFloat(p.priceRange.minVariantPrice.amount));
-      const pOrig = v0?.compareAtPrice ? Math.round(parseFloat(v0.compareAtPrice.amount)) : (p.compareAtPriceRange ? Math.round(parseFloat(p.compareAtPriceRange.minVariantPrice.amount)) : null);
+      const pSelling = v0 ? parseFloat(v0.price.amount) : parseFloat(p.priceRange.minVariantPrice.amount);
+      const pOrig = v0?.compareAtPrice ? parseFloat(v0.compareAtPrice.amount) : (p.compareAtPriceRange ? parseFloat(p.compareAtPriceRange.minVariantPrice.amount) : null);
       return {
         id: p.id,
         slug: p.handle,
@@ -192,16 +192,16 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
   return {
     id: rawProduct.id,
     slug: rawProduct.handle,
-    title: spec?.title || rawProduct.title,
+    title: rawProduct.title,
     subtitle: spec?.collection || rawProduct.subtitle || rawProduct.productType || "Acrylic wall decor | Made in India",
-    description: spec?.shortDescription || rawProduct.description,
-    shortDescription: spec?.shortDescription,
-    designStory: spec?.designStory || rawProduct.description,
+    description: rawProduct.description?.trim() || spec?.shortDescription || "",
+    shortDescription: rawProduct.description?.trim() || spec?.shortDescription,
+    designStory: rawProduct.description?.trim() ? undefined : spec?.designStory,
     sku: spec?.sku,
     isPriceTba,
     isPreorder: (rawProduct.tags ?? []).some((t) => t.trim().toLowerCase() === "preorder"),
-    metaTitle: spec?.metaTitle,
-    metaDescription: spec?.metaDescription,
+    metaTitle: rawProduct.title,
+    metaDescription: rawProduct.description?.trim() || spec?.metaDescription,
     sellingPrice,
     originalPrice,
     currency: rawProduct.priceRange.minVariantPrice.currencyCode || "INR",

@@ -27,7 +27,7 @@ export const GET_PRODUCTS_QUERY = `
               currencyCode
             }
           }
-          images(first: 8) {
+          images(first: 20) {
             edges {
               node {
                 url
@@ -95,7 +95,7 @@ export const GET_PRODUCT_BY_HANDLE_QUERY = `
           currencyCode
         }
       }
-      images(first: 10) {
+      images(first: 20) {
         edges {
           node {
             url

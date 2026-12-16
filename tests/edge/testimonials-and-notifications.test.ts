@@ -103,3 +103,15 @@ it("skips WhatsApp without configuration or a valid number and keeps the token i
   request.mockRejectedValueOnce(new Error("Network unavailable"));
   await expect(sendWhatsAppTemplate({ phone: "+919876543210" })).resolves.toBeUndefined();
 });
+
+it("queues serverless reviews for moderation without writing to the application filesystem", async () => {
+  vi.stubEnv("VERCEL","1");
+  vi.stubEnv("GOOGLE_SHEETS_WEBHOOK_URL","https://fixture.test/sheets");
+  const send=vi.fn().mockResolvedValue(Response.json({success:true}));
+  vi.stubGlobal("fetch",send);
+  try {
+    await submitPendingReview({productHandle:"mirror",reviewTitle:"=test",reviewContent:"Review text"});
+    expect(JSON.parse(send.mock.calls[0][1].body)).toMatchObject({source:"pending-review",subject:"'=test",status:"pending",verifiedPurchase:false});
+    expect(fs.writeFileSync).not.toHaveBeenCalled();
+  } finally { vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+});

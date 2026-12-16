@@ -113,11 +113,23 @@ it("returns the appropriate empty catalog results on missing records and provide
   await expect(getCollectionProducts("")).resolves.toMatchObject({ title: "", products: [] });
 });
 
+it("shows Shopify edits on a product with local editorial copy", async () => {
+  const { getEditorialProduct } = await import("@/lib/products/editorialService");
+  const edited = { ...product, handle: "diet-coke-mirror", title: "New title", description: "New finish",
+    images: { edges: [{ node: { url: "/updated.jpg", altText: "New photo" } }] } };
+  fetchMock.mockResolvedValueOnce(respond({ products: { edges: [{ node: edited }] } }));
+  expect(await getEditorialProduct(edited.handle)).toMatchObject({
+    title: edited.title, shortDescription: edited.description, description: edited.description,
+    mainImage: { url: "/updated.jpg" }, sellingPrice: 99.5,
+  });
+  expect(fetchMock.mock.calls[0][1]?.cache).toBe("no-store");
+});
+
 it("builds editorial product details from the catalog, fills image slots, and handles missing products", async () => {
   const { getEditorialProduct } = await import("@/lib/products/editorialService");
   fetchMock.mockResolvedValueOnce(respond({ products: { edges: [{ node: product }] } }));
   const editorial = await getEditorialProduct("8");
-  expect(editorial).toMatchObject({ title: product.title, sellingPrice: 100, isPreorder: true, sizes: [], relatedProducts: [] });
+  expect(editorial).toMatchObject({ title: product.title, sellingPrice: 99.5, isPreorder: true, sizes: [], relatedProducts: [] });
   expect(editorial?.images).toHaveLength(5);
   expect(editorial?.images[1]).toMatchObject({ url: "/fixture.jpg", zoom: 1.25 });
   fetchMock.mockResolvedValueOnce(respond({ products: { edges: [] } }));

@@ -1,6 +1,6 @@
 import "server-only";
 
-async function writeSheet(row: Record<string, unknown>) {
+export async function writeSheet(row: Record<string, unknown>) {
   const url = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
   if (!url) throw new Error("Missing Sheets configuration");
   const response = await fetch(url, {

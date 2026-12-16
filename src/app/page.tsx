@@ -7,7 +7,6 @@ import { FrameSlider } from "@/components/home/FrameSlider";
 import { DEFAULT_VIDEO_REELS } from "@/components/home/ReelSlider";
 import { CollectionDiscovery } from "@/components/home/CollectionDiscovery";
 import { BestsellersSection } from "@/components/home/BestsellersSection";
-import { PersonalisationFeature } from "@/components/home/PersonalisationFeature";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { ContactSection } from "@/components/home/ContactSection";
 import { TestimonialMarquee } from "@/components/ui/testimonial-marquee";
@@ -39,13 +38,10 @@ export default async function HomePage() {
       {/* SECTION 3: Curated by Vibe & Silhouette (Collection Discovery) */}
       <CollectionDiscovery collections={collections} />
 
-      {/* SECTION 4: Personalisation / Themed Collection Feature */}
-      <PersonalisationFeature />
-
-      {/* SECTION 6: Mounting Guide & Frequently Asked Questions */}
+      {/* SECTION 4: Mounting Guide & Frequently Asked Questions */}
       <FaqAccordion />
 
-      {/* SECTION 7: Studio Concierge & Custom Commission Inquiry */}
+      {/* SECTION 5: Studio Concierge & Custom Commission Inquiry */}
       <ContactSection />
 
       {/* Testimonial marquee: approved customer reviews only. Hidden when there are none. */}
@@ -55,7 +51,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* SECTION 8: Studio reel frame slider */}
+      {/* SECTION 6: Studio reel frame slider */}
       <FrameSlider videos={DEFAULT_VIDEO_REELS} />
     </div>
   );

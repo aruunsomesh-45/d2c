@@ -1,3 +1,4 @@
+import { writeSheet } from "@/lib/contact/delivery";
 import fs from "fs";
 import path from "path";
 import { ProductTestimonial, ReviewSubmissionPayload, TestimonialGroup } from "@/types/testimonial";
@@ -177,7 +178,6 @@ export async function getTestimonialsForGroup(group: TestimonialGroup, limit = 3
  * Appends a new review with "pending" status awaiting merchant moderation.
  */
 export async function submitPendingReview(payload: ReviewSubmissionPayload): Promise<{ success: boolean; id: string }> {
-  const list = readLocalTestimonials();
   const newId = `rev-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
   const group = classifyProductGroup(payload.productHandle);
 
@@ -196,6 +196,18 @@ export async function submitPendingReview(payload: ReviewSubmissionPayload): Pro
     status: "pending", // awaiting moderation
   };
 
+  if (process.env.VERCEL === "1" || process.env.NODE_ENV === "production") {
+    const cell = (text: string) => /^[=+@-]/.test(text.trim()) ? "'" + text : text;
+    await writeSheet({
+      timestamp: new Date().toISOString(), source: "pending-review",
+      name: cell(newEntry.customerName || "Anonymous"), subject: cell(newEntry.reviewTitle),
+      message: ["Product: " + newEntry.productReference, "Review: " + newEntry.reviewContent,
+        "Location: " + (newEntry.customerLocation || ""), "Reference: " + newId].join("\n"),
+      status: "pending", verifiedPurchase: false,
+    }).catch(() => { throw new Error("Unable to record review. Please try again."); });
+    return { success: true, id: newId };
+  }
+  const list = readLocalTestimonials();
   list.push(newEntry);
 
   try {

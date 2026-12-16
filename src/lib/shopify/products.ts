@@ -33,7 +33,7 @@ export async function getProducts(limit: number = 20, search?: string): Promise<
     }>({
       query: GET_PRODUCTS_QUERY,
       variables: { first: limit, ...(search ? { search } : {}) },
-      revalidate: 60,
+      cache: "no-store",
     });
 
     return res.data?.products?.edges?.map((e) => e.node) || [];
@@ -50,7 +50,7 @@ export async function getProductByHandle(handle: string): Promise<ShopifyProduct
     }>({
       query: GET_PRODUCT_BY_HANDLE_QUERY,
       variables: { handle },
-      revalidate: 60,
+      cache: "no-store",
     });
 
     return res.data?.product ?? null;
@@ -71,7 +71,7 @@ export async function getCollections(limit: number = 10): Promise<ShopifyCollect
     }>({
       query: GET_COLLECTIONS_QUERY,
       variables: { first: limit },
-      revalidate: 60,
+      cache: "no-store",
     });
 
     const edges = res.data?.collections?.edges ?? [];
@@ -105,7 +105,7 @@ export async function getCollectionProducts(handle: string): Promise<{
     }>({
       query: GET_COLLECTION_PRODUCTS_QUERY,
       variables: { handle },
-      revalidate: 60,
+      cache: "no-store",
     });
 
     if (res.data?.collection) {

@@ -12,6 +12,6 @@ export function formatPrice(amount: number | string, currency: string = "INR"): 
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: currency,
-    maximumFractionDigits: 0,
+    maximumFractionDigits: Number.isInteger(num) ? 0 : 2,
   }).format(num);
 }
