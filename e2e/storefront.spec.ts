@@ -150,6 +150,29 @@ test('featured mirror order matches on home and collections', async ({page}) => 
   }
 });
 
+const avatarPng = 'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAANklEQVRIie3WuQkAQAwDwem/aV0VhgsWnAuMnjVOTwJ6kVy0gqaqWG2qwVmTKaoQeAkdfU3XDzLD/C7nwdQVAAAAAElFTkSuQmCC';
+test('Instagram photo upload completes the design without repeating a failed photo request',async({page})=>{
+  let calls=0;
+  await page.route('**/api/custom-mirror/profile',r=>{
+    calls++;
+    return r.fulfill({json:{username:'studio',url:'https://www.instagram.com/studio/',logo:''}});
+  });
+  await page.route('**/api/custom-mirror/design',r=>r.fulfill({json:{ok:true,designId:'des_'+'b'.repeat(32)}}));
+  await visit(page,'/products/instagram-custom-mirror');
+  await expect(page.getByText(/Only public Instagram accounts work/)).toBeVisible();
+  await page.getByLabel('Instagram link',{exact:true}).fill('https://instagram.com/studio/');
+  const generate=page.getByRole('button',{name:'Generate Mirror',exact:true});
+  await generate.click();
+  await page.getByLabel('Upload your Instagram profile photo').setInputFiles({
+    name:'avatar.png',mimeType:'image/png',
+    buffer:Buffer.from(avatarPng,'base64')
+  });
+  await expect(page.getByText(/Photo ready/)).toBeVisible();
+  await generate.click();
+  await expect(page.getByRole('button',{name:'Mirror saved',exact:true})).toBeVisible();
+  expect(calls).toBe(1);
+});
+
 test('Instagram artwork survives cart and checkout reload', async ({page}) => {
   const integration = process.env.JM_TEST_GENERATION === '1';
   let designId = 'des_'+'a'.repeat(32);
@@ -159,7 +182,7 @@ test('Instagram artwork survives cart and checkout reload', async ({page}) => {
   if (integration) await page.route('**/api/custom-mirror/profile', r => r.continue());
   else await page.route('**/api/custom-mirror/profile', r => r.fulfill({json:{
     username:'studio',url:'https://www.instagram.com/studio/',
-    logo:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='
+    logo:'data:image/png;base64,'+avatarPng
   }}));
   await page.route('**/api/custom-mirror/design', async r => {
     saves++;
@@ -175,12 +198,15 @@ test('Instagram artwork survives cart and checkout reload', async ({page}) => {
   });
   if (!integration) await page.route('**/api/custom-mirror/design/*', r => r.fulfill({contentType:'image/png',body:png}));
   await visit(page,'/products/instagram-custom-mirror');
-  const link = page.getByPlaceholder('Paste a profile, post or reel URL');
+  const link = page.getByLabel('Instagram link',{exact:true});
   await link.fill('https://example.com/invalid');
   const generate = page.getByRole('button',{name:'Generate Mirror',exact:true});
   await generate.click();
-  await expect(page.getByText('Enter an Instagram ID or a public Instagram link.')).toBeVisible();
-  await link.fill(integration ? '@juztmirrors' : 'https://www.instagram.com/studio/');
+  await expect(page.getByText('Paste an Instagram profile, post or reel link.')).toBeVisible();
+  await link.fill('@studio');
+  await generate.click();
+  await expect(page.getByText('Paste an Instagram profile, post or reel link.')).toBeVisible();
+  await link.fill(integration ? 'https://www.instagram.com/juztmirrors/' : 'https://www.instagram.com/studio/');
   await page.getByLabel('Your caption (optional)').fill('Sunday in Chennai');
   await expect(page.locator('svg text').filter({hasText:'Sunday in Chennai'})).toBeVisible();
   await expect(page.getByLabel(/Save my Instagram ID/)).toHaveCount(0);
@@ -235,4 +261,40 @@ test('Instagram artwork survives cart and checkout reload', async ({page}) => {
   expect((await request).postDataJSON().items[0].attributes).toEqual(expect.arrayContaining([
     {key:'Print Design ID',value:designId},{key:'Print Design URL',value:result.designUrl}
   ]));
+});
+
+test('public Instagram photos render in both portrait slots and the exported PNG', async ({page})=>{
+  test.skip(process.env.JM_PUBLIC_PHOTOS !== '1','Requires public Instagram access');
+  test.setTimeout(180000);
+  await page.route('**/api/custom-mirror/profile',r=>r.continue());
+  let artwork = '';
+  await page.route('**/api/custom-mirror/design',async r=>{
+    const body = r.request().postDataBuffer()!;
+    const start = body.indexOf(Buffer.from('89504e470d0a1a0a','hex'));
+    const end = body.indexOf(Buffer.from('49454e44ae426082','hex'),start);
+    artwork = body.subarray(start,end+8).toString('base64');
+    await r.fulfill({json:{ok:true,designId:'des_'+'a'.repeat(32),recorded:true}});
+  });
+  await visit(page,'/products/instagram-custom-mirror');
+  for (const name of ['juztmirrors','instagram','nike','sabrinacarpenter','theweeknd','adidasindia']) {
+    await page.getByLabel('Instagram link',{exact:true}).fill('https://www.instagram.com/'+name+'/?igsh=sample');
+    artwork = '';
+    await page.getByRole('button',{name:'Generate Mirror',exact:true}).click();
+    await expect(page.getByRole('button',{name:'Mirror saved',exact:true}),name).toBeVisible({timeout:30000});
+    const portraits = page.locator('svg[aria-label="Instagram mirror with clear centre"] image');
+    await expect(portraits).toHaveCount(2);
+    await expect(portraits.first()).toBeVisible();
+    await expect(portraits.last()).toBeVisible();
+    const colors = await page.evaluate(async png=>{
+      const img = new Image();
+      img.src = 'data:image/png;base64,'+png;
+      await img.decode();
+      const ctx = document.createElement('canvas').getContext('2d')!;
+      return [[48,101],[364,766]].map(([x,y])=>{
+        ctx.drawImage(img,x*6-60,y*6-60,120,120,0,0,64,64);
+        return new Set(new Uint32Array(ctx.getImageData(0,0,64,64).data.buffer)).size;
+      });
+    },artwork);
+    expect(Math.min(...colors),name).toBeGreaterThan(10);
+  }
 });

@@ -2,6 +2,7 @@
 
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { mirrorLink } from "@/lib/instagram/url";
 import { CircleUserRound, Heart, Search, Wifi } from "lucide-react";
 
 const labels = ["Likes", "Comments", "Reposts", "Shares"] as const;
@@ -67,6 +68,7 @@ function InstagramMirrorCustomizer({frameWidthIn,frameHeightIn,placeholderHandle
   const [song,setSong] = useState("");
   const [caption,setCaption] = useState("");
   const [needsPhoto,setNeedsPhoto] = useState(false);
+  const resolved = useRef<{username:string;url:string;counts:Counts} | null>(null);
   const [saved,setSaved] = useState<Design | null>(null);
   const saving = useRef(false);
   function invalidate() {
@@ -84,6 +86,7 @@ function InstagramMirrorCustomizer({frameWidthIn,frameHeightIn,placeholderHandle
   const generateButton = useRef<HTMLButtonElement>(null);
 
   function changeLink(value:string) {
+    resolved.current = null;
     invalidate();
     setLink(value);
     setHandle("");
@@ -106,6 +109,7 @@ function InstagramMirrorCustomizer({frameWidthIn,frameHeightIn,placeholderHandle
       bitmap.close();
       setLogo(canvas.toDataURL("image/jpeg",0.9));
       invalidate();
+      setMessage("Photo ready. Select Generate Mirror to save your design.");
     } catch {
       setMessage("Choose a JPG, PNG or WebP photo under 5 MB.");
     } finally { saving.current = false; setBusy(false); }
@@ -113,22 +117,28 @@ function InstagramMirrorCustomizer({frameWidthIn,frameHeightIn,placeholderHandle
 
   async function generate() {
     if (saved || saving.current || !svg.current) return;
-    const url = link.trim().replace(/^(?=(?:www\.|m\.)?instagram\.com\/)/i,"https://");
-    if (!/^@?[a-z0-9_][a-z0-9._]{0,29}$/i.test(url) && !/^https:\/\/(?:www\.|m\.)?instagram\.com\//i.test(url)) {
-      setMessage("Enter an Instagram ID or a public Instagram link.");
+    const parsed = mirrorLink(link);
+    if (!parsed) {
+      setMessage("Paste an Instagram profile, post or reel link.");
       return;
     }
     saving.current = true;
     setBusy(true);
     setMessage("Finding your Instagram profile photo…");
     try {
-      const response = await fetch("/api/custom-mirror/profile", {
-        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({url})
-      });
-      const profile = await response.json();
-      if (!response.ok || !profile.username) throw Error(profile.error || "Try a public Instagram ID.");
-      const account = profile.username as string;
-      let photo = needsPhoto && handle === account && logo ? logo : profile.logo;
+      let profile = resolved.current;
+      let photo = logo;
+      if (!profile || !photo) {
+        const response = await fetch("/api/custom-mirror/profile", {
+          method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({url:parsed.url})
+        });
+        const data = await response.json();
+        if (!response.ok || !data.username) throw Error(data.error || "Try a public Instagram profile link.");
+        profile = {username:data.username,url:data.url,counts:data.counts || {}};
+        resolved.current = profile;
+        photo = data.logo || "";
+      }
+      const account = profile.username;
       if (photo) {
         const image = new Image();
         image.src = photo;
@@ -143,9 +153,10 @@ function InstagramMirrorCustomizer({frameWidthIn,frameHeightIn,placeholderHandle
       });
       if (!photo) {
         setNeedsPhoto(true);
-        setMessage("Instagram didn’t return your photo. Upload your profile picture or try Generate Mirror again.");
+        setMessage("We found @"+account+" but couldn’t load the photo. Choose a photo below to finish your mirror.");
         return;
       }
+      setNeedsPhoto(false);
       setMessage("Saving your mirror…");
       const details = {handle:"@"+account,song:song.trim(),caption:caption.trim(),
         counts:{...demo,...metrics},instagramUrl:profile.url,
@@ -186,11 +197,11 @@ function InstagramMirrorCustomizer({frameWidthIn,frameHeightIn,placeholderHandle
 
   return <section className="space-y-4 border-t border-[#c9c4b5] pt-5 text-sm text-[#221c1b]">
     <h3 className="font-semibold text-lg">Personalise your Instagram mirror</h3>
-    <label className="block">Instagram ID or link
-      <input type="text" autoCapitalize="none" spellCheck={false} disabled={busy} className={input}
-        placeholder="Paste a profile, post or reel URL" value={link} onChange={e=>changeLink(e.target.value)}/>
+    <label className="block">Instagram link
+      <input type="url" autoCapitalize="none" spellCheck={false} disabled={busy} className={input}
+        placeholder="https://www.instagram.com/yourprofile/" value={link} onChange={e=>changeLink(e.target.value)}/>
     </label>
-    <p className="text-xs leading-relaxed">Enter @yourname or paste a public Instagram link. If a post won’t load, try your handle. Missing counts use sample numbers.</p>
+    <p className="text-xs leading-relaxed">Only public Instagram accounts work. Paste a profile, post or reel link.</p>
     {handle && missing.length > 0 && <p className="text-xs">Sample details included in print: {missing.join(", ")}</p>}
     <label className="block">Song title (optional)
       <input className={input} disabled={busy} maxLength={32} placeholder="Enter a song title" value={song} onChange={e=>{invalidate();setSong(e.target.value)}}/>
@@ -198,6 +209,7 @@ function InstagramMirrorCustomizer({frameWidthIn,frameHeightIn,placeholderHandle
     <label className="block">Your caption (optional)
       <input className={input} disabled={busy} maxLength={40} placeholder="Write a caption" value={caption} onChange={e=>{invalidate();setCaption(e.target.value)}}/>
     </label>
+    {needsPhoto && !logo && <p role="status" className="text-[#810100]">{message}</p>}
     {needsPhoto && !saved && <label className="block">Upload your Instagram profile photo
       <input type="file" accept="image/jpeg,image/png,image/webp" className={input} disabled={busy}
         onChange={e=>void choosePhoto(e.target.files?.[0])}/>
@@ -208,7 +220,7 @@ function InstagramMirrorCustomizer({frameWidthIn,frameHeightIn,placeholderHandle
       {busy ? "Generating…" : saved ? "Mirror saved" : "Generate Mirror"}
     </button>
     <p id="mirror-note" className="text-xs">Generate Mirror saves your mockup, Instagram ID and link so we can match your design to your order.</p>
-    <p role="status" className="text-[#810100]">{message}</p>
+    {(!needsPhoto || logo) && <p role="status" className="text-[#810100]">{message}</p>}
     <figure aria-busy={busy} className="rounded-2xl bg-[#e8e4dc] py-6 px-4">
       <div className="mx-auto max-w-[380px] rounded-[12%/6%] bg-[#cdd3d6] shadow-[4px_5px_0_#bbb3a9,0_14px_30px_#392b222b]">
         <svg ref={svg} width="400" height="800" viewBox="0 0 400 800" style={{width:"100%",height:"auto",display:"block",color:"#171519",fontFamily:"Arial, sans-serif"}} fill="#171519" role="img" aria-label="Instagram mirror with clear centre">

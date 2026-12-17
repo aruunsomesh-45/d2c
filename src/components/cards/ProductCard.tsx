@@ -12,9 +12,10 @@ interface ProductCardProps {
   product: ShopifyProduct;
   priority?: boolean;
   carousel?: boolean;
+  duplicate?: boolean;
 }
 
-export function ProductCard({ product, priority = false, carousel = false }: ProductCardProps) {
+export function ProductCard({ product, priority = false, carousel = false, duplicate = false }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -43,6 +44,8 @@ export function ProductCard({ product, priority = false, carousel = false }: Pro
     >
       <Link
         href={`/products/${product.handle}`}
+        tabIndex={duplicate ? -1 : undefined}
+        aria-hidden={duplicate || undefined}
         className="flex flex-col w-full cursor-pointer"
         aria-label={`View ${product.title}`}
         suppressHydrationWarning

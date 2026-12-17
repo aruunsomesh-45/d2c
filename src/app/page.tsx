@@ -38,8 +38,8 @@ export default async function HomePage() {
 
       {/* Testimonial marquee: approved customer reviews only. Hidden when there are none. */}
       {marqueeItems.length > 0 && (
-        <section className="w-full border-t border-[#C9C4B5]/60 bg-[#EDEBDD] py-10 sm:py-14" aria-label="Customer reviews">
-          <TestimonialMarquee items={marqueeItems} variant="default" speed={45} />
+        <section className="w-full border-t border-[#C9C4B5]/60 bg-[#EDEBDD] py-4 sm:py-14" aria-label="Customer reviews">
+          <TestimonialMarquee items={marqueeItems} variant="default" speed={45} containerClassName="max-sm:py-0" />
         </section>
       )}
 

@@ -60,6 +60,17 @@ export function isApprovedInstagramCdnUrl(rawUrl: string): boolean {
   return APPROVED_CDN_SUFFIXES.some((suffix) => host.endsWith(suffix));
 }
 
+export function mirrorLink(value: string) {
+  const url = value.trim().replace(/^(?=(?:www\.|m\.)?instagram\.com\/)/i,"https://");
+  if (!/^https:\/\/(?:www\.|m\.)?instagram\.com\//i.test(url)) return null;
+  const post = parseInstagramUrl(url);
+  if (post.ok) return {url, post, username:post.username};
+  const match = url.match(/^https:\/\/(?:www\.|m\.)?instagram\.com\/(?:_u\/)?([a-z0-9_][a-z0-9._]{0,29})(?:\/(?:reels|tagged))?\/?(?:[?#].*)?$/i);
+  const username = match?.[1]?.toLowerCase();
+  if (!username || RESERVED_SLUGS.has(username) || username.includes("..") || username.endsWith(".")) return null;
+  return {url:"https://www.instagram.com/"+username+"/", post, username};
+}
+
 export function parseInstagramUrl(rawUrl: string): ParsedInstagramUrl {
   const trimmed = rawUrl.trim();
   if (!trimmed) {
