@@ -55,7 +55,7 @@ export default function PrivacyPolicyPage() {
             <li><strong>Identity and contact details:</strong> name, billing and shipping address, mobile number and email address.</li>
             <li><strong>Custom commission details:</strong> dimensions, text for engravings, uploaded vector outlines, room photos and design preferences.</li>
             <li><strong>Correspondence:</strong> messages sent through our concierge form, email or WhatsApp.</li>
-            <li>When you generate an Instagram mirror or add it to your cart, we save the artwork privately in Shopify and record its design ID in Google Sheets. If you request a follow-up, we also save your Instagram handle and link so we can message you about the design. A paid order connects the design and its Instagram details to your purchase for fulfilment.</li>
+            <li>When you click Generate Mirror, we use the public profile photo or the photo you upload to create your mockup. We save the artwork privately in Shopify and record your Instagram ID, link and design ID in Google Sheets, even if you don’t buy. We use the design ID to match the artwork to your order.</li>
             <li><strong>Order history:</strong> products bought, options chosen (diameter, thickness, rim colour), order value, invoice numbers and delivery records.</li>
             <li><strong>Checkout details:</strong> the delivery address with PIN code, a mobile number for courier updates, delivery instructions, and your GSTIN if you ask for a business invoice.</li>
             <li><strong>Automatic technical data:</strong> IP address, approximate city and state, browser and device details, pages viewed and referring sites. This keeps the site running and blocks bots.</li>

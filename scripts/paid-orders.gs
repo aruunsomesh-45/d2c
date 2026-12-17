@@ -23,7 +23,7 @@ function doPost(e) {
     order.status = trial ? "generated" : "paid";
     if (trial) {
       order.orderNumber = "";
-      if (order.followUp !== true) order.instagramHandle = order.instagramUrl = "";
+      if (order.followUp !== true && order.generated !== true) order.instagramHandle = order.instagramUrl = "";
       order.followUp = order.followUp === true ? "Yes" : "No";
     }
     const existing = sheet.getRange(1,1,sheet.getLastRow(),1).createTextFinder(key).matchEntireCell(true).findNext();

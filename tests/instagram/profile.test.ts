@@ -32,6 +32,17 @@ it("rejects unrelated links", async () => {
   expect((await lookup("https://example.org/flora/")).status).toBe(422);
 });
 
+it("checks the public embed owner when there is no profile metadata", async()=>{
+  const context = {username:"studio",profile_pic_url:"https://a.cdninstagram.com/avatar"};
+  vi.stubGlobal("fetch",async (url:string)=>{
+    if (url.endsWith("/embed/")) return new Response(JSON.stringify({contextJSON:JSON.stringify({context})}));
+    if (url.endsWith("/avatar")) return new Response(new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0,0,0,0,0]));
+    return new Response("",{status:403});
+  });
+  expect((await (await lookup("@studio")).json()).logo).toMatch(/^data:image/);
+  expect((await (await lookup("@different")).json()).logo).toBe("");
+});
+
 it("reads the author and formatted counts when the worker is unavailable", async () => {
   const {resolveInstagramWithWorker} = await import("@/lib/instagram/workerClient");
   vi.mocked(resolveInstagramWithWorker).mockRejectedValueOnce(Error("Unavailable"));

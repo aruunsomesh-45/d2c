@@ -6,19 +6,19 @@ import { adminGraphql } from "@/lib/shopify/admin";
 vi.mock("@/lib/shopify/admin",()=>({adminGraphql:vi.fn()}));
 afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals();vi.resetAllMocks()});
 
-it("records anonymous tries and includes Instagram details only on opt-in", async()=>{
+it("records generated handles and clean URLs without granting DM permission", async()=>{
   const id = "des_"+"1".repeat(32);
   const metadata = {handle:"@test_creator",instagramUrl:"https://www.instagram.com/p/ABC123/?igsh=private"};
   expect(JSON.stringify(generationRow(id,metadata))).not.toMatch(/test_creator|ABC123|private/);
-  const row = generationRow(id,{...metadata,followUp:true});
+  const row = generationRow(id,{...metadata,generated:true});
   expect(row).toMatchObject({status:"generated",designId:id,instagramHandle:"test_creator",
-    instagramUrl:"https://www.instagram.com/p/ABC123/",followUp:true});
+    instagramUrl:"https://www.instagram.com/p/ABC123/",followUp:false});
   vi.stubEnv("GOOGLE_MIRRORS_WEBHOOK_URL","https://example.org");
   vi.stubEnv("GOOGLE_ORDERS_SECRET","test");
   const send = vi.fn().mockResolvedValueOnce(Response.json({ok:true})).mockResolvedValueOnce(Response.json({ok:false}));
   vi.stubGlobal("fetch",send);
-  expect(await recordGeneration(id,{...metadata,followUp:true})).toBe(true);
-  expect(JSON.parse(send.mock.calls[0][1].body)).toMatchObject({secret:"test",designId:id,followUp:true});
+  expect(await recordGeneration(id,{...metadata,generated:true})).toBe(true);
+  expect(JSON.parse(send.mock.calls[0][1].body)).toMatchObject({secret:"test",designId:id,followUp:false,instagramHandle:"test_creator"});
   expect(await recordGeneration(id,metadata)).toBe(false);
 });
 

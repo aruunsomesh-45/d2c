@@ -26,9 +26,21 @@ async function metadata(url: string) {
   for (const [tag] of html.matchAll(/<meta\s[^>]{1,5000}>/gi)) {
     const key = tag.match(/property=["']og:(title|image|description)["']/i)?.[1];
     const value = tag.match(/content=(["'])(.*?)\1/i)?.[2];
-    if (key && value) result[key] = value.replaceAll("&amp;", "&").replaceAll("&#039;", "'");
+    if (key && value) result[key] = value.replaceAll("&amp;", "&").replaceAll("&#039;", "'").replaceAll("&#064;", "@");
   }
   return result;
+}
+
+// Only use the account's own profile context, never an image from a post or suggestion.
+async function embeddedAvatar(username:string) {
+  try {
+    const html = (await readPublic("https://www.instagram.com/"+username+"/embed/")).toString();
+    const encoded = html.match(/"contextJSON"\s*:\s*("(?:[^"\\]|\\.)*")/)?.[1];
+    if (!encoded) return "";
+    const profile = JSON.parse(JSON.parse(encoded)).context;
+    if (profile?.username?.toLowerCase() !== username.toLowerCase()) return "";
+    return await avatar(profile.profile_pic_url);
+  } catch { return ""; }
 }
 
 async function avatar(url?: string) {
@@ -64,7 +76,10 @@ export async function POST(req: Request) {
     return Response.json({error:"Couldn’t read this account. Try a public profile link."}, {status:422});
   const url = "https://www.instagram.com/"+username+"/";
   const page = await metadata(url);
+  const owner = page.title?.match(/@([\w.]+)/)?.[1];
+  const primary = owner?.toLowerCase() === username.toLowerCase() ? await avatar(page.image) : "";
+  const logo = primary || await embeddedAvatar(username);
   const name = page.title?.split(" (@")[0] || "";
   return Response.json({username, name: page.title?.includes("(@") ? name.slice(0,40) : "",
-    logo: await avatar(page.image), counts, url: post.ok ? post.canonicalUrl : url});
+    logo, counts, url: post.ok ? post.canonicalUrl : url});
 }

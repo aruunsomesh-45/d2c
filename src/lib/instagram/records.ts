@@ -3,15 +3,15 @@ import { parseInstagramUrl } from "./url";
 
 export function generationRow(designId:string, metadata:Record<string,unknown>) {
   const handle = typeof metadata.handle === "string" ? metadata.handle.replace(/^@/,"") : "";
-  const consent = metadata.followUp === true && /^[a-z0-9_][a-z0-9._]{0,29}$/i.test(handle);
+  const generated = metadata.generated === true && /^[a-z0-9_][a-z0-9._]{0,29}$/i.test(handle);
   const post = parseInstagramUrl(typeof metadata.instagramUrl === "string" ? metadata.instagramUrl : "");
-  const url = consent ? (post.ok ? post.canonicalUrl : "https://www.instagram.com/"+handle+"/") : "";
+  const url = generated ? (post.ok ? post.canonicalUrl : "https://www.instagram.com/"+handle+"/") : "";
   return {
     source:"instagram-generated", status:"generated", timestamp:new Date().toISOString(),
-    designId, idempotencyKey:"generated-"+designId, followUp:consent,
-    name:consent ? handle : "Anonymous", instagramHandle:consent ? handle : "", instagramUrl:url,
+    designId, idempotencyKey:"generated-"+designId, followUp:false, generated,
+    name:generated ? handle : "Anonymous", instagramHandle:generated ? handle : "", instagramUrl:url,
     subject:"Instagram mirror generated",
-    message:[designId, consent ? "Instagram follow-up requested" : "No follow-up", url].filter(Boolean).join(" | "),
+    message:[designId, "No follow-up", url].filter(Boolean).join(" | "),
   };
 }
 

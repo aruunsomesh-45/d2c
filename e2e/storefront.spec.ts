@@ -158,11 +158,13 @@ test('Instagram artwork survives cart and checkout reload', async ({page}) => {
   let png: Buffer | undefined;
   if (integration) await page.route('**/api/custom-mirror/profile', r => r.continue());
   else await page.route('**/api/custom-mirror/profile', r => r.fulfill({json:{
-    username:'studio',url:'https://www.instagram.com/studio/'
+    username:'studio',url:'https://www.instagram.com/studio/',
+    logo:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='
   }}));
   await page.route('**/api/custom-mirror/design', async r => {
     saves++;
     const body = r.request().postDataBuffer()!;
+    expect(body.includes(Buffer.from('"generated":true'))).toBe(true);
     const start = body.indexOf(Buffer.from('89504e470d0a1a0a','hex'));
     const end = body.indexOf(Buffer.from('49454e44ae426082','hex'),start);
     expect(start).toBeGreaterThan(0);
@@ -175,14 +177,18 @@ test('Instagram artwork survives cart and checkout reload', async ({page}) => {
   await visit(page,'/products/instagram-custom-mirror');
   const link = page.getByPlaceholder('Paste a profile, post or reel URL');
   await link.fill('https://example.com/invalid');
-  await expect(page.getByText('Paste a public Instagram profile, post or reel URL.')).toBeVisible();
-  await link.fill(integration ? '@jm_qa_test_do_not_contact_987' : 'https://www.instagram.com/studio/');
-  await expect(page.getByText(/Profile photo unavailable/)).toBeVisible();
+  const generate = page.getByRole('button',{name:'Generate Mirror',exact:true});
+  await generate.click();
+  await expect(page.getByText('Enter an Instagram ID or a public Instagram link.')).toBeVisible();
+  await link.fill(integration ? '@juztmirrors' : 'https://www.instagram.com/studio/');
   await page.getByLabel('Your caption (optional)').fill('Sunday in Chennai');
   await expect(page.locator('svg text').filter({hasText:'Sunday in Chennai'})).toBeVisible();
-  await expect(page.getByLabel(/Save my Instagram ID/)).not.toBeChecked();
+  await expect(page.getByLabel(/Save my Instagram ID/)).toHaveCount(0);
+  await expect(page.locator('#mirror-note')).toContainText('Instagram ID and link');
+  expect(saves).toBe(0);
   const upload = page.waitForResponse('**/api/custom-mirror/design');
-  await page.getByRole('button',{name:'Generate mirror'}).click();
+  await generate.click();
+  await expect(page.locator('svg[aria-label="Instagram mirror with clear centre"] image')).toHaveCount(2,{timeout:30000});
   const result = await (await upload).json();
   expect(result.ok, result.error).toBe(true);
   designId = result.designId;
@@ -191,6 +197,17 @@ test('Instagram artwork survives cart and checkout reload', async ({page}) => {
     const file = await page.request.get(result.designPath);
     expect(file.status()).toBe(200);
     expect((await file.body()).equals(png!)).toBe(true);
+    // The header avatar must be rasterized in the print file, not only in the on-screen SVG.
+    const colors = await page.evaluate(async path=>{
+      const img = new Image();
+      img.src = path;
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(img,198,516,180,180,0,0,64,64);
+      return new Set(new Uint32Array(ctx.getImageData(0,0,64,64).data.buffer)).size;
+    },result.designPath);
+    expect(colors).toBeGreaterThan(10);
     expect((await page.request.get(result.designPath+'x')).status()).toBe(403);
     expect.soft(result.recorded,'Sheets acknowledgement').toBe(true);
   }

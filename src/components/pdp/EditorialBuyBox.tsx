@@ -332,7 +332,7 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
                 <span>ADDED TO BAG</span>
               </>
             ) : isInstagramCustomMirror ? (
-              <span>SAVE ARTWORK & ADD TO BAG</span>
+              <span>ADD MIRROR TO BAG</span>
             ) : product.isPreorder ? (
               <span>PRE-ORDER · PAY ₹{rupees(depositNowPaise)}</span>
             ) : (
