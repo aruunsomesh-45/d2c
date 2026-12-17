@@ -3,7 +3,7 @@ import { journal } from "./journal";
 import { Newspaper } from "./Newspaper";
 import styles from "./paper.module.css";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 export const metadata = {
   title:"The Mirror Post | JUZTMIRRORS",
   description:"Room ideas, mirror styling guides and stories from JUZTMIRRORS.",

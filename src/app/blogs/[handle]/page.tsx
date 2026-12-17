@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { findStory } from "../journal";
 import { Newspaper } from "../Newspaper";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({params}:{params:Promise<{handle:string}>}):Promise<Metadata> {
   const article = await findStory((await params).handle);
@@ -13,7 +13,6 @@ export async function generateMetadata({params}:{params:Promise<{handle:string}>
   const images = article.image ? [new URL(article.image.url,url).href] : [];
   return {
     title: article.title+" | JUZTMIRRORS", description:article.excerpt,
-    robots:article.draft ? {index:false,follow:false} : undefined,
     alternates:{canonical:url},
     openGraph:{type:"article",url,title:article.title,description:article.excerpt,images,publishedTime:article.publishedAt},
     twitter:{card:"summary_large_image",title:article.title,description:article.excerpt,images}
@@ -38,7 +37,7 @@ export default async function BlogArticlePage({
   };
 
   return <>
-    {!article.draft && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>}
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>
     <Newspaper article={article}/>
   </>;
 }

@@ -32,7 +32,6 @@ export function Newspaper({ article:a, front=false }: {article:ShopifyArticle; f
           {a.image.altText && <figcaption>{a.image.altText}</figcaption>}
         </figure>}
         <div className={styles.credit}>
-          {a.draft && <span>Draft preview &middot; </span>}
           {a.authorV2?.name && <>By {a.authorV2.name} &middot; </>}
           {Math.max(1,Math.ceil(words/200))} min read
         </div>

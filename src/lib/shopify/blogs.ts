@@ -1,5 +1,4 @@
 export interface ShopifyArticle {
-  draft?: boolean;
   authorV2?: { name: string } | null;
   tags?: string[];
   id: string;
@@ -26,90 +25,60 @@ export function stripArticleHtml(html: string | null | undefined, maxLength = 16
 }
 
 const BLOGS_QUERY = `
-  query GetBlogs {
-    blogs(first: 10) {
-      edges {
-        node {
-          handle
-          title
-          articles(first: 50, sortKey: PUBLISHED_AT, reverse: true) {
-            edges {
-              node {
-                id
-                handle
-                title
-                excerpt
-                authorV2 { name }
-                tags
-                contentHtml
-                publishedAt
-                image {
-                  url
-                  altText
-                }
-              }
-            }
-          }
-        }
+  query GetArticles($after: String) {
+    articles(first: 50, after: $after, sortKey: PUBLISHED_AT, reverse: true) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        id handle title excerpt tags contentHtml publishedAt
+        authorV2 { name }
+        image { url altText }
+        blog { handle title }
       }
     }
   }
 `;
 
-async function fetchShopifyArticles(): Promise<ShopifyArticle[]> {
+export async function getShopifyArticles(): Promise<ShopifyArticle[]> {
   const domain = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
   const token = process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN;
-  const version = process.env.NEXT_PUBLIC_SHOPIFY_API_VERSION || "2025-01";
+  const version = process.env.NEXT_PUBLIC_SHOPIFY_API_VERSION || "2026-07";
   if (!domain || !token) return [];
 
-  try {
-    const res = await fetch(`https://${domain}/api/${version}/graphql.json`, {
+  const articles: ShopifyArticle[] = [];
+  let after: string | null = null;
+  do {
+    const response: Response = await fetch(`https://${domain}/api/${version}/graphql.json`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "X-Shopify-Storefront-Access-Token": token,
       },
-      body: JSON.stringify({ query: BLOGS_QUERY }),
-      next: { revalidate: 60, tags: ["shopify-blogs"] },
+      body: JSON.stringify({ query: BLOGS_QUERY, variables: { after } }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok) {
-      console.warn(`Shopify Storefront blogs HTTP error: ${res.status}`);
-      return [];
+    if (!response.ok) throw new Error("Shopify articles HTTP " + response.status);
+    const result = await response.json();
+    const page = result.data?.articles;
+    if (result.errors?.length || !page) throw new Error("Shopify articles unavailable");
+    for (const { blog, ...node } of page.nodes) {
+      if (!(Date.parse(node.publishedAt) <= Date.now())) continue;
+      articles.push({
+        ...node,
+        excerpt: stripArticleHtml(node.excerpt, 500) || stripArticleHtml(node.contentHtml, 180),
+        contentHtml: node.contentHtml ?? "",
+        blogHandle: blog.handle,
+        blogTitle: blog.title,
+      });
     }
-    const json = await res.json();
-    if (Array.isArray(json?.errors) && json.errors.length > 0) {
-      console.warn("Shopify Storefront blogs GraphQL errors:", json.errors.map((e: { message?: string }) => e?.message).join("; "));
-      return [];
-    }
-    const blogs = json?.data?.blogs?.edges ?? [];
-    const articles: ShopifyArticle[] = [];
-    for (const b of blogs) {
-      const blogNode = b?.node;
-      for (const a of blogNode?.articles?.edges ?? []) {
-        if (a?.node) {
-          articles.push({
-            ...a.node,
-            excerpt: (a.node.excerpt ?? "").trim() || stripArticleHtml(a.node.contentHtml, 180),
-            contentHtml: a.node.contentHtml ?? "",
-            blogHandle: blogNode.handle,
-            blogTitle: blogNode.title,
-          });
-        }
-      }
-    }
-    return articles;
-  } catch (err) {
-    console.warn("Shopify blogs fetch failed:", err instanceof Error ? err.message : err);
-    return [];
-  }
+    const cursor = page.pageInfo.endCursor;
+    if (!page.pageInfo.hasNextPage || !cursor || cursor === after) break;
+    after = cursor;
+  } while (after);
+  return articles;
 }
 
 export async function getShopifyArticleByHandle(handle: string): Promise<ShopifyArticle | null> {
   const articles = await getShopifyArticles();
   return articles.find((a) => a.handle === handle) ?? null;
-}
-
-export async function getShopifyArticles(): Promise<ShopifyArticle[]> {
-  const articles = await fetchShopifyArticles();
-  return articles.sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
 }
