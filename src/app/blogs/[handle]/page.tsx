@@ -1,9 +1,24 @@
-import Link from "next/link";
+import type { Metadata } from "next";
+import { absoluteUrl } from "@/lib/seo/site";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
-import { getShopifyArticleByHandle } from "@/lib/shopify/blogs";
+import { findStory } from "../journal";
+import { Newspaper } from "../Newspaper";
 
 export const revalidate = 60;
+
+export async function generateMetadata({params}:{params:Promise<{handle:string}>}):Promise<Metadata> {
+  const article = await findStory((await params).handle);
+  if (!article) return {};
+  const url = absoluteUrl("/blogs/"+article.handle);
+  const images = article.image ? [new URL(article.image.url,url).href] : [];
+  return {
+    title: article.title+" | JUZTMIRRORS", description:article.excerpt,
+    robots:article.draft ? {index:false,follow:false} : undefined,
+    alternates:{canonical:url},
+    openGraph:{type:"article",url,title:article.title,description:article.excerpt,images,publishedTime:article.publishedAt},
+    twitter:{card:"summary_large_image",title:article.title,description:article.excerpt,images}
+  };
+}
 
 export default async function BlogArticlePage({
   params,
@@ -11,49 +26,19 @@ export default async function BlogArticlePage({
   params: Promise<{ handle: string }>;
 }) {
   const { handle } = await params;
-  const article = await getShopifyArticleByHandle(handle);
+  const article = await findStory(handle);
   if (!article) notFound();
+  const url = absoluteUrl("/blogs/"+article.handle);
+  const schema = {
+    "@context":"https://schema.org","@type":"BlogPosting", headline:article.title,
+    mainEntityOfPage:url,description:article.excerpt,datePublished:article.publishedAt,
+    image:article.image ? new URL(article.image.url,url).href : undefined,
+    publisher:{"@type":"Organization",name:"JUZTMIRRORS",url:absoluteUrl("/")},
+    author:article.authorV2?.name ? {"@type":"Person",name:article.authorV2.name} : undefined
+  };
 
-  return (
-    <article className="min-h-screen bg-[#EDEBDD] text-[#1B1717] py-14 sm:py-20">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <Link
-          href="/blogs"
-          className="inline-flex items-center gap-1.5 text-xs font-sans font-semibold uppercase tracking-wider text-[#810100] hover:underline"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Blogs</span>
-        </Link>
-
-        <header className="space-y-3">
-          <p className="text-[11px] font-mono uppercase tracking-wider text-[#5D5552]">
-            {new Date(article.publishedAt).toLocaleDateString("en-IN", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </p>
-          <h1 className="font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#1B1717]">
-            {article.title}
-          </h1>
-        </header>
-
-        {article.image?.url && (
-          <div className="overflow-hidden rounded-2xl border border-[#C9C4B5]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={article.image.url}
-              alt={article.image.altText || article.title}
-              className="w-full h-auto object-cover"
-            />
-          </div>
-        )}
-
-        <div
-          className="prose prose-neutral max-w-none font-sans text-sm sm:text-base leading-relaxed text-[#1B1717]"
-          dangerouslySetInnerHTML={{ __html: article.contentHtml }}
-        />
-      </div>
-    </article>
-  );
+  return <>
+    {!article.draft && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,"\\u003c")}}/>}
+    <Newspaper article={article}/>
+  </>;
 }

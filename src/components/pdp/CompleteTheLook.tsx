@@ -44,6 +44,7 @@ export function CompleteTheLook({ products }: CompleteTheLookProps) {
               <div className="relative aspect-[4/5] bg-[#F5F3E9] overflow-hidden rounded-sm sm:rounded-md mb-3.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                  suppressHydrationWarning
                   src={item.image}
                   alt={item.title}
                   className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
@@ -57,16 +58,15 @@ export function CompleteTheLook({ products }: CompleteTheLookProps) {
               </div>
 
               {/* Minimal Product Information Underneath */}
-              <div className="flex flex-col space-y-1">
-                {item.category && (
-                  <span className="text-[11px] font-sans text-[#810100] uppercase tracking-wider font-semibold">
+              <div className="flex flex-1 flex-col gap-1 text-left">
+                
+                  <span className="truncate min-h-4 leading-4 text-[11px] font-sans text-[#810100] uppercase tracking-wider font-semibold">
                     {item.category}
                   </span>
-                )}
                 <h3 className="text-xs sm:text-sm font-sans uppercase tracking-wide text-[#1B1717] group-hover:text-[#810100] transition-colors font-medium">
                   {item.title}
                 </h3>
-                <div className="flex items-baseline gap-2 pt-0.5">
+                <div className="mt-auto flex items-baseline gap-2 pt-0.5">
                   <span className="text-xs sm:text-sm font-sans font-semibold text-[#810100]">
                     ₹{item.sellingPrice.toLocaleString("en-IN")}
                   </span>

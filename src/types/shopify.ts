@@ -57,6 +57,7 @@ export interface ShopifyProduct {
 export interface ShopifyCartLine {
   id: string;
   quantity: number;
+  attributes?: CartCustomAttribute[];
   cost: {
     totalAmount: MoneyV2;
   };
@@ -94,6 +95,20 @@ export interface ShopifyCart {
   };
 }
 
+export interface CartCustomAttribute {
+  key: string;
+  value: string;
+}
+
+export interface CartCustomPreview {
+  designId: string;
+  designUrl: string;
+  designPath: string;
+  handle: string;
+  sourceLabel: string;
+  cropAspect?: "4:5" | "1:1";
+}
+
 export interface CartItem {
   variantId: string;
   productId: string;
@@ -107,4 +122,8 @@ export interface CartItem {
   lineId?: string;
   /** Pre-order product: only a 40% deposit is paid now. */
   preorder?: boolean;
+  /** Unique disambiguator when two cart lines share the same variantId with different custom designs. */
+  lineKey?: string;
+  customAttributes?: CartCustomAttribute[];
+  customPreview?: CartCustomPreview;
 }

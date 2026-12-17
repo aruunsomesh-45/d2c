@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import type { ShopifyCollectionSummary } from "@/lib/shopify/products";
+import { collectionOrder } from "@/lib/products/featuredOrder";
 
 interface CategoryTile {
   handle: string;
@@ -120,7 +121,7 @@ export function CollectionDiscovery({ collections = [] }: CollectionDiscoveryPro
 
         {/* 4 Category Tiles Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-6 lg:gap-8">
-          {tiles.map((cat) => (
+          {collectionOrder(tiles).map((cat) => (
             <Link
               key={cat.title}
               href={cat.href}

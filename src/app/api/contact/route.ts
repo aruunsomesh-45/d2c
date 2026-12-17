@@ -41,9 +41,13 @@ export async function POST(req: Request) {
   }
 
   const name = typeof data.name === "string" && data.name.trim().length >= 2 ? data.name.trim().slice(0, 80) : email.split("@")[0];
-  const subject = typeof data.subject === "string" && data.subject.trim() ? data.subject.trim().slice(0, 150) : "Custom mirror inquiry";
+  const requestedSubject = typeof data.subject === "string" && data.subject.trim() ? data.subject.trim().slice(0, 150) : "Custom mirror inquiry";
+  // Reserve the tracker event labels for server-generated rows.
+  const subject = /^(paid order\b|instagram mirror generated$)/i.test(requestedSubject)
+    ? "Customer enquiry - " + requestedSubject : requestedSubject;
   const message = typeof data.message === "string" && data.message.trim() ? data.message.trim().slice(0, 2000) : "";
-  const source = typeof data.source === "string" && data.source.trim() ? data.source.trim().slice(0, 60) : "website-contact";
+  const requestedSource = typeof data.source === "string" && data.source.trim() ? data.source.trim().slice(0, 60) : "website-contact";
+  const source = /^(paid-order|instagram-generated)$/i.test(requestedSource) ? "website-contact" : requestedSource;
 
   try {
 

@@ -42,7 +42,7 @@ it("authorizes revalidation, scopes it to storefront paths, and hides errors", a
   expect(revalidatePath).not.toHaveBeenCalled();
   const res = await revalidate(request("revalidate?secret=" + secret, ""));
   expect(await res.json()).toEqual({ revalidated: true, timestamp: expect.any(String) });
-  expect(vi.mocked(revalidatePath).mock.calls).toEqual([["/"], ["/collections/[handle]", "page"], ["/products/[handle]", "page"]]);
+  expect(vi.mocked(revalidatePath).mock.calls).toEqual([["/"], ["/collections/[handle]", "page"], ["/products/[handle]", "page"], ["/blogs"], ["/blogs/[handle]", "page"], ["/sitemap.xml"]]);
   vi.mocked(revalidatePath).mockImplementationOnce(() => { throw new Error(secret); });
   const failed = await revalidate(request("revalidate?secret=" + secret, ""));
   expect(failed.status).toBe(500);

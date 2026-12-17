@@ -219,11 +219,11 @@ export async function GET(
 
     <div class="footer">
       <p style="margin: 0 0 4px 0;">
-        Thank you for choosing JuztMirrors. Every piece is precision laser-crafted in our Bengaluru studio.
+        Thank you for choosing JuztMirrors. Every piece is precision laser-crafted in our Chennai studio.
       </p>
       <p style="margin: 0;">
         <strong>100% Free Transit Guarantee:</strong> In the rare event of transit damage, report within 48 hours to <code>juztmirrors@gmail.com</code> with photos.<br>
-        This is a computer-generated tax invoice. Jurisdiction: Bengaluru, Karnataka, India.
+        This is a computer-generated tax invoice. Jurisdiction: ${esc(invoice.seller.city)}, ${esc(invoice.seller.state)}, India.
       </p>
     </div>
   </div>

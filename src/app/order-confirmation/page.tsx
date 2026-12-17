@@ -86,7 +86,7 @@ export default async function OrderConfirmationPage({ searchParams }: OrderConfi
                   Thank You, {invoice.customer.name.split(" ")[0]}!
                 </h1>
                 <p className="text-xs sm:text-sm text-[#5D5552] mt-1">
-                  Your order <strong className="text-[#1B1717]">{invoice.shopifyOrderNumber}</strong> has been received by our Bengaluru studio.
+                  Your order <strong className="text-[#1B1717]">{invoice.shopifyOrderNumber}</strong> has been received by our Chennai studio.
                 </p>
               </div>
             </div>
@@ -199,7 +199,7 @@ export default async function OrderConfirmationPage({ searchParams }: OrderConfi
                 <div className="flex items-start gap-3">
                   <div className="relative w-14 h-14 rounded-lg overflow-hidden bg-[#EDEBDD] border border-[#C9C4B5] shrink-0">
                     <Image
-                      src={item.imageUrl || "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=400&q=80"}
+                      src={item.imageUrl || "/images/hero/hero-convex-mirror.jpg"}
                       alt={item.title}
                       fill
                       sizes="56px"

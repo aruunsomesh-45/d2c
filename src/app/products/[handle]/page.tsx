@@ -80,7 +80,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         <div className="flex flex-col lg:flex-row items-start gap-8 lg:gap-14">
           {/* Left Column: Asymmetric Editorial Gallery (~58% on Desktop) */}
           <div className="w-full lg:w-[58%] shrink-0">
-            <EditorialGallery images={product.images} title={product.title} />
+            <EditorialGallery images={product.images} title={product.title} handle={product.slug} />
           </div>
 
           {/* Right Column: Sticky Product Information (~42% on Desktop) */}

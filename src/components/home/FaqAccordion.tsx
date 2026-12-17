@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
 export function FaqAccordion() {
-  // Allow independent toggling of questions
   const [openIndices, setOpenIndices] = useState<Set<number>>(new Set([0]));
 
   const toggleItem = (idx: number) => {
@@ -21,46 +20,44 @@ export function FaqAccordion() {
 
   const faqs = [
     {
-      q: "Why does an acrylic mirror distort, and how can distortion be prevented during installation?",
-      a: "Because acrylic is flexible, any slight curve or unevenness in the wall causes a \"funhouse mirror\" warp. To prevent distortion, choose a thicker sheet (like 3 mm to 6 mm) and mount it flat against a completely smooth, rigid substrate such as MDF or plywood.",
+      q: "How do I hang a JuztMirrors mirror without drilling into rented walls?",
+      a: "Every mirror ships with heavy-duty mounting strips included in the box. Wipe your wall clean and dry, press the mirror firmly for 30 seconds on painted drywall, tile, wood, or laminate, and you're done—zero nails, holes, or wall damage.",
     },
     {
-      q: "Is an acrylic mirror truly shatterproof and safe for child-friendly or high-traffic spaces?",
-      a: "Acrylic is highly impact-resistant and up to 10 to 17 times more impact-tolerant than standard glass. It does not shatter into dangerous, sharp shards, making it ideal for daycares, schools, gyms, and commercial fitness centers.",
+      q: "Are acrylic mirrors really shatterproof and how does the reflection look?",
+      a: "Yes. We cut every piece from optical-grade cast acrylic, which is featherlight and up to 17× more impact-resistant than glass—it won't shatter into sharp shards. For the cleanest flat-mirror reflection, mount it smoothly against a flat wall or backing board, and peel off the protective film only after hanging.",
     },
     {
-      q: "How should acrylic mirrors be cleaned without scratching or clouding the surface?",
-      a: "Never use ammonia-based window sprays (like Windex or standard glass cleaners), alcohol, or paper towels, which cause micro-scratches. Use a clean microfiber cloth with lukewarm water and mild dish soap, or dedicated plastic polishes (such as Novus or Brillianize).",
+      q: "How do I clean an acrylic mirror without scratching or fogging it?",
+      a: "Use the microfibre cloth we include with plain lukewarm water or a drop of mild dish soap. Avoid ammonia or alcohol glass sprays (such as Colin) and paper towels—they dull acrylic over time.",
     },
     {
-      q: "What thickness should be selected for full-length wall mirrors versus small crafts?",
-      a: "For small crafts, signage, and laser-cut lettering, 1 mm to 2 mm sheets are lightweight and easy to process. For larger wall installations, gym panels, or public facilities, choose 3 mm to 6 mm sheets to maintain a flat, premium reflection.",
+      q: "What makes a 180° convex mirror different from a regular wall mirror?",
+      a: "Our convex dome mirrors curve outward for a wide-angle fisheye reflection that pulls your entire room and outfit into frame—ideal for room corners, outfit checks, and mirror selfies.",
     },
     {
-      q: "How do convex mirrors improve safety in parking lots, warehouses, and blind intersections?",
-      a: "A convex mirror features an outward-curving surface that extends the viewing angle (typically up to 160°). This eliminates blind spots and lets drivers, pedestrians, and forklift operators see approaching traffic before turning corners.",
+      q: "Can I order a custom quote mirror, logo, or different size?",
+      a: "Yes. Send us your quote, logo, sketch, or size requirement (from compact 12\" accents to 72\" statement pieces) on the contact form or WhatsApp, and our Chennai studio will reply with a mockup and price within 24 hours.",
     },
     {
-      q: "What is the difference between acrylic and polycarbonate lenses for convex security mirrors?",
-      a: "Acrylic convex mirrors offer superior optical clarity and natural UV stability for indoor retail or standard outdoor use. Polycarbonate convex mirrors offer virtually unbreakable impact resistance, making them ideal for heavy industrial loading docks or areas prone to vandalism.",
+      q: "What if my mirror arrives scratched or damaged in transit?",
+      a: "Every order is covered by our 100% Free Transit Replacement Guarantee. Share unboxing photos within 48 hours of delivery on email or WhatsApp, and we ship a brand-new replacement at zero cost.",
     },
     {
-      q: "How do I determine the correct convex mirror size for my viewing distance?",
-      a: "A practical industry guideline is approximately 1 inch of mirror diameter for every 1 foot of viewing distance. For example, a 16-to-18-inch mirror covers viewing areas up to 15–20 feet away (hallways/small shops), while a 26-to-36-inch mirror is best suited for driveway exits or large warehouse intersections.",
+      q: "How long does delivery take across India?",
+      a: "Standard catalog mirrors dispatch from Chennai within 1–2 business days (custom pieces in 3–5 days), and free express shipping reaches metro cities in 2–4 business days and other PIN codes in 4–7 business days.",
     },
   ];
 
   return (
     <section id="faq" className="py-14 sm:py-20 lg:py-24 bg-[#EDEBDD] text-[#1B1717] border-b border-[#C9C4B5] scroll-mt-20">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
         <div className="text-center mb-10 sm:mb-14">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-semibold tracking-tight text-[#1B1717]">
             Frequently Asked Questions
           </h2>
         </div>
 
-        {/* Unified FAQ Accordion List */}
         <div className="space-y-3 sm:space-y-4">
           {faqs.map((faq, idx) => {
             const isOpen = openIndices.has(idx);

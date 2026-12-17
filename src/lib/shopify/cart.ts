@@ -7,7 +7,13 @@ import {
 } from "./mutations";
 import { ShopifyCart } from "@/types/shopify";
 
-export async function createShopifyCart(lines: { merchandiseId: string; quantity: number }[]): Promise<ShopifyCart | null> {
+export interface ShopifyCartLineInput {
+  merchandiseId: string;
+  quantity: number;
+  attributes?: { key: string; value: string }[];
+}
+
+export async function createShopifyCart(lines: ShopifyCartLineInput[]): Promise<ShopifyCart | null> {
   try {
     const res = await shopifyFetch<{
       cartCreate: {
@@ -21,6 +27,7 @@ export async function createShopifyCart(lines: { merchandiseId: string; quantity
           lines: lines.map((line) => ({
             merchandiseId: line.merchandiseId,
             quantity: line.quantity,
+            ...(line.attributes?.length ? { attributes: line.attributes } : {}),
           })),
         },
       },
@@ -72,7 +79,16 @@ export interface CartForOrder {
   /** Subtotal before discounts, in paise. Equal to totalPaise when there is no discount. */
   subtotalPaise?: number;
   currency: string;
-  lines: { variantId: string; quantity: number; sku: string; title: string; unitPaise: number; imageUrl: string; preorder: boolean }[];
+  lines: {
+    variantId: string;
+    quantity: number;
+    sku: string;
+    title: string;
+    unitPaise: number;
+    imageUrl: string;
+    preorder: boolean;
+    attributes?: { key: string; value: string }[];
+  }[];
 }
 
 const CART_FOR_ORDER_QUERY = `
@@ -82,6 +98,7 @@ const CART_FOR_ORDER_QUERY = `
       lines(first: 50) {
         nodes {
           quantity
+          attributes { key value }
           merchandise {
             ... on ProductVariant {
               id
@@ -108,6 +125,7 @@ export async function fetchCartForOrder(cartId: string): Promise<CartForOrder | 
       lines: {
         nodes: {
           quantity: number;
+          attributes?: { key: string; value: string }[];
           merchandise: {
             id?: string;
             sku?: string | null;
@@ -130,6 +148,9 @@ export async function fetchCartForOrder(cartId: string): Promise<CartForOrder | 
     .map((l) => {
       const m = l.merchandise;
       const title = m.product?.title ? (m.title && m.title !== "Default Title" ? `${m.product.title} - ${m.title}` : m.product.title) : m.title ?? "Mirror";
+      const attrs = Array.isArray(l.attributes)
+        ? l.attributes.filter((a) => typeof a?.key === "string" && typeof a?.value === "string" && a.value.trim().length > 0)
+        : [];
       return {
         variantId: m.id as string,
         quantity: l.quantity,
@@ -139,6 +160,7 @@ export async function fetchCartForOrder(cartId: string): Promise<CartForOrder | 
         imageUrl: m.product?.featuredImage?.url ?? "",
         // Products tagged "preorder" take a deposit now; the balance is collected later.
         preorder: (m.product?.tags ?? []).some((t) => t.trim().toLowerCase() === "preorder"),
+        ...(attrs.length ? { attributes: attrs } : {}),
       };
     });
   return {

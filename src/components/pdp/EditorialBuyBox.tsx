@@ -1,11 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { EditorialProduct, EditorialVariant } from "@/types/editorialProduct";
 import { useCart } from "@/context/CartContext";
-import { Check, Plus, Minus, Truck, ShieldCheck, ArrowRight } from "lucide-react";
+import { Check, ChevronDown, Truck, ShieldCheck, ArrowRight, Loader2 } from "lucide-react";
 import { depositPaise, PREORDER_DEPOSIT_PERCENT } from "@/lib/checkout/preorder";
+import {
+  InstagramMirrorCustomizer,
+  type InstagramMirrorCustomizerHandle,
+} from "./InstagramMirrorCustomizer";
 
 const rupees = (paise: number) =>
   (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -26,13 +30,10 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
   );
   const [customInput, setCustomInput] = useState("");
   const [isAdded, setIsAdded] = useState(false);
-
-  // Accordion open states
-  const [openSection, setOpenSection] = useState<string | null>("details");
-
-  const toggleSection = (section: string) => {
-    setOpenSection((prev) => (prev === section ? null : section));
-  };
+  const [isSavingDesign, setIsSavingDesign] = useState(false);
+  const customizerRef = useRef<InstagramMirrorCustomizerHandle | null>(null);
+  const isInstagramCustomMirror =
+    product.slug === "instagram-custom-mirror" || product.sku === "JZM-IGM-4824";
 
   const activeVariant: EditorialVariant | undefined =
     product.variants.find((v) => v.id === selectedVariantId) || initialVariant || undefined;
@@ -51,8 +52,64 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
   const depositNowPaise = product.isPreorder ? depositPaise([{ unitPaise, quantity: 1, preorder: true }]) : 0;
   const balancePaiseDue = product.isPreorder ? unitPaise - depositNowPaise : 0;
 
-  const handleAddToCart = () => {
-    if (isSoldOut || isPriceTba || !activeVariant) return;
+  const handleAddToCart = async () => {
+    if (isSoldOut || isPriceTba || !activeVariant || isSavingDesign) return;
+
+    if (isInstagramCustomMirror && customizerRef.current) {
+      setIsSavingDesign(true);
+      try {
+        const saved = await customizerRef.current.exportAndSaveDesign();
+        if (!saved) return;
+
+        const songPart = saved.song ? ` · ${saved.song}` : "";
+        const variantLabel = `${saved.handle}${songPart}`;
+        const customAttributes = [
+          { key: "Custom @Handle", value: saved.handle },
+          ...(saved.song ? [{ key: "Song title", value: saved.song }] : []),
+          ...(saved.caption ? [{ key: "Caption", value: saved.caption }] : []),
+          { key: "Mirror Dimensions", value: "48 x 24 in (4 x 2 ft)" },
+          { key: "Glass", value: "Clear centre - do not print" },
+          { key: "Artwork Source", value: saved.sourceLabel },
+          ...(saved.instagramUrl ? [{ key: "Instagram URL", value: saved.instagramUrl }] : []),
+          ...Object.entries(saved.counts).filter(([,value]) => value).map(([key,value]) => ({key,value})),
+          { key: "Print Design ID", value: saved.designId },
+          { key: "Print Design URL", value: saved.designUrl },
+        ];
+
+        addToCart(
+          {
+            variantId: activeVariant.id,
+            productId: product.id,
+            title: product.title,
+            variantTitle: variantLabel,
+            handle: product.slug,
+            price: activeVariant.price,
+            imageUrl: saved.designPath,
+            currency: product.currency,
+            preorder: Boolean(product.isPreorder),
+            lineKey: `mirror:${saved.designId}`,
+            customAttributes,
+            customPreview: {
+              designId: saved.designId,
+              designUrl: saved.designUrl,
+              designPath: saved.designPath,
+              handle: saved.handle,
+              sourceLabel: saved.sourceLabel,
+            },
+          },
+          1
+        );
+
+        setIsAdded(true);
+        setTimeout(() => {
+          setIsAdded(false);
+          openCart();
+        }, 600);
+      } finally {
+        setIsSavingDesign(false);
+      }
+      return;
+    }
 
     const variantLabel = customInput.trim()
       ? `${activeVariant.title} — "${customInput.trim()}"`
@@ -81,7 +138,7 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
   };
 
   return (
-    <div className="w-full lg:sticky lg:top-24 flex flex-col space-y-6 text-[#1B1717] font-sans">
+    <div className="w-full min-w-0 flex flex-col space-y-5 text-[#1B1717] font-sans">
       {/* 1. Category / Collection & SKU */}
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -114,7 +171,7 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
       </div>
 
       {/* 3. Pricing */}
-      <div className="flex items-baseline gap-3">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         {isPriceTba ? (
           <span className="text-xl sm:text-2xl font-serif font-normal text-[#810100]">
             Price to be announced
@@ -143,52 +200,61 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
 
       {/* 4. Short Description & Design Story */}
       <div className="border-t border-[#C9C4B5]/60 pt-4 space-y-2.5">
-        <p className="text-sm text-[#1B1717] font-sans font-medium leading-relaxed">
+        <p className="whitespace-pre-line text-base text-[#1B1717] font-semibold leading-snug">
           {product.shortDescription ||
             product.description ||
-            "A distinctive sculptural mirror designed to bring light, character, and contemporary dimension into your space."}
+            "Shatterproof cast acrylic mirror, cut and finished to order in Chennai with damage-free mounting strips included."}
         </p>
         {product.designStory && product.designStory !== product.shortDescription && (
-          <p className="text-xs sm:text-sm text-[#5D5552] font-sans leading-relaxed">
+          <p className="text-sm text-[#5D5552] leading-relaxed">
             {product.designStory}
           </p>
         )}
       </div>
 
-      {/* Optional Custom Input for Personalised Mirrors */}
-      {product.customInputLabel && (
-        <div className="border-t border-[#C9C4B5]/60 pt-4 space-y-2">
-          <label
-            htmlFor="pdp-custom-input"
-            className="block text-xs font-sans uppercase tracking-wider font-semibold text-[#1B1717]"
-          >
-            {product.customInputLabel}
-          </label>
-          <input
-            id="pdp-custom-input"
-            type="text"
-            value={customInput}
-            onChange={(e) => setCustomInput(e.target.value)}
-            placeholder={product.customInputPlaceholder || "Enter your customisation details"}
-            className="w-full px-3.5 py-2.5 rounded-xs bg-[#F5F3E9] border border-[#C9C4B5] text-xs sm:text-sm font-sans text-[#1B1717] placeholder:text-[#5D5552]/70 focus:outline-none focus:border-[#810100]"
-          />
-          <p className="text-[11px] font-sans text-[#5D5552]">
-            Or send your custom details directly via{" "}
-            <Link href="/contact" className="text-[#810100] underline underline-offset-2">
-              Studio Concierge
-            </Link>{" "}
-            or Instagram{" "}
-            <a
-              href="https://instagram.com/juztmirrors"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#810100] underline underline-offset-2"
+      {/* Interactive Mirror Customizer for JZM-IGM-4824 OR plain custom text input for other mirrors */}
+      {isInstagramCustomMirror ? (
+        <InstagramMirrorCustomizer
+          ref={customizerRef}
+          frameWidthIn={product.customMirrorSpec?.frameWidthIn ?? 24}
+          frameHeightIn={product.customMirrorSpec?.frameHeightIn ?? 48}
+          placeholderHandle="@yourhandle"
+        />
+      ) : (
+        product.customInputLabel && (
+          <div className="border-t border-[#C9C4B5]/60 pt-4 space-y-2">
+            <label
+              htmlFor="pdp-custom-input"
+              className="block text-xs font-sans uppercase tracking-wider font-semibold text-[#1B1717]"
             >
-              @juztmirrors
-            </a>
-            .
-          </p>
-        </div>
+              {product.customInputLabel}
+            </label>
+            <input
+              id="pdp-custom-input"
+              type="text"
+              value={customInput}
+              onChange={(e) => setCustomInput(e.target.value)}
+              placeholder={product.customInputPlaceholder || "Enter your customisation details"}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F3E9] border border-[#C9C4B5] text-xs sm:text-sm font-sans text-[#1B1717] placeholder:text-[#5D5552]/70 focus:outline-none focus:border-[#810100]"
+            />
+            <p className="text-[11px] font-sans text-[#5D5552]">
+              Or send your custom details directly via{" "}
+              <Link href="/contact" className="text-[#810100] underline underline-offset-2">
+                our quote form
+              </Link>{" "}
+              or Instagram{" "}
+              <a
+                href="https://www.instagram.com/juztmirrors/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#810100] underline underline-offset-2"
+              >
+                @juztmirrors
+              </a>
+              .
+            </p>
+          </div>
+        )
       )}
 
       {/* 5. Variant / Size Selector (if multiple variants exist) */}
@@ -213,7 +279,7 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
                   type="button"
                   onClick={() => setSelectedVariantId(s.variantId)}
                   disabled={!s.available}
-                  className={`py-2.5 px-3 rounded-xs text-center transition-all cursor-pointer border text-xs font-sans ${
+                  className={`py-2.5 px-3 rounded-xl text-center transition-all cursor-pointer border text-xs font-sans ${
                     isSelected
                       ? "bg-[#810100] text-[#EDEBDD] border-[#810100] font-semibold shadow-xs"
                       : "bg-[#F5F3E9] hover:bg-[#810100]/10 hover:border-[#810100] hover:text-[#810100] text-[#1B1717] border-[#C9C4B5]"
@@ -235,18 +301,18 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
         {isPriceTba ? (
           <Link
             href="/contact"
-            className="w-full py-4 rounded-xs font-sans text-xs sm:text-sm uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer shadow-sm bg-[#1B1717] hover:bg-[#810100] text-[#EDEBDD]"
+            className="w-full py-4 rounded-xl font-sans text-xs sm:text-sm uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-colors duration-200 cursor-pointer shadow-sm bg-[#1B1717] hover:bg-[#810100] text-[#EDEBDD]"
           >
-            <span>ENQUIRE / NOTIFY ME</span>
+            <span>ENQUIRE OR NOTIFY ME</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         ) : (
           <button
             onClick={handleAddToCart}
-            disabled={isSoldOut}
+            disabled={isSoldOut || isSavingDesign}
             aria-label="Add to cart"
-            className={`w-full py-4 rounded-xs font-sans text-xs sm:text-sm uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-sm ${
-              isSoldOut
+            className={`w-full py-4 rounded-xl font-sans text-xs sm:text-sm uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-sm ${
+              isSoldOut || isSavingDesign
                 ? "bg-[#C9C4B5] text-[#5D5552] cursor-not-allowed"
                 : isAdded
                 ? "bg-[#630000] text-[#EDEBDD] scale-[0.99]"
@@ -255,11 +321,18 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
           >
             {isSoldOut ? (
               <span>SOLD OUT</span>
+            ) : isSavingDesign ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>SAVING CUSTOM ARTWORK…</span>
+              </>
             ) : isAdded ? (
               <>
                 <Check className="w-4 h-4 stroke-[2.5]" />
                 <span>ADDED TO BAG</span>
               </>
+            ) : isInstagramCustomMirror ? (
+              <span>SAVE ARTWORK & ADD TO BAG</span>
             ) : product.isPreorder ? (
               <span>PRE-ORDER · PAY ₹{rupees(depositNowPaise)}</span>
             ) : (
@@ -291,120 +364,53 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
         </div>
       </div>
 
-      {/* 7. Product-Specific Accordions matching product page specs */}
-      <div className="border-t border-[#C9C4B5]/70 divide-y divide-[#C9C4B5]/70 pt-1">
-        {/* Accordion 1: PRODUCT DETAILS */}
-        <div className="py-4">
-          <button
-            type="button"
-            onClick={() => toggleSection("details")}
-            className="w-full flex items-center justify-between text-left group cursor-pointer"
-            aria-expanded={openSection === "details"}
-          >
-            <span className="text-xs font-sans uppercase tracking-widest font-semibold text-[#1B1717] group-hover:text-[#810100] transition-colors">
-              PRODUCT DETAILS
-            </span>
-            <span className="text-[#810100] text-sm group-hover:scale-110 transition-transform">
-              {openSection === "details" ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            </span>
-          </button>
-          {openSection === "details" && (
-            <div className="mt-3.5 text-xs text-[#1B1717]/85 font-sans leading-relaxed space-y-2">
-              {product.sku && (
-                <p>
-                  <strong>Collection:</strong> {product.category} • <strong>SKU:</strong> {product.sku}
-                </p>
-              )}
-              <p className="font-semibold text-[#1B1717]">In the Box:</p>
-              <ul className="space-y-1.5 list-disc list-inside">
-                {(product.inTheBox || product.garmentDetails).map((item, idx) => (
-                  <li key={idx} className="marker:text-[#810100]">
-                    {item}
-                  </li>
-                ))}
-              </ul>
+      <section aria-label="Mirror specifications" className="divide-y divide-[#C9C4B5] border-y border-[#C9C4B5]">
+        <InfoGroup title="Product details" expanded>
+          <p className="mb-2 font-medium">In the box</p>
+          <BulletList items={product.inTheBox || product.garmentDetails} />
+        </InfoGroup>
+        <InfoGroup title="Dimensions and material" expanded>
+          <BulletList items={[
+            product.dimensionsText && <><strong>Size</strong>{" "}{product.dimensionsText}</>,
+            <><strong>Material</strong>{" "}{product.materialText || "Acrylic mirror"}</>,
+            product.finishText && <><strong>Finish</strong>{" "}{product.finishText}</>,
+          ]} />
+        </InfoGroup>
+        {(product.shippingNote || product.returnsNote) && (
+          <InfoGroup title="Shipping and returns">
+            <BulletList items={[product.shippingNote, product.returnsNote]} />
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#810100] underline underline-offset-4">
+              <Link href="/pages/shipping-policy">Shipping policy</Link>
+              <Link href="/pages/refund-policy">Returns policy</Link>
             </div>
-          )}
-        </div>
-
-        {/* Accordion 2: DIMENSIONS & MATERIAL */}
-        <div className="py-4">
-          <button
-            type="button"
-            onClick={() => toggleSection("dimensions")}
-            className="w-full flex items-center justify-between text-left group cursor-pointer"
-            aria-expanded={openSection === "dimensions"}
-          >
-            <span className="text-xs font-sans uppercase tracking-widest font-semibold text-[#1B1717] group-hover:text-[#810100] transition-colors">
-              DIMENSIONS & MATERIAL
-            </span>
-            <span className="text-[#810100] text-sm group-hover:scale-110 transition-transform">
-              {openSection === "dimensions" ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            </span>
-          </button>
-          {openSection === "dimensions" && (
-            <div className="mt-3.5 text-xs text-[#1B1717]/85 font-sans leading-relaxed space-y-2">
-              {product.dimensionsText && (
-                <p>
-                  <strong>Dimensions:</strong> {product.dimensionsText}
-                </p>
-              )}
-              <p>
-                <strong>Material:</strong>{" "}
-                {product.materialText ||
-                  "Optical-grade shatterproof cast acrylic with silver nitrate reflection coating."}
-              </p>
-              <p>
-                <strong>Frame / Rim:</strong>{" "}
-                {product.finishText ||
-                  "Laser diamond edge finish with smooth tactile border."}
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Accordion 4: USER MANUAL — MOUNTING & CARE */}
-        <div className="py-4">
-          <button
-            type="button"
-            onClick={() => toggleSection("manual")}
-            className="w-full flex items-center justify-between text-left group cursor-pointer"
-            aria-expanded={openSection === "manual"}
-          >
-            <span className="text-xs font-sans uppercase tracking-widest font-semibold text-[#1B1717] group-hover:text-[#810100] transition-colors">
-              USER MANUAL — MOUNTING & CARE
-            </span>
-            <span className="text-[#810100] text-sm group-hover:scale-110 transition-transform">
-              {openSection === "manual" ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            </span>
-          </button>
-          {openSection === "manual" && (
-            <div className="mt-3.5 text-xs text-[#1B1717]/85 font-sans leading-relaxed space-y-2">
-              {product.userManual ? (
-                <>
-                  <p>
-                    <strong>Before Mounting:</strong> {product.userManual.beforeMounting}
-                  </p>
-                  <p>
-                    <strong>Mounting:</strong> {product.userManual.mounting}
-                  </p>
-                  <p>
-                    <strong>Care:</strong> {product.userManual.care}
-                  </p>
-                </>
-              ) : (
-                <ul className="space-y-1.5 list-disc list-inside">
-                  {product.washCare.map((item, idx) => (
-                    <li key={idx} className="marker:text-[#810100]">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+          </InfoGroup>
+        )}
+        <InfoGroup title="Mounting and care">
+          <BulletList items={product.mountingCare ? [product.mountingCare] : product.washCare} />
+        </InfoGroup>
+      </section>
     </div>
+  );
+}
+
+function InfoGroup({title, expanded = false, children}: {
+  title: string; expanded?: boolean; children: React.ReactNode;
+}) {
+  return (
+    <details open={expanded} className="group">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-[15px] font-semibold hover:text-[#810100] [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown aria-hidden size={17} className="shrink-0 text-[#810100] group-open:rotate-180"/>
+      </summary>
+      <div className="pb-5 text-sm leading-6 text-[#514946]">{children}</div>
+    </details>
+  );
+}
+
+function BulletList({items}: {items: React.ReactNode[]}) {
+  return (
+    <ul className="list-outside list-disc space-y-1.5 pl-5 marker:text-[#810100] [&_strong]:font-semibold [&_strong]:text-[#1B1717]">
+      {items.filter(Boolean).map((item, index) => <li key={index} className="pl-1">{item}</li>)}
+    </ul>
   );
 }

@@ -24,6 +24,10 @@ export const CART_CREATE_MUTATION = `
             node {
               id
               quantity
+              attributes {
+                key
+                value
+              }
               cost {
                 totalAmount {
                   amount

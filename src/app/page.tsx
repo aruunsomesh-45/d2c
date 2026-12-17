@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { getProducts, getCollections } from "@/lib/shopify/products";
+import { featuredOrder } from "@/lib/products/featuredOrder";
 import { collectHeroImages } from "@/lib/heroImages";
 import { getAllActiveTestimonials } from "@/lib/testimonials/testimonialService";
 import { Hero } from "@/components/hero/Hero";
-import { FrameSlider } from "@/components/home/FrameSlider";
-import { DEFAULT_VIDEO_REELS } from "@/components/home/ReelSlider";
+import { FrameSlider, DEFAULT_VIDEO_REELS } from "@/components/home/FrameSlider";
 import { CollectionDiscovery } from "@/components/home/CollectionDiscovery";
 import { BestsellersSection } from "@/components/home/BestsellersSection";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
@@ -19,11 +19,12 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [products, collections, testimonials] = await Promise.all([
+  const [catalog, collections, testimonials] = await Promise.all([
     getProducts(30),
     getCollections(10),
     getAllActiveTestimonials(),
   ]);
+  const products = featuredOrder(catalog);
   const heroImages = collectHeroImages(products);
   const marqueeItems = toMarqueeItems(testimonials);
 

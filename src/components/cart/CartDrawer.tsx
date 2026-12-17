@@ -73,28 +73,40 @@ export function CartDrawer() {
                     Explore our viral beverage silhouettes, convex selfie mirrors, and organic wavy designs.
                   </p>
                 </div>
-                <button
+                <Link
+                  href="/collections/all"
                   onClick={closeCart}
-                  className="mt-2 bg-[#810100] hover:bg-[#630000] text-[#EDEBDD] font-semibold px-5 py-2.5 rounded-full text-xs font-sans tracking-wider shadow-sm transition-all cursor-pointer"
+                  className="mt-2 inline-flex items-center justify-center bg-[#810100] hover:bg-[#630000] text-[#EDEBDD] font-semibold px-6 py-3 rounded-xl text-xs font-sans uppercase tracking-wider shadow-sm transition-colors cursor-pointer"
                 >
-                  <Link href="/collections/all">EXPLORE BESTSELLERS</Link>
-                </button>
+                  Explore Mirrors
+                </Link>
               </div>
             ) : (
-              cart.map((item) => (
+              cart.map((item) => {
+                const lineKey = item.lineKey || item.variantId;
+                return (
                 <div
-                  key={item.variantId}
+                  key={lineKey}
                   className="flex gap-4 p-3 bg-[#F5F3E9] rounded-2xl border border-[#C9C4B5] shadow-xs"
                 >
                   <div className="relative w-20 h-24 rounded-xl overflow-hidden bg-[#EDEBDD] border border-[#C9C4B5] shrink-0">
-                    <Image
-                      src={item.imageUrl}
-                      alt={item.title}
-                      fill
-                      sizes="80px"
-                      suppressHydrationWarning
-                      className="object-cover"
-                    />
+                    {item.customPreview ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.customPreview.designPath}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <Image
+                        src={item.imageUrl}
+                        alt={item.title}
+                        fill
+                        sizes="80px"
+                        suppressHydrationWarning
+                        className="object-cover"
+                      />
+                    )}
                   </div>
 
                   <div className="flex flex-col justify-between flex-1 min-w-0">
@@ -108,7 +120,7 @@ export function CartDrawer() {
                           {item.title}
                         </Link>
                         <button
-                          onClick={() => removeFromCart(item.variantId)}
+                          onClick={() => removeFromCart(lineKey)}
                           className="text-[#5D5552] hover:text-[#810100] transition-colors p-1 cursor-pointer"
                           aria-label={`Remove ${item.title}`}
                         >
@@ -121,12 +133,17 @@ export function CartDrawer() {
                           {item.variantTitle}
                         </p>
                       )}
+                      {item.customPreview?.sourceLabel && (
+                        <p className="text-[#810100] text-[10px] font-sans font-medium mt-0.5 truncate">
+                          {item.customPreview.sourceLabel}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex items-center justify-between mt-3">
                       <div className="flex items-center border border-[#C9C4B5] rounded-lg bg-[#EDEBDD]">
                         <button
-                          onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
+                          onClick={() => updateQuantity(lineKey, item.quantity - 1)}
                           className="p-1 text-[#5D5552] hover:text-[#1B1717] transition-colors cursor-pointer"
                           aria-label="Decrease quantity"
                         >
@@ -134,7 +151,7 @@ export function CartDrawer() {
                         </button>
                         <span className="px-2 text-xs font-sans font-medium text-[#1B1717]">{item.quantity}</span>
                         <button
-                          onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
+                          onClick={() => updateQuantity(lineKey, item.quantity + 1)}
                           className="p-1 text-[#5D5552] hover:text-[#1B1717] transition-colors cursor-pointer"
                           aria-label="Increase quantity"
                         >
@@ -148,7 +165,8 @@ export function CartDrawer() {
                     </div>
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
 
@@ -197,7 +215,7 @@ export function CartDrawer() {
                 {isCheckingOut ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Connecting to Shopify Checkout...</span>
+                    <span>Opening Checkout...</span>
                   </>
                 ) : (
                   <>

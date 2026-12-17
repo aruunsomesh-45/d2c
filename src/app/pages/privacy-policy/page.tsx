@@ -37,7 +37,7 @@ export default function PrivacyPolicyPage() {
         <section id="introduction" className="scroll-mt-24 space-y-3">
           <h2 className={H2}>1. Scope & Applicable Laws</h2>
           <p>
-            Welcome to <strong>JuztMirrors</strong> (&ldquo;we&rdquo;, &ldquo;our&rdquo;, &ldquo;us&rdquo;). This policy covers personal data processed through <code className={CODE}>juztmirrors.in</code>, our customer service channels, and our studio in Bengaluru, India. It is written to comply with the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong>, the <strong>Information Technology Act, 2000</strong>, the <strong>SPDI Rules, 2011</strong>, and the <strong>Consumer Protection (E-Commerce) Rules, 2020</strong>.
+            Welcome to <strong>JuztMirrors</strong> (&ldquo;we&rdquo;, &ldquo;our&rdquo;, &ldquo;us&rdquo;). This policy covers personal data processed through <code className={CODE}>juztmirrors.in</code>, our customer service channels, and our studio in Chennai, India. It is written to comply with the <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong>, the <strong>Information Technology Act, 2000</strong>, the <strong>SPDI Rules, 2011</strong>, and the <strong>Consumer Protection (E-Commerce) Rules, 2020</strong>.
           </p>
           <div className="p-4 rounded-xl bg-[#EDEBDD] border border-[#810100]/30 text-xs sm:text-sm text-[#1B1717] space-y-1">
             <span className="font-semibold block uppercase tracking-wider text-[11px] text-[#810100]">How our store is built</span>
@@ -55,6 +55,7 @@ export default function PrivacyPolicyPage() {
             <li><strong>Identity and contact details:</strong> name, billing and shipping address, mobile number and email address.</li>
             <li><strong>Custom commission details:</strong> dimensions, text for engravings, uploaded vector outlines, room photos and design preferences.</li>
             <li><strong>Correspondence:</strong> messages sent through our concierge form, email or WhatsApp.</li>
+            <li>When you generate an Instagram mirror or add it to your cart, we save the artwork privately in Shopify and record its design ID in Google Sheets. If you request a follow-up, we also save your Instagram handle and link so we can message you about the design. A paid order connects the design and its Instagram details to your purchase for fulfilment.</li>
             <li><strong>Order history:</strong> products bought, options chosen (diameter, thickness, rim colour), order value, invoice numbers and delivery records.</li>
             <li><strong>Checkout details:</strong> the delivery address with PIN code, a mobile number for courier updates, delivery instructions, and your GSTIN if you ask for a business invoice.</li>
             <li><strong>Automatic technical data:</strong> IP address, approximate city and state, browser and device details, pages viewed and referring sites. This keeps the site running and blocks bots.</li>
@@ -104,7 +105,7 @@ export default function PrivacyPolicyPage() {
             <li>
               <strong>Service providers</strong> who process data for us: Shopify (product catalogue, orders and checkout), Razorpay (payments) and Vercel (hosting). Each acts under a data processing agreement.
             </li>
-            <li><strong>Couriers</strong> (<strong>[Delhivery / Bluedart / DTDC / Xpressbees / Shiprocket]</strong>) that receive your name, shipping address and phone number to deliver your order.</li>
+            <li><strong>Couriers</strong> (<strong>Delhivery, Bluedart, DTDC, Xpressbees, and Shiprocket</strong>) that receive your name, shipping address and phone number to deliver your order.</li>
             <li><strong>Authorities and advisors</strong> where the law requires it, and our accountants and lawyers under confidentiality.</li>
           </ul>
           <p>

@@ -39,7 +39,7 @@ export function PolicyContact() {
         </h3>
 
         <p className="text-xs sm:text-sm text-[#5D5552] leading-relaxed font-sans mb-8">
-          Have questions regarding this policy, custom optical acrylic tolerances, or an active consignment? Our concierge artisans and legal compliance team in Bengaluru are here to provide direct, dedicated support.
+          Questions about this policy, custom mirror sizing, or an active order? Our studio team in Chennai is here to help directly.
         </p>
 
         {/* Support Categories Grid */}

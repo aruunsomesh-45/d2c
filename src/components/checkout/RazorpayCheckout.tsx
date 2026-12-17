@@ -126,7 +126,11 @@ export function RazorpayCheckout() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: cart.map((i) => ({ merchandiseId: i.variantId, quantity: i.quantity })),
+          items: cart.map((i) => ({
+            merchandiseId: i.variantId,
+            quantity: i.quantity,
+            ...(i.customAttributes?.length ? { attributes: i.customAttributes } : {}),
+          })),
           // Codes cannot be combined with pre-orders, so none is sent for a pre-order cart.
           discountCode: preorderCart ? "" : discount?.code ?? "",
         }),
@@ -218,14 +222,14 @@ export function RazorpayCheckout() {
         </header>
 
         {preorderCart ? (
-          <div className="rounded-xl border border-dashed border-[#810100]/50 bg-[#F8F8FB] p-4 text-sm">
+          <div className="rounded-xl border border-dashed border-[#810100]/50 bg-[#F5F3E9] p-4 text-sm">
             <p className="font-medium">Promo codes aren&apos;t available on pre-orders.</p>
             <p className="mt-1 text-xs opacity-70">
               To use a code, remove the pre-order item from your cart and check out with your other items.
             </p>
           </div>
         ) : (
-        <section aria-label="Promo code" className="rounded-xl border border-[#C9C4B5] bg-[#F8F8FB] p-4 text-sm">
+        <section aria-label="Promo code" className="rounded-xl border border-[#C9C4B5] bg-[#F5F3E9] p-4 text-sm">
           {discount ? (
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-start gap-3">
@@ -271,7 +275,7 @@ export function RazorpayCheckout() {
                   placeholder="Enter code"
                   aria-invalid={Boolean(discountError)}
                   aria-describedby={discountError ? "discount-error" : undefined}
-                  className="min-h-11 min-w-0 flex-1 rounded-md border border-[#C9C4B5] bg-white px-3 font-mono text-sm uppercase outline-none focus:border-[#810100] focus:ring-1 focus:ring-[#810100]"
+                  className="min-h-11 min-w-0 flex-1 rounded-md border border-[#C9C4B5] bg-[#EDEBDD] px-3 font-mono text-sm uppercase outline-none focus:border-[#810100] focus:ring-1 focus:ring-[#810100]"
                 />
                 <button
                   type="button"
@@ -303,7 +307,7 @@ export function RazorpayCheckout() {
                           onClick={() => applyDiscount(o.code)}
                           disabled={checkingDiscount}
                           aria-label={`Apply code ${o.code}, ${o.label}`}
-                          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md border border-dashed border-[#810100]/60 bg-white px-3 py-2 text-left hover:border-[#810100] hover:bg-[#810100]/5 disabled:opacity-50"
+                          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md border border-dashed border-[#810100]/60 bg-[#EDEBDD] px-3 py-2 text-left hover:border-[#810100] hover:bg-[#810100]/5 disabled:opacity-50"
                         >
                           <span>
                             <span className="block font-mono text-sm font-semibold">{o.code}</span>
@@ -349,11 +353,15 @@ export function RazorpayCheckout() {
         <h2 className="font-serif text-2xl">Your order</h2>
         <ul className="mt-6 divide-y divide-[#C9C4B5]">
           {cart.map((item) => (
-            <li key={item.variantId} className="flex gap-4 py-4">
+            <li key={item.lineKey || item.variantId} className="flex gap-4 py-4">
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md border border-[#C9C4B5] bg-[#EDEBDD]">
-                {item.imageUrl && (
+                {(item.customPreview?.designPath || item.imageUrl) && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={item.imageUrl} alt="" className="h-full w-full object-cover" />
+                  <img
+                    src={item.customPreview?.designPath || item.imageUrl}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
                 )}
                 <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#1B1717] text-[10px] text-[#EDEBDD]">
                   {item.quantity}
@@ -362,6 +370,9 @@ export function RazorpayCheckout() {
               <div className="flex-1 text-sm">
                 <p className="font-medium">{item.title}</p>
                 {item.variantTitle && <p className="opacity-70">{item.variantTitle}</p>}
+                {item.customPreview?.sourceLabel && (
+                  <p className="text-xs text-[#810100]">{item.customPreview.sourceLabel}</p>
+                )}
               </div>
               <p className="text-sm">₹{(item.price * item.quantity).toLocaleString("en-IN")}</p>
             </li>

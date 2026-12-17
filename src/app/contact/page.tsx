@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Mail, MessageSquare, MapPin } from "lucide-react";
 import { OneQuestionFlow } from "@/components/contact/OneQuestionFlow";
-import { EnquiryLauncher } from "@/components/enquiry/EnquiryLauncher";
 import { InstagramIcon } from "@/components/icons/InstagramIcon";
 
 export const metadata: Metadata = {
@@ -38,7 +37,7 @@ export default function ContactPage() {
                 Have a Custom Shape or Dimension in Mind?
               </h3>
               <p className="text-xs text-[#5D5552] font-sans leading-relaxed mb-3">
-                From oversized commercial fisheye installations to bespoke laser-cut silhouette logos and wedding keepsake mirrors, our Bengaluru atelier builds 1-of-1 pieces tailored to your exact CAD specs or sketches.
+                From oversized commercial convex mirrors to custom laser-cut logos and wedding guestbook mirrors, our Chennai studio builds 1-of-1 pieces from your sketch or CAD file.
               </p>
               <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-[#1B1717]">
                 <div className="flex items-center gap-1.5">
@@ -87,8 +86,8 @@ export default function ContactPage() {
                   <MapPin className="w-5 h-5 text-[#810100]" />
                 </div>
                 <div>
-                  <h3 className="font-sans text-xs uppercase tracking-wider text-[#1B1717] font-semibold">Studio Workshop</h3>
-                  <p className="text-[#5D5552] text-xs mt-0.5 font-sans font-normal">Laser Craft Unit 4B, Industrial Estate, Bengaluru, India</p>
+                  <h3 className="font-sans text-xs uppercase tracking-wider text-[#1B1717] font-semibold">Studio Address</h3>
+                  <p className="text-[#5D5552] text-xs mt-0.5 font-sans font-normal">EA Chambers, 7th Floor, Express Avenue Chamber 2 (No. 49/50L), Whites Road, Express Estate, Royapettah, Chennai, Tamil Nadu 600014</p>
                 </div>
               </div>
             </div>
@@ -120,7 +119,7 @@ export default function ContactPage() {
 
                 {/* Reddit */}
                 <a
-                  href="https://reddit.com"
+                  href="https://www.reddit.com/user/juztmirrors/"
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-2 text-[#5D5552] hover:text-[#810100] transition-colors text-xs font-sans group cursor-pointer"
@@ -156,7 +155,6 @@ export default function ContactPage() {
           <div className="lg:col-span-7 flex items-center justify-center w-full">
             <div className="flex w-full flex-col items-center">
               <OneQuestionFlow />
-              <EnquiryLauncher />
             </div>
           </div>
         </div>

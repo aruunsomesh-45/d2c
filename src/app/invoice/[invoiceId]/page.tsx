@@ -293,7 +293,7 @@ export default async function InvoiceDetailPage({ params, searchParams }: Invoic
               Artisan Notes &amp; Transit Assurance
             </h3>
             <p className="leading-relaxed">
-              Every mirror is precision laser-cut from high-impact optical cast acrylic in our Bengaluru workshop and packaged in 5-layer industrial crating. Protected under our <strong>100% Free Transit Guarantee</strong>.
+              Every mirror is precision laser-cut from high-impact optical cast acrylic in our Chennai studio and packaged in multi-layer protective bracing. Protected under our <strong>100% Free Transit Guarantee</strong>.
             </p>
             {invoice.notes && (
               <p className="italic text-neutral-600">Note: {invoice.notes}</p>
@@ -402,7 +402,7 @@ export default async function InvoiceDetailPage({ params, searchParams }: Invoic
             Thank you for bringing JuztMirrors into your space.
           </p>
           <p className="max-w-xl mx-auto leading-relaxed">
-            This is a computer-generated tax invoice issued by {invoice.seller.registeredName}. CIN: {invoice.seller.cin || "U52590KA2024PTC184920"}. No physical signature is required. Disputes are subject to the exclusive jurisdiction of the competent courts in Bengaluru, Karnataka, India.
+            This is a computer-generated tax invoice issued by {invoice.seller.registeredName}.{invoice.seller.cin ? ` CIN: ${invoice.seller.cin}.` : ""} No physical signature is required. Disputes are subject to the exclusive jurisdiction of the competent courts in {invoice.seller.city}, {invoice.seller.state}, India.
           </p>
           <p className="text-neutral-400">
             For care guides, mounting instructions, or transit assistance: <code>{invoice.seller.email}</code>

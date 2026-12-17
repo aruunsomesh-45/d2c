@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProducts, getCollections, getCollectionProducts } from "@/lib/shopify/products";
 import { CollectionCatalog } from "@/components/collections/CollectionCatalog";
+import { collectionOrder, featuredOrder } from "@/lib/products/featuredOrder";
 import { CollectionHeaderImage } from "@/components/collections/CollectionHeaderImage";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -131,7 +132,7 @@ export default async function CollectionPage({ params, searchParams }: Collectio
 
         {/* Collection Category Switcher (Brand Palette Switch) */}
         <div className="flex items-center gap-2.5 overflow-x-auto pb-4 scrollbar-none mb-8 sm:mb-10">
-          {collectionTabs.map((tab) => {
+          {collectionOrder(collectionTabs).map((tab) => {
             const isActive = handle === tab.handle;
             return (
               <Link
@@ -150,7 +151,7 @@ export default async function CollectionPage({ params, searchParams }: Collectio
         </div>
 
         {/* Filter Sidebar + Product Grid */}
-        <CollectionCatalog products={filtered} />
+        <CollectionCatalog products={featuredOrder(filtered)} />
       </div>
     </div>
   );

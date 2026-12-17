@@ -144,7 +144,13 @@ async function fulfilCore(
         state: shipping.state,
         pincode: shipping.pincode,
       },
-      lines: cart.lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
+      lines: cart.lines.map((l) => ({
+        variantId: l.variantId,
+        quantity: l.quantity,
+        ...(l.attributes?.length
+          ? { properties: l.attributes.map((a) => ({ name: a.key, value: a.value })) }
+          : {}),
+      })),
       deliveryPaise,
       preorder,
       amountPaise: order.amount,

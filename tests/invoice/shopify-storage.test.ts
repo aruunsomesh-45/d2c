@@ -37,9 +37,22 @@ it("persists encrypted invoice, delivery state and refunds on Shopify without lo
   expect(raw).not.toContain(invoice.securityToken);
   expect(verifyInvoiceAccessToken(invoice.securityToken,invoice.id).isValid).toBe(true);
   expect((await generateInvoiceFromShopifyOrder(order)).isExisting).toBe(true);
+  const designId = "des_" + "f".repeat(32);
+  order.line_items[0].properties = [
+    {name:"Print Design ID",value:designId},
+    {name:"Custom @Handle",value:"@shopper"},
+    {name:"Instagram URL",value:"https://www.instagram.com/shopper/"},
+    {name:"Print Design URL",value:"https://example.org/private?sig=secret"},
+  ];
+  await syncPaidOrder({...order,financial_status:"pending"});
+  expect(send).not.toHaveBeenCalled();
   await syncPaidOrder(order);
   await syncPaidOrder(order);
   expect(send).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(send.mock.calls[0][1].body)).toMatchObject({
+    designId, status:"paid", instagramHandle:"shopper", instagramUrl:"https://www.instagram.com/shopper/"
+  });
+  expect(send.mock.calls[0][1].body).not.toContain("sig=secret");
   for(let i=0;i<2;i++) await issueCreditNoteForRefund(invoice.id,20,"test","456");
   const saved=await getInvoiceById(invoice.id);
   expect(saved?.creditNotes).toHaveLength(1);

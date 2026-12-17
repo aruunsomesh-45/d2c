@@ -59,14 +59,15 @@ export interface EditorialProduct {
   finishText?: string;
   customInputLabel?: string;
   customInputPlaceholder?: string;
+  customMirrorSpec?: {
+    frameWidthIn: number;
+    frameHeightIn: number;
+    printableWidthIn: number;
+    printableHeightIn: number;
+  };
   shippingNote?: string;
   returnsNote?: string;
-  userManual?: {
-    beforeMounting: string;
-    mounting: string;
-    care: string;
-  };
-  faqs?: { q: string; a: string }[];
+  mountingCare?: string;
   relatedProducts: {
     id: string;
     slug: string;

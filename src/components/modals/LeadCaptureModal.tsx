@@ -15,9 +15,14 @@ export function LeadCaptureModal() {
   const [copied, setCopied] = useState(false);
   const [couponCode, setCouponCode] = useState<string | null>(null);
 
-  // Never open on checkout or cart pages: the popup covers the Pay button.
+  // Never open on checkout, cart, order, tracking, or invoice pages.
   const pathname = usePathname();
-  const onCheckoutPath = pathname.startsWith("/checkout") || pathname.startsWith("/cart");
+  const onCheckoutPath =
+    pathname.startsWith("/checkout") ||
+    pathname.startsWith("/cart") ||
+    pathname.startsWith("/orders") ||
+    pathname.startsWith("/track") ||
+    pathname.startsWith("/invoice");
 
   useEffect(() => {
     if (onCheckoutPath) {
@@ -124,9 +129,9 @@ export function LeadCaptureModal() {
         <div className="bg-[#810100]/10 border-b border-[#C9C4B5] text-[#810100] py-2.5 px-6 flex items-center justify-between text-[11px] font-sans tracking-wider uppercase font-semibold">
           <div className="flex items-center gap-2">
             <Tag className="w-3.5 h-3.5 text-[#810100]" />
-            <span>COLLECTOR PRIVILEGE</span>
+            <span>FIRST ORDER OFFER</span>
           </div>
-          <span className="hidden sm:inline text-[#5D5552] font-normal">LIMITED TIME WELCOME</span>
+          <span className="hidden sm:inline text-[#5D5552] font-normal">10% OFF FIRST MIRROR</span>
         </div>
 
         {/* Close Button */}
@@ -161,11 +166,11 @@ export function LeadCaptureModal() {
                 id="modal-headline"
                 className="text-xl sm:text-3xl lg:text-4xl font-serif font-normal tracking-tight text-[#1B1717] leading-tight mb-2 sm:mb-3"
               >
-                Unlock 10% Off Your First Mirror
+                Get 10% Off Your First Mirror
               </h2>
 
               <p className="text-[#5D5552] text-xs sm:text-sm font-sans font-normal leading-relaxed mb-6">
-                Join our private Collector’s Circle for secret archival releases, bespoke commission invitations, and an immediate 10% voucher for your first order.
+                Enter your email to generate a 10% welcome code for your first JuztMirrors order.
               </p>
 
               {/* Form */}
@@ -190,7 +195,8 @@ export function LeadCaptureModal() {
                   </label>
                   <input
                     id="lead-contact"
-                    type="text"
+                    type="email"
+                    autoComplete="email"
                     required
                     value={contact}
                     onChange={(e) => setContact(e.target.value)}
@@ -241,7 +247,7 @@ export function LeadCaptureModal() {
               </div>
 
               <span className="text-[11px] font-sans text-[#810100] font-semibold tracking-wider uppercase block mb-1">
-                WELCOME TO THE CIRCLE
+                10% CODE UNLOCKED
               </span>
 
               <h3 id="modal-headline" className="text-2xl sm:text-3xl font-serif font-normal text-[#1B1717] mb-2">

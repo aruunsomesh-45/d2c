@@ -6,10 +6,62 @@ import Lenis from "lenis";
 import { Volume2, VolumeX, ChevronDown } from "lucide-react";
 
 export interface FrameSliderVideoItem {
+  id?: string;
   videoUrl: string;
   posterUrl?: string;
   title?: string;
+  subtitle?: string;
+  tag?: string;
+  href?: string;
 }
+
+export const DEFAULT_VIDEO_REELS: FrameSliderVideoItem[] = [
+  {
+    id: "reel-1",
+    videoUrl: "/videos/reel-1.mp4",
+    posterUrl: "/videos/reel-1-poster.jpg",
+    title: "180° Wide-Angle Convex View",
+    subtitle: "Brings the whole room into one wide, crisp selfie frame.",
+    tag: "CONVEX MIRRORS",
+    href: "/collections/convex-selfie",
+  },
+  {
+    id: "reel-2",
+    videoUrl: "/videos/reel-2.mp4",
+    posterUrl: "/videos/reel-2-poster.jpg",
+    title: "Smooth Laser-Cut Edges",
+    subtitle: "Custom shapes and rims cut clean from shatterproof cast acrylic.",
+    tag: "CUSTOM CUTS",
+    href: "/collections/the-custom-edit",
+  },
+  {
+    id: "reel-3",
+    videoUrl: "/videos/reel-3.mp4",
+    posterUrl: "/videos/reel-3-poster.jpg",
+    title: "Damage-Free Wall Mounting",
+    subtitle: "Hangs cleanly in minutes with heavy-duty strips—no drilling needed.",
+    tag: "EASY MOUNT",
+    href: "/collections/on-repeat-artist-edition",
+  },
+  {
+    id: "reel-4",
+    videoUrl: "/videos/reel-4.mp4",
+    posterUrl: "/images/editorial-black.jpg",
+    title: "Room Styling Highlights",
+    subtitle: "Featherlight acrylic mirrors styled across real interiors.",
+    tag: "STUDIO REEL",
+    href: "/collections/all",
+  },
+  {
+    id: "reel-5",
+    videoUrl: "/videos/reel-5.mp4",
+    posterUrl: "/images/editorial-red.jpg",
+    title: "From Our Chennai Studio",
+    subtitle: "Freshly finished editions ready to unbox and peel.",
+    tag: "STUDIO REEL",
+    href: "/collections/all",
+  },
+];
 
 export interface FrameSliderProps {
   images?: string[];
@@ -277,10 +329,10 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
   }, [items.length]);
 
   return (
-    <div ref={wrapperRef} className="relative w-full bg-[#0a0a0a] text-white">
+    <div ref={wrapperRef} className="relative w-full bg-[#1B1717] text-[#EDEBDD]">
       {/* Sticky full-screen slider */}
       <section
-        className="sticky top-0 z-10 flex h-screen w-full items-center justify-center overflow-hidden bg-[#0a0a0a]"
+        className="sticky top-0 z-10 flex h-screen w-full items-center justify-center overflow-hidden bg-[#1B1717]"
         aria-label="Frame slider"
       >
         {/* Past thumbnails mask */}
@@ -296,11 +348,16 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
               }}
               className="absolute left-0 top-1/2 overflow-hidden will-change-transform"
             >
-              <img
-                  src={item.posterUrl}
-                  alt={item.title ?? `Slide ${i + 1} thumbnail`}
-                  className="h-full w-full object-cover" suppressHydrationWarning
-                />
+              <div
+                role="img"
+                aria-label={item.title ?? `Slide ${i + 1} thumbnail`}
+                className="h-full w-full bg-cover bg-center"
+                style={
+                  item.posterUrl
+                    ? { backgroundImage: `url("${item.posterUrl.replace(/"/g, '\\"')}")` }
+                    : undefined
+                }
+              />
               <div className="absolute inset-0 bg-black/60" />
             </div>
           ))}
@@ -333,16 +390,22 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
                     muted={isMuted || i !== activeIndex}
                     preload={Math.abs(i - activeIndex) <= 1 ? "auto" : "none"}
                     playsInline
+                    suppressHydrationWarning
                     className="h-full w-full object-cover will-change-transform"
                   />
                 ) : (
-                  <img
+                  <div
                     ref={(el) => {
                       slideMediaRef.current[i] = el;
                     }}
-                    src={item.posterUrl}
-                    alt={item.title ?? `Slide ${i + 1}`}
-                    className="h-full w-full object-cover will-change-transform"
+                    role="img"
+                    aria-label={item.title ?? `Slide ${i + 1}`}
+                    className="h-full w-full bg-cover bg-center will-change-transform"
+                    style={
+                      item.posterUrl
+                        ? { backgroundImage: `url("${item.posterUrl.replace(/"/g, '\\"')}")` }
+                        : undefined
+                    }
                   />
                 )}
               </div>
@@ -363,11 +426,16 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
               }}
               className="absolute left-0 top-1/2 overflow-hidden will-change-transform"
             >
-              <img
-                  src={item.posterUrl}
-                  alt={item.title ?? `Slide ${i + 1} upcoming thumbnail`}
-                  className="h-full w-full object-cover" suppressHydrationWarning
-                />
+              <div
+                role="img"
+                aria-label={item.title ?? `Slide ${i + 1} upcoming thumbnail`}
+                className="h-full w-full bg-cover bg-center"
+                style={
+                  item.posterUrl
+                    ? { backgroundImage: `url("${item.posterUrl.replace(/"/g, '\\"')}")` }
+                    : undefined
+                }
+              />
               <div className="absolute inset-0 bg-black/35" />
             </div>
           ))}

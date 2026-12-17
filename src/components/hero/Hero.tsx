@@ -22,22 +22,23 @@ const HERO_IMAGE = "/images/hero-bg.jpg";
    PANEL_AT          the preloader panel slides up and out (0.8s)
    EXPAND_AT         the card expands to full screen (1.0s), 0.45s into the panel exit
    TEXT_AT           after the expansion: hero text and footer fade in (0.7s), then scrolling unlocks */
-const INTRO_DELAY = 0.1;
-const LAND_AT = 2; // counter hits 100
-const HOLD = 0.12;
+const INTRO_DELAY = 0.05;
+const LAND_AT = 0.85; // counter hits 100 quickly
+const HOLD = 0.08;
 const PANEL_AT = LAND_AT + HOLD;
-const PANEL_DURATION = 0.55;
-const EXPAND_AT = PANEL_AT + 0.3;
-const EXPAND_DURATION = 0.7;
+const PANEL_DURATION = 0.35;
+const EXPAND_AT = PANEL_AT + 0.18;
+const EXPAND_DURATION = 0.45;
 const TEXT_AT = EXPAND_AT + EXPAND_DURATION;
-const TEXT_DURATION = 0.45;
-const FORCE_FINISH_MS = 15000;
+const TEXT_DURATION = 0.35;
+const FORCE_FINISH_MS = 4000;
 
-const FONT_TIMEOUT_MS = 1500;
-const IMAGE_TIMEOUT_MS = 1500;
+const FONT_TIMEOUT_MS = 1000;
+const IMAGE_TIMEOUT_MS = 1000;
 const INTRO_LOCK_CLASS = "hero-intro-running";
+const INTRO_SESSION_KEY = "juztmirrors_hero_intro_done";
 
-/** Set once the intro has completed, so client navigation back to "/" skips it. A full page load replays it. */
+/** Set once the intro has completed, so navigation/reloads in the same session skip the blocking preloader. */
 let introPlayed = false;
 
 type Nodes = {
@@ -46,7 +47,7 @@ type Nodes = {
   counter: HTMLElement;
   word: HTMLElement;
   travel: HTMLElement;
-  frames: HTMLImageElement[];
+  frames: HTMLElement[];
   titles: HTMLElement[];
   scrim: HTMLElement;
   footer: HTMLElement;
@@ -69,7 +70,7 @@ function readNodes(root: HTMLElement): Nodes | null {
     counter,
     word,
     travel,
-    frames: Array.from(travel.querySelectorAll<HTMLImageElement>("img")),
+    frames: Array.from(travel.querySelectorAll<HTMLElement>(".hero-bg-frame")),
     titles: Array.from(hero.querySelectorAll<HTMLElement>(".hero-header-row h1")),
     scrim,
     footer,
@@ -77,10 +78,10 @@ function readNodes(root: HTMLElement): Nodes | null {
   };
 }
 
-/** Shows exactly one image in the stack, by index. Opacity only, no src swaps. */
-function showFrame(frames: HTMLImageElement[], index: number) {
-  frames.forEach((img, i) => {
-    img.style.opacity = i === index ? "1" : "0";
+/** Shows exactly one frame in the stack, by index. Opacity only, no URL swaps. */
+function showFrame(frames: HTMLElement[], index: number) {
+  frames.forEach((frame, i) => {
+    frame.style.opacity = i === index ? "1" : "0";
   });
 }
 
@@ -156,21 +157,25 @@ export function Hero({ images }: { images: string[] }) {
     const n = readNodes(root);
     if (!n) return;
 
-    // Always open the hero from the top. Without this, the browser restores the last scroll position,
-    // so the page can load far down at the CTA sections.
-    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
-    window.scrollTo(0, 0);
-
     syncNavHeight(n);
     const onResize = () => syncNavHeight(n);
     window.addEventListener("resize", onResize);
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (introPlayed || reduced) {
+    let seenThisSession = false;
+    try {
+      seenThisSession = sessionStorage.getItem(INTRO_SESSION_KEY) === "1";
+    } catch {
+      seenThisSession = false;
+    }
+    if (introPlayed || seenThisSession || reduced) {
       introMode.current = "skip";
       settle(n);
       return () => window.removeEventListener("resize", onResize);
     }
+
+    // Only keep scroll at top while the full-screen intro is about to run.
+    window.scrollTo(0, 0);
 
     introMode.current = "run";
     gsap.set(n.titles, { opacity: 0 });
@@ -202,12 +207,23 @@ export function Hero({ images }: { images: string[] }) {
       if (finished) return;
       finished = true;
       introPlayed = true;
+      try {
+        sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+      } catch {
+        // Storage disabled; memory flag still prevents replay during SPA navigation.
+      }
       // Hand the image over to normal flow: clear the intro's inline geometry, then settle with CSS.
       gsap.set(n.travel, { clearProps: "position,top,left,bottom,right,width,height,zIndex,borderRadius,transform" });
       if (n.nav) gsap.set(n.nav, { clearProps: "transform" });
       settle(n);
       document.documentElement.classList.remove(INTRO_LOCK_CLASS);
     };
+
+    const skipNow = () => {
+      tl?.kill();
+      finishIntro();
+    };
+    n.preloader.addEventListener("click", skipNow, { once: true });
 
     const build = () => {
       const img = n.travel;
@@ -347,6 +363,7 @@ export function Hero({ images }: { images: string[] }) {
     return () => {
       cancelled = true;
       window.clearTimeout(forceTimer);
+      n.preloader.removeEventListener("click", skipNow);
       tl?.kill();
       ctx.revert();
       document.documentElement.classList.remove(INTRO_LOCK_CLASS);
@@ -372,19 +389,22 @@ export function Hero({ images }: { images: string[] }) {
       <section className="hero" aria-label="JUZT MIRRORS">
         {/* The card: one element, moved across the preloader to the bottom-right, then expanded to the hero background. */}
         <div className="hero-header-img" aria-hidden="true">
-          {frames.map((src, i) =>
-            i === frames.length - 1 ? (
-              <picture key={`${i}-${src}`}>
-                <source media="(max-width: 767px)" srcSet="/images/hero-bg-mobile.jpg" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" decoding="async" draggable={false} suppressHydrationWarning />
-              </picture>
+          {frames.map((src, i) => {
+            const safeUrl = src.replace(/"/g, '\\"');
+            return i === frames.length - 1 ? (
+              <div
+                key={`${i}-${src}`}
+                className="hero-bg-frame hero-bg-frame--final"
+                style={{ ["--hero-bg-desktop" as string]: `url("${safeUrl}")` } as React.CSSProperties}
+              />
             ) : (
-              // Plain <img> on purpose: the URLs must match the ones preloaded and decoded before the intro.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={`${i}-${src}`} src={src} alt="" decoding="async" draggable={false} suppressHydrationWarning />
-            )
-          )}
+              <div
+                key={`${i}-${src}`}
+                className="hero-bg-frame"
+                style={{ backgroundImage: `url("${safeUrl}")` }}
+              />
+            );
+          })}
         </div>
 
         <div className="hero-header">

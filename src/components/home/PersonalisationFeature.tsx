@@ -35,7 +35,7 @@ export function PersonalisationFeature() {
             </h2>
 
             <p className="font-sans text-base text-[#5D5552] leading-relaxed font-normal">
-              Whether you are passionate about a specific musical era, wanting a custom quote or soundwave etched, or curating a distinct pop aesthetic for your wall — our Bengaluru atelier brings custom sketches to life in optical-grade acrylic.
+              Pick a pop-art silhouette, an artist-inspired rim, or send us your own quote, logo, or sketch—our Chennai studio cuts every mirror to order from shatterproof optical acrylic.
             </p>
 
             {/* Split Comparison: Ready Themed vs Made-to-Order */}

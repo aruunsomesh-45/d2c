@@ -30,7 +30,7 @@ const ALL_POLICIES: PolicyItem[] = [
   {
     title: "Terms & Conditions",
     href: "/pages/terms-of-service",
-    description: "Customer contract, optical acrylic traits, intellectual property, and Bengaluru jurisdiction.",
+    description: "Customer contract, acrylic mirror care, intellectual property, and Chennai jurisdiction.",
   },
 ];
 

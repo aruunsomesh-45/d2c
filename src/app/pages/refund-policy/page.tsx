@@ -64,7 +64,7 @@ export default function RefundPolicyPage() {
             A standard acrylic or convex mirror can be returned for a change of mind if all of these apply:
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
-            <li>The return is requested within <strong>[7 calendar days]</strong> of delivery, as shown by the courier tracking.</li>
+            <li>The return is requested within <strong>7 calendar days</strong> of delivery, as shown by the courier tracking.</li>
             <li>The mirror is unused, unmounted and undamaged.</li>
             <li>The protective film is still on and hasn&apos;t been peeled.</li>
             <li>No adhesive pads, tape, glue or wall brackets have touched the backing.</li>
@@ -122,7 +122,7 @@ export default function RefundPolicyPage() {
           <ol className="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm">
             <li>Tell us within <strong>48 hours</strong> of delivery.</li>
             <li>Photograph or film the outer box, the shipping label and the broken mirror.</li>
-            <li>Send the photos to <code className={CODE}>juztmirrors@gmail.com</code> or to our WhatsApp desk at <code className={CODE}>+91 98765 43210</code>, quoting your order ID.</li>
+            <li>Send the photos to <code className={CODE}>juztmirrors@gmail.com</code> or to our WhatsApp desk at <code className={CODE}>+91 94425 63731 / +91 95666 85399</code>, quoting your order ID.</li>
             <li>After we verify the photos, we dispatch the replacement.</li>
           </ol>
           <p>
@@ -140,10 +140,10 @@ export default function RefundPolicyPage() {
         <section id="inspection-refunds" className="scroll-mt-24 space-y-3">
           <h2 className={H2}>5. Inspection & Refund Timelines</h2>
           <p>
-            When a return reaches our Bengaluru studio, our quality team inspects it within <strong>48 hours</strong>. We check the protective film, look for scratches or cleaning streaks, and confirm that all mounting parts are included. You&apos;ll get an email confirming approval or rejection, with photos of the inspection.
+            When a return reaches our Chennai studio, our quality team inspects it within <strong>48 hours</strong>. We check the protective film, look for scratches or cleaning streaks, and confirm that all mounting parts are included. You&apos;ll get an email confirming approval or rejection, with photos of the inspection.
           </p>
           <p>
-            After approval, the refund starts within <strong>24 to 48 hours</strong>. It usually reaches your account within <strong>[5 to 7 business days]</strong>, depending on your bank.
+            After approval, the refund starts within <strong>24 to 48 hours</strong>. It usually reaches your account within <strong>5 to 7 business days</strong>, depending on your bank.
           </p>
         </section>
 
@@ -155,7 +155,7 @@ export default function RefundPolicyPage() {
               <strong>Defective, damaged or incorrect orders:</strong> JuztMirrors arranges and pays for the reverse pickup.
             </li>
             <li>
-              <strong>Change of mind:</strong> a reverse logistics and restocking fee of <strong>[₹350 to ₹750, depending on crate size]</strong> is deducted from your refund. Alternatively, you can ship the mirror back to us with insured courier.
+              <strong>Change of mind:</strong> a reverse logistics and restocking fee of <strong>₹350 to ₹750, depending on box size</strong> is deducted from your refund. Alternatively, you can ship the mirror back to us with insured courier.
             </li>
           </ul>
           <p>

@@ -1,4 +1,6 @@
 import type { RazorpayLineItem } from "./orders";
+import { isSignedDesignUrlValid } from "../instagram/signing";
+import { absoluteUrl } from "../seo/site";
 
 export interface CartLineForRazorpay {
   variantId: string;
@@ -7,6 +9,7 @@ export interface CartLineForRazorpay {
   title: string;
   unitPaise: number;
   imageUrl: string | null;
+  attributes?: { key: string; value: string }[];
   /** Price per unit after discounts, in paise. Defaults to unitPaise. */
   offerPaise?: number;
 }
@@ -37,6 +40,13 @@ export function buildRazorpayLineItems(lines: CartLineForRazorpay[]): { items: R
     const unit = Math.max(0, Math.round(l.unitPaise));
     const offer = l.offerPaise === undefined ? unit : Math.max(0, Math.round(l.offerPaise));
     const title = (l.title || "Juztmirrors mirror").trim() || "Juztmirrors mirror";
+    const design = l.attributes?.find(a => a.key === "Print Design URL")?.value;
+    let preview: string | undefined;
+    if (design && isSignedDesignUrlValid(design)) {
+      // Use only the signed path on our storefront, never a customer-supplied host.
+      const url = new URL(design, absoluteUrl("/"));
+      preview = safeImageUrl(absoluteUrl(url.pathname + "?sig=" + encodeURIComponent(url.searchParams.get("sig")!)));
+    }
     return {
       sku: (l.sku ?? "").trim() || `VARIANT-${variantNumber(l.variantId)}`,
       variant_id: l.variantId,
@@ -45,7 +55,7 @@ export function buildRazorpayLineItems(lines: CartLineForRazorpay[]): { items: R
       quantity: Math.max(1, Math.round(l.quantity)),
       name: title.slice(0, 120),
       description: title.slice(0, 250),
-      image_url: safeImageUrl(l.imageUrl),
+      image_url: preview ?? safeImageUrl(l.imageUrl),
     };
   });
   const totalPaise = items.reduce((sum, i) => sum + i.offer_price * i.quantity, 0);

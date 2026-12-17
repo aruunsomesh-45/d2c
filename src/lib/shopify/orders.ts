@@ -15,7 +15,7 @@ export interface PaidOrderInput {
   razorpayOrderId: string;
   email: string;
   shipping: PaidOrderShipping;
-  lines: { variantId: string; quantity: number }[];
+  lines: { variantId: string; quantity: number; properties?: { name: string; value: string }[] }[];
   /** Delivery charge paid on top of the cart (shipping, plus COD fee for COD). Recorded as a shipping line. */
   deliveryPaise?: number;
   /** One-time discount applied to the cart. Recorded on the order so the order total equals the amount paid. */
@@ -62,10 +62,22 @@ export function buildShopifyOrderInput(input: PaidOrderInput) {
   };
   const delivery = input.deliveryPaise && input.deliveryPaise > 0 ? input.deliveryPaise : 0;
 
+  const customNotes = input.lines
+    .flatMap((l, idx) =>
+      (l.properties ?? []).map((p) => `[Item ${idx + 1}] ${p.name}: ${p.value}`)
+    )
+    .join("\n");
+  const baseNote = `Razorpay order ${input.razorpayOrderId}, payment ${input.razorpayPaymentId}`;
+  const fullNote = customNotes ? `${baseNote}\n\nCustomizations:\n${customNotes}` : baseNote;
+
   return {
     // The email is optional: Magic Checkout does not always return one. The order is still created without it.
     ...(input.email ? { email: input.email } : {}),
-    lineItems: input.lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
+    lineItems: input.lines.map((l) => ({
+      variantId: l.variantId,
+      quantity: l.quantity,
+      ...(l.properties?.length ? { properties: l.properties } : {}),
+    })),
     // Shipping and COD fees are recorded as a shipping line, so the Shopify total equals the amount the customer paid.
     ...(delivery > 0
       ? {
@@ -90,7 +102,7 @@ export function buildShopifyOrderInput(input: PaidOrderInput) {
     shippingAddress: address,
     billingAddress: address,
     tags: ["Razorpay", "Magic Checkout", ...(input.preorder ? ["Pre-order"] : [])],
-    note: `Razorpay order ${input.razorpayOrderId}, payment ${input.razorpayPaymentId}`,
+    note: fullNote,
     transactions: [
       {
         kind: "SALE",

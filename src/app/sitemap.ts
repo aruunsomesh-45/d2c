@@ -1,3 +1,4 @@
+import { getShopifyArticles } from "@/lib/shopify/blogs";
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/seo/site";
 import { getProducts } from "@/lib/shopify/products";
@@ -15,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/pages/terms-of-service"), lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  const products = await getProducts(250);
+  const [products, articles] = await Promise.all([getProducts(250),getShopifyArticles()]);
   const productPages: MetadataRoute.Sitemap = products.map((p) => ({
     url: absoluteUrl(`/products/${p.handle}`),
     lastModified: now,
@@ -23,5 +24,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...pages, ...productPages];
+  return [...pages, ...productPages, {url:absoluteUrl("/blogs")}, ...articles.map(a=>({url:absoluteUrl("/blogs/"+a.handle)}))];
 }

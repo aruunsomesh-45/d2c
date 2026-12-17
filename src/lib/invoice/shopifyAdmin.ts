@@ -61,6 +61,7 @@ export interface ShopifyAdminOrder {
     id: number | string;
     title: string;
     variant_title?: string;
+    properties?: { name: string; value: string }[];
     sku?: string;
     quantity: number;
     current_quantity?: number;

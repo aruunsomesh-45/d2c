@@ -152,3 +152,15 @@ it("retries an interrupted read once without caching or replaying cart additions
   await expect(shopifyFetch({ query: "mutation cartLinesAdd { cartLinesAdd { cart { id } } }" })).rejects.toBe(reset);
   expect(fetchMock).toHaveBeenCalledTimes(3);
 });
+
+it("keeps the live Classic Convex template out of the intro and metadata", async () => {
+  const { getEditorialProduct } = await import("@/lib/products/editorialService");
+  const edited = { ...product, handle: "classic-convex-mirror",
+    description: 'it more of your room into one selfie. The Classic is a 12-inch convex mirror with a slim black rim, sized for the wall above your desk. Product details Collection: The Originals SKU: JZM-CVX-12 In the box: 1 mirror Dimensions and material 12 in diameter' };
+  fetchMock.mockResolvedValueOnce(respond({products:{edges:[{node:edited}]}}));
+  const item = await getEditorialProduct(edited.handle);
+  expect(item?.shortDescription).toBe("Fit more of your room into one selfie.");
+  expect(item?.designStory).toContain("slim black rim");
+  expect(item?.metaDescription).not.toContain("Product details");
+  expect(item?.inTheBox).toHaveLength(2);
+});

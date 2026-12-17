@@ -19,11 +19,12 @@ function cropStyle(img: GalleryImage): React.CSSProperties {
 }
 
 interface EditorialGalleryProps {
+  handle?: string;
   images: GalleryImage[];
   title: string;
 }
 
-export function EditorialGallery({ images, title }: EditorialGalleryProps) {
+export function EditorialGallery({ images, title, handle }: EditorialGalleryProps) {
   const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(null);
   const [isZoomed, setIsZoomed] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
@@ -109,14 +110,24 @@ export function EditorialGallery({ images, title }: EditorialGalleryProps) {
             onClick={() => setActiveLightboxIndex(0)}
             className="group relative w-full aspect-[4/5] sm:aspect-[1/1] lg:aspect-[4/5] bg-[#F5F3E9] overflow-hidden cursor-zoom-in rounded-sm sm:rounded-md transition-shadow hover:shadow-md"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {handle === "sabrina-carpenter-artist-edition-convex-mirror" ? (
+              <div
+                role="img"
+                aria-label={primaryImage.altText || title}
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                style={{ backgroundImage: `url(${JSON.stringify(primaryImage.url)})` }}
+              />
+            ) : (
+            /* eslint-disable-next-line @next/next/no-img-element */
             <img
+              suppressHydrationWarning
               src={primaryImage.url}
               style={cropStyle(primaryImage)}
               alt={primaryImage.altText || `${title} primary view`}
               className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
               loading="eager"
             />
+            )}
           </div>
         )}
 
@@ -133,6 +144,7 @@ export function EditorialGallery({ images, title }: EditorialGalleryProps) {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
+                    suppressHydrationWarning
                     src={img.url}
                     style={cropStyle(img)}
                     alt={img.altText || `${title} view ${actualIndex}`}
@@ -158,6 +170,7 @@ export function EditorialGallery({ images, title }: EditorialGalleryProps) {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
+                    suppressHydrationWarning
                     src={img.url}
                     style={cropStyle(img)}
                     alt={img.altText || `${title} view ${actualIndex}`}

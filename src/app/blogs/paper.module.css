@@ -1,0 +1,51 @@
+.paper,.archive,.empty {
+  color:#342522;
+  background:#f6ecdc;
+  font-family: Georgia,"Times New Roman",serif;
+}
+.paper {
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23grain)' opacity='.14' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  padding:clamp(24px,4vw,60px) 5vw;
+}
+.sheet {max-width:1030px;margin:auto;overflow-wrap:anywhere}
+.mast {display:block;width:100%;border-block:7px double;padding:1.4% 0;fill:currentColor;font:900 174px Arial,sans-serif;letter-spacing:1px;stroke:currentColor;stroke-width:3px}
+.strip,.sheet footer,.credit,.more {font: bold clamp(10px,1.15vw,14px)/1.45 Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em}
+.strip,.sheet footer {display:flex;justify-content:space-between;align-items:center;gap:6px;padding:12px 0;border-bottom:1px solid}
+.strip b {font:bold 25px/15px Georgia;transform:translateY(4px)}
+.sheet h1,.empty h1 {font:normal clamp(40px,7.2vw,86px)/1 Georgia,serif;text-align:center;text-transform:uppercase;letter-spacing:-.045em;text-wrap:balance;padding: .24em 0;border-bottom:6px double}
+.lead {display:flow-root;padding:clamp(20px,3vw,36px) 0}
+.lead figure {float:right;width:51%;margin:0 0 20px 4%}
+.lead img {display:block;width:100%;height:auto;filter:grayscale(1) sepia(.29) contrast(1.08);border:2px solid #342522}
+.lead figure img {aspect-ratio:1.14;object-fit:cover;object-position:50% 30%}
+.lead figcaption {font-size:15px;line-height:1.35;font-style:italic;padding:9px 0;border-bottom:1px solid}
+.credit {font-size:11px;color:#772f24;letter-spacing:.08em}
+.deck {font:italic clamp(24px,2.5vw,34px)/1.15 Georgia,serif;margin:16px 0}
+.story {font:normal clamp(18px,1.65vw,21px)/1.52 Georgia,serif}
+.story p,.story ul,.story ol {margin:0 0 1em}
+.story>p:first-child::first-letter {float:left;font-size:3.4em;line-height:.84;padding:5px 6px 0 0}
+.story blockquote {display:flow-root;border:2px solid;padding:16px;margin:1.25em 0;text-align:center;font:normal 1.13em/1.16 Georgia,serif;text-transform:uppercase;text-wrap:balance}
+.story blockquote p:last-child {margin:0}
+.story h2,.story h3,.archive h2 {clear:both;font:normal clamp(26px,3.3vw,40px)/1.1 Georgia,serif;border-top:1px solid;padding-top:18px;margin:28px 0 14px}
+.story h3 {font-size:24px;border:none;padding:0}
+.story ul,.story ol {padding-left:1.2em;list-style:disc}
+.story ol {list-style:decimal}
+.story li {padding:4px 0}
+.story table {display:block;overflow:auto;max-width:100%;font-size:.88em}
+.story td,.story th {padding:10px;border:1px solid}
+.story a,.more,.empty a {color:#792719;text-decoration:underline;text-underline-offset:4px}
+.sheet footer {border-top:6px double;border-bottom:none}
+.archive,.empty {padding:36px max(5vw,calc(50% - 515px))}
+.archive a {display:block;padding:15px 0;border-bottom:1px solid;font-size:24px}
+.empty {text-align:center;padding-block:12vh}
+.empty p {margin:24px 0}
+@media(max-width:700px){
+  .strip {font-size:9px;letter-spacing:.045em}
+  .strip b {font-size:16px}
+  .mast {border-width:4px}
+  .lead {display:flex;flex-direction:column}
+  .lead figure {order:0;width:100%;margin:0 0 20px}
+  .credit,.deck {order:-1}
+  .credit {font-size:10px}
+  .story {min-width:0}
+  .lead figure img {aspect-ratio:1.3}
+}

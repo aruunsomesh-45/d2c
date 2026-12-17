@@ -1,40 +1,28 @@
-@import url('https://api.fontshare.com/v2/css?f[]=gambarino@400&f[]=general-sans@400,500,600,700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Gambarino", Georgia, serif;
-  --font-sans: "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Gambarino", Georgia, serif;
+  --font-serif: var(--font-display), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-body), "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-display), "Playfair Display", Georgia, serif;
 
-  --color-grayscale-1: #fcfcfc;
-  --color-grayscale-2: #f9f9f9;
-  --color-grayscale-3: #f0f0f0;
-  --color-grayscale-4: #e8e8e8;
-  --color-grayscale-5: #e0e0e0;
-  --color-grayscale-6: #d9d9d9;
-  --color-grayscale-7: #cecece;
-  --color-grayscale-8: #bbbbbb;
-  --color-grayscale-9: #8d8d8d;
-  --color-grayscale-10: #838383;
-  --color-grayscale-11: #646464;
-  --color-grayscale-12: #18181b;
-  --color-green-9: #16a34a;
-
-  /* shadcn UI compatibility tokens */
+  /* Editorial Brand Palette Tokens */
   --color-border: #C9C4B5;
   --color-background: #EDEBDD;
   --color-foreground: #1B1717;
   --color-muted-foreground: #5D5552;
+  --color-primary: #810100;
+  --color-surface: #F5F3E9;
 }
 
 :root {
   --color-cotton: #EDEBDD;
+  --color-cream-surface: #F5F3E9;
   --color-cherry-red: #810100;
   --color-maroon: #630000;
   --color-noir-black: #1B1717;
 
   --color-page: var(--color-cotton);
-  --color-surface: #F5F3E9;
+  --color-surface: var(--color-cream-surface);
   --color-surface-dark: var(--color-noir-black);
   --color-text: var(--color-noir-black);
   --color-text-muted: #5D5552;
@@ -44,18 +32,6 @@
   --color-on-dark: var(--color-cotton);
   --color-on-brand: var(--color-cotton);
   --color-focus: var(--color-cherry-red);
-
-  --font-display: var(--font-display, "Playfair Display", Georgia, serif);
-  --font-body: var(--font-body, "DM Sans", Arial, sans-serif);
-
-  --crew-bg: #EDEBDD;
-  /* Wordmark System Tokens */
-  --wm-size: clamp(44px, 10vw, 176px);
-  --wm-weight: 500;
-}
-
-.dark {
-  --crew-bg: #EDEBDD;
 }
 
 .font-display,
@@ -68,19 +44,20 @@
   font-family: var(--font-body), "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
+html,
 body {
-  font-family: var(--font-body), "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-body), "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-weight: 400;
-  background-color: #EDEBDD;
-  color: #1B1717;
+  background-color: var(--color-cotton);
+  color: var(--color-noir-black);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Global brand typography: Cotton (#EDEBDD) as primary text color */
-.text-white {
-  color: #EDEBDD !important;
-}
-
-/* Headings inherit color or take section text */
 h1, h2, h3, h4, h5, h6 {
   color: inherit;
   font-family: var(--font-display), "Playfair Display", Georgia, serif;
@@ -89,10 +66,6 @@ h1, h2, h3, h4, h5, h6 {
 
 p {
   text-wrap: pretty;
-}
-
-.font-sans {
-  font-family: var(--font-sans), "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 /* Lenis Smooth Scroll System */
@@ -124,119 +97,23 @@ html.lenis body {
   contain-intrinsic-size: 1px 650px;
 }
 
-:root {
-  /* Official 4-Colour Brand Design System */
-  --color-graphite: #1C1D20;
-  --color-cloud: #F2F4F1;
-  --color-yellow: #FFC928;
-  --color-taupe: #C5B99F;
-
-  /* Master Design Tokens */
-  --color-background: #F2F4F1;
-  --color-surface: #F2F4F1;
-  --color-primary: #1C1D20;
-  --color-accent: #FFC928;
-  --color-text: #1C1D20;
-  --color-muted: #C5B99F;
-
-  --font-display: "Gambarino", Georgia, serif;
-  --font-body: "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-
-  /* Semantic Theme Aliases */
-  --bg: #F2F4F1;
-  --ink: #1C1D20;
-  --accent: #FFC928;
-  --neutral: #C5B99F;
-  --line: #C5B99F;
-  --background: #F2F4F1;
-  --foreground: #1C1D20;
-}
-
-/* Glassmorphism & UI Button System */
-/* Glassy Mirror Text Effect */
-.text-glassy {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(237, 235, 221, 0.65) 25%,
-    rgba(255, 255, 255, 0.95) 50%,
-    rgba(255, 255, 255, 0.4) 75%,
-    rgba(237, 235, 221, 0.85) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.25))
-          drop-shadow(0 0 1px rgba(255, 255, 255, 0.6));
-  transition: filter 0.3s ease, opacity 0.3s ease;
-}
-
-.text-glassy:hover {
-  filter: drop-shadow(0 3px 14px rgba(255, 255, 255, 0.45))
-          drop-shadow(0 0 2px rgba(255, 255, 255, 0.85));
-}
-
-.text-glassy-large {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(255, 255, 255, 0.3) 45%,
-    rgba(255, 255, 255, 0.75) 70%,
-    rgba(255, 255, 255, 0.15) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  filter: drop-shadow(0 4px 20px rgba(255, 255, 255, 0.18))
-          drop-shadow(0 0 1px rgba(255, 255, 255, 0.4));
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.text-glassy-large:hover {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(255, 255, 255, 0.55) 45%,
-    rgba(255, 255, 255, 0.9) 70%,
-    rgba(255, 255, 255, 0.3) 100%
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  filter: drop-shadow(0 6px 30px rgba(255, 255, 255, 0.35))
-          drop-shadow(0 0 2px rgba(255, 255, 255, 0.8));
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: clip;
-}
-
-body {
-  font-family: 'Inter Tight', system-ui, -apple-system, sans-serif;
-  color: var(--ink);
-  background: var(--bg);
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Custom minimal scrollbar */
+/* Minimal Warm Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-cloud);
+  background: var(--color-cotton);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-taupe);
+  background: var(--color-border);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-graphite);
+  background: var(--color-noir-black);
 }
 
 /* Continuous Infinite Product Loop Marquee */
@@ -323,12 +200,12 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .product-loop-track,
-  .testimonial-loop-track {
+  .testimonial-loop-track,
+  .animate-marquee {
     animation: none;
     overflow-x: auto;
   }
 }
-
 
 /* ==========================================================================
    A4 Professional Print Styles for Customer Tax Invoices

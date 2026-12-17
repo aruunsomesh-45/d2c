@@ -31,7 +31,7 @@ export function ContactSection() {
                 Have a Custom Shape or Dimension in Mind?
               </h3>
               <p className="text-xs text-[#5D5552] font-sans leading-relaxed mb-3">
-                From oversized commercial fisheye installations to bespoke laser-cut silhouette logos and wedding keepsake mirrors, our Bengaluru atelier builds 1-of-1 pieces tailored to your exact CAD specs or sketches.
+                From oversized commercial convex mirrors to custom laser-cut logos and wedding guestbook mirrors, our Chennai studio builds 1-of-1 pieces from your sketch or CAD file.
               </p>
               <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-[#1B1717]">
                 <div className="flex items-center gap-1.5">
@@ -122,7 +122,7 @@ export function ContactSection() {
                 </a>
 
                 <a
-                  href="https://reddit.com"
+                  href="https://www.reddit.com/user/juztmirrors/"
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-2 text-[#5D5552] hover:text-[#810100] transition-colors text-xs font-sans group cursor-pointer"
@@ -140,7 +140,7 @@ export function ContactSection() {
                 </a>
 
                 <a
-                  href="https://instagram.com"
+                  href="https://www.instagram.com/juztmirrors/"
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-2 text-[#5D5552] hover:text-[#810100] transition-colors text-xs font-sans group cursor-pointer"

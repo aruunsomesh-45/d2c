@@ -61,7 +61,7 @@ function Dropdown<T extends string>({
       </button>
       <ul
         role="listbox"
-        className={`absolute z-20 mt-2 w-full origin-top overflow-hidden rounded-md border border-[#1B1717]/15 bg-[#F8F8FB] shadow-lg transition-all duration-300 ${
+        className={`absolute z-20 mt-2 w-full origin-top overflow-hidden rounded-md border border-[#1B1717]/15 bg-[#F5F3E9] shadow-lg transition-all duration-300 ${
           open ? "scale-y-100 opacity-100" : "pointer-events-none scale-y-95 opacity-0"
         }`}
       >
@@ -170,7 +170,7 @@ export function ImmersiveEnquiryForm({ open, onClose }: { open: boolean; onClose
       role="dialog"
       aria-modal="true"
       aria-label="Enquiry form"
-      className="fixed inset-0 z-[1100] overflow-y-auto bg-[#F8F8FB] text-[#1B1717] animate-[enquiry-in_0.5s_cubic-bezier(.76,0,.24,1)]"
+      className="fixed inset-0 z-[1100] overflow-y-auto bg-[#EDEBDD] text-[#1B1717] animate-[enquiry-in_0.5s_cubic-bezier(.76,0,.24,1)]"
     >
       <button
         type="button"

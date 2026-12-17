@@ -154,7 +154,7 @@ export default function TermsOfServicePage() {
         <section id="governing-law" className="scroll-mt-24 space-y-3">
           <h2 className={H2}>7. Governing Law & Grievance Officer</h2>
           <p>
-            These Terms, our policies and any related agreements are governed by the <strong>laws of India</strong>. Disputes go to the courts in <strong>Bengaluru, Karnataka</strong>. If any part of these Terms is found unenforceable, the rest still applies. Our not enforcing a right at one time doesn&apos;t give it up.
+            These Terms, our policies and any related agreements are governed by the <strong>laws of India</strong>. Disputes go to the courts in <strong>Chennai, Tamil Nadu</strong>. If any part of these Terms is found unenforceable, the rest still applies. Our not enforcing a right at one time doesn&apos;t give it up.
           </p>
           <p>
             We may end your access if you break these Terms. Obligations that have already arisen survive termination.
@@ -163,7 +163,7 @@ export default function TermsOfServicePage() {
             <p><strong className="text-[#1B1717]">Grievance Officer:</strong> Head of Consumer Protection & Grievance Redressal, JuztMirrors E-Commerce Private Limited</p>
             <p><strong className="text-[#1B1717]">Address:</strong> EA Chambers, 7th Floor, Express Avenue Chamber 2 (No. 49/50L), Whites Road, Express Estate, Royapettah, Chennai, Tamil Nadu 600014</p>
             <p><strong className="text-[#1B1717]">Email:</strong> <code className="bg-[#F5F3E9] text-[#810100] px-1.5 py-0.5 rounded-xs font-mono">juztmirrors@gmail.com</code></p>
-            <p><strong className="text-[#1B1717]">WhatsApp:</strong> +91 98765 43210 (Mon–Sat, 10:00 AM – 7:00 PM IST)</p>
+            <p><strong className="text-[#1B1717]">WhatsApp:</strong> +91 94425 63731 / +91 95666 85399 (Mon–Sat, 10:00 AM – 7:00 PM IST)</p>
             <p><strong className="text-[#1B1717]">Response time:</strong> acknowledgement within <strong className="text-[#810100]">48 hours</strong>, resolution within <strong className="text-[#810100]">30 days</strong>.</p>
           </div>
           <p className="text-xs text-[#5D5552]">

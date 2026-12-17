@@ -9,7 +9,43 @@ import { isPublicCode } from "@/lib/checkout/publicOffers";
 import { depositPaise, hasPreorder } from "@/lib/checkout/preorder";
 import { findRedemption } from "@/lib/checkout/discountLedger";
 
+import { isSignedDesignUrlValid } from "@/lib/instagram/signing";
+
 export const dynamic = "force-dynamic";
+
+function sanitizeLineAttributes(
+  raw: unknown
+): { ok: true; attributes?: { key: string; value: string }[] } | { ok: false; message: string } {
+  if (raw === undefined) return { ok: true };
+  if (!Array.isArray(raw) || raw.length > 15) {
+    return { ok: false, message: "Invalid custom line item attributes." };
+  }
+  const clean: { key: string; value: string }[] = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== "object") {
+      return { ok: false, message: "Malformed custom attribute entry." };
+    }
+    const key = typeof (entry as { key?: unknown }).key === "string" ? (entry as { key: string }).key.trim() : "";
+    const value = typeof (entry as { value?: unknown }).value === "string" ? (entry as { value: string }).value.trim() : "";
+    if (!key || key.length > 64 || value.length > 500) {
+      return { ok: false, message: "Custom attribute out of bounds." };
+    }
+    if (key === "Print Design URL" && !isSignedDesignUrlValid(value)) {
+      return { ok: false, message: "Custom artwork signature is invalid or expired. Please re-save your mirror design." };
+    }
+    if (key === "Print Design ID" && !/^des_[a-f0-9]{32}$/.test(value)) {
+      return { ok: false, message: "Invalid custom mirror design reference." };
+    }
+    if (value) clean.push({ key, value });
+  }
+  const ids = clean.filter(a => a.key === "Print Design ID");
+  const urls = clean.filter(a => a.key === "Print Design URL");
+  if (ids.length > 1 || urls.length > 1 || (ids.length && (!urls.length ||
+      new URL(urls[0].value, "https://www.juztmirrors.in").pathname.split("/").pop() !== ids[0].value))) {
+    return { ok:false, message:"Your artwork does not match the saved design. Generate the mirror again." };
+  }
+  return { ok: true, ...(clean.length ? { attributes: clean } : {}) };
+}
 
 /**
  * Creates a Razorpay order for the current cart. Prices, names and SKUs come from Shopify's cart, never from the
@@ -44,7 +80,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Cart is empty or invalid" }, { status: 400 });
   }
 
-  const cart = await createShopifyCart(items);
+  const cartItems: { merchandiseId: string; quantity: number; attributes?: { key: string; value: string }[] }[] = [];
+  for (const rawItem of items) {
+    const attrCheck = sanitizeLineAttributes((rawItem as { attributes?: unknown }).attributes);
+    if (!attrCheck.ok) {
+      return NextResponse.json({ error: attrCheck.message }, { status: 400 });
+    }
+    cartItems.push({
+      merchandiseId: (rawItem as { merchandiseId: string }).merchandiseId,
+      quantity: (rawItem as { quantity: number }).quantity,
+      ...(attrCheck.attributes?.length ? { attributes: attrCheck.attributes } : {}),
+    });
+  }
+
+  const cart = await createShopifyCart(cartItems);
   if (!cart) {
     return NextResponse.json({ error: "Could not price the cart" }, { status: 502 });
   }

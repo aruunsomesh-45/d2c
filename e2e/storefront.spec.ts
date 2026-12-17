@@ -9,10 +9,10 @@ async function visit(page: Page, path: string) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(2);
 }
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, baseURL }) => {
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
-    if (url.origin !== 'http://127.0.0.1:3000' && !['cdn.shopify.com','images.unsplash.com'].includes(url.hostname)) return route.abort();
+    if (url.origin !== baseURL && !['cdn.shopify.com','images.unsplash.com'].includes(url.hostname)) return route.abort();
     if (route.request().method() !== 'GET' && url.pathname !== '/api/track/order') return route.abort();
     return route.continue();
   });
@@ -107,7 +107,7 @@ test('welcome voucher can be claimed without sending a live lead', async ({page}
   await page.removeLocatorHandler(page.getByRole('button',{name:'Close modal'}));
   await page.route('**/api/contact',r=>r.fulfill({json:{success:true,couponCode:'WELCOME10-FIXTURE'}}));
   await visit(page,'/');
-  const dialog=page.getByRole('dialog',{name:/Unlock/i});
+  const dialog=page.getByRole('dialog',{name:/10% Off Your First Mirror/i});
   await expect(dialog).toBeVisible({timeout:25000});
   await dialog.getByPlaceholder('e.g. Maya Roy').fill('QA Visitor');
   await dialog.getByPlaceholder('e.g. maya@studio.com').fill('qa@example.org');
@@ -133,4 +133,89 @@ test('search by product title, sort and clear a missing result', async ({page})=
   await expect(page.getByText(/No matches\. Try another/)).toBeVisible();
   await page.locator('a[href="/collections/all"]:visible').filter({hasText:/all/i}).first().click();
   await expect(page).toHaveURL(/collections\/all$/);
+});
+test('featured mirror order matches on home and collections', async ({page}) => {
+  const expected = ['diet-coke-mirror','instagram-custom-mirror','custom-quote-convex-mirror',
+    'the-weeknd-artist-edition-convex-mirror','bts-artist-edition-convex-mirror',
+    'sabrina-carpenter-artist-edition-convex-mirror','classic-convex-mirror'];
+  for (const path of ['/', '/collections/all']) {
+    await visit(page,path);
+    const categories = ['beverage-silhouettes','the-custom-edit','on-repeat-artist-edition','convex-selfie'];
+    const tiles = page.locator((path === '/' ? '#collections ' : 'main ')+'a[href^="/collections/"]');
+    const tabs = await tiles.evaluateAll(links => links.map(a=>a.getAttribute('href')!.split('/').pop()));
+    expect([...new Set(tabs.filter(h=>categories.includes(h!)))]).toEqual(categories);
+    const cards = page.locator((path === '/' ? '#collection ' : '')+'a[aria-label^="View "][href^="/products/"]');
+    const handles = await cards.evaluateAll(links => links.map(a => a.getAttribute('href')!.split('/').pop()));
+    expect([...new Set(handles)].filter(h => expected.includes(h!))).toEqual(expected);
+  }
+});
+
+test('Instagram artwork survives cart and checkout reload', async ({page}) => {
+  const integration = process.env.JM_TEST_GENERATION === '1';
+  let designId = 'des_'+'a'.repeat(32);
+  let saves = 0;
+  const designPath = '/api/custom-mirror/design/'+designId+'?sig=fixture';
+  let png: Buffer | undefined;
+  if (integration) await page.route('**/api/custom-mirror/profile', r => r.continue());
+  else await page.route('**/api/custom-mirror/profile', r => r.fulfill({json:{
+    username:'studio',url:'https://www.instagram.com/studio/'
+  }}));
+  await page.route('**/api/custom-mirror/design', async r => {
+    saves++;
+    const body = r.request().postDataBuffer()!;
+    const start = body.indexOf(Buffer.from('89504e470d0a1a0a','hex'));
+    const end = body.indexOf(Buffer.from('49454e44ae426082','hex'),start);
+    expect(start).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(start);
+    png = body.subarray(start,end+8);
+    if (integration) return r.continue();
+    await r.fulfill({json:{ok:true,designId,designPath,designUrl:'https://www.juztmirrors.in'+designPath}});
+  });
+  if (!integration) await page.route('**/api/custom-mirror/design/*', r => r.fulfill({contentType:'image/png',body:png}));
+  await visit(page,'/products/instagram-custom-mirror');
+  const link = page.getByPlaceholder('Paste a profile, post or reel URL');
+  await link.fill('https://example.com/invalid');
+  await expect(page.getByText('Paste a public Instagram profile, post or reel URL.')).toBeVisible();
+  await link.fill(integration ? '@jm_qa_test_do_not_contact_987' : 'https://www.instagram.com/studio/');
+  await expect(page.getByText(/Profile photo unavailable/)).toBeVisible();
+  await page.getByLabel('Your caption (optional)').fill('Sunday in Chennai');
+  await expect(page.locator('svg text').filter({hasText:'Sunday in Chennai'})).toBeVisible();
+  await expect(page.getByLabel(/Save my Instagram ID/)).not.toBeChecked();
+  const upload = page.waitForResponse('**/api/custom-mirror/design');
+  await page.getByRole('button',{name:'Generate mirror'}).click();
+  const result = await (await upload).json();
+  expect(result.ok, result.error).toBe(true);
+  designId = result.designId;
+  if (integration) {
+    expect(designId).toMatch(/^des_a17f01/);
+    const file = await page.request.get(result.designPath);
+    expect(file.status()).toBe(200);
+    expect((await file.body()).equals(png!)).toBe(true);
+    expect((await page.request.get(result.designPath+'x')).status()).toBe(403);
+    expect.soft(result.recorded,'Sheets acknowledgement').toBe(true);
+  }
+  await expect(page.getByRole('button',{name:'Mirror saved',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Add to cart',exact:true}).first().click();
+  const preview = page.locator('img[src*="'+designId+'"]:visible').first();
+  const check = async () => {
+    await expect(preview).toBeVisible();
+    await expect.poll(()=>preview.evaluate((img:HTMLImageElement)=>[img.naturalWidth,img.naturalHeight])).toEqual([2400,4800]);
+  };
+  await check();
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('juztmirrors_cart')!)[0].customAttributes))
+    .toContainEqual({key:'Caption',value:'Sunday in Chennai'});
+  await page.getByRole('button',{name:/proceed to checkout/i}).click();
+  await expect(page).toHaveURL(/checkout/);
+  await check();
+  await page.reload();
+  await check();
+  expect(saves).toBe(1);
+  await page.route('**/magic-checkout.js',r=>r.fulfill({contentType:'application/javascript',body:
+    'window.Razorpay=class {on(){}open(){}}'}));
+  await page.route('**/api/razorpay/order',r=>r.fulfill({json:{keyId:'rzp_test_fixture',amount:100000,currency:'INR',orderId:'order_demo'}}));
+  const request = page.waitForRequest('**/api/razorpay/order');
+  await page.getByRole('button',{name:/Pay securely/i}).click();
+  expect((await request).postDataJSON().items[0].attributes).toEqual(expect.arrayContaining([
+    {key:'Print Design ID',value:designId},{key:'Print Design URL',value:result.designUrl}
+  ]));
 });

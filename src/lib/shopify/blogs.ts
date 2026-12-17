@@ -1,4 +1,7 @@
 export interface ShopifyArticle {
+  draft?: boolean;
+  authorV2?: { name: string } | null;
+  tags?: string[];
   id: string;
   handle: string;
   title: string;
@@ -13,20 +16,31 @@ export interface ShopifyArticle {
   blogTitle: string;
 }
 
+export function stripArticleHtml(html: string | null | undefined, maxLength = 160): string {
+  const plain = (html ?? "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!plain || plain.length <= maxLength) return plain;
+  return plain.slice(0, maxLength - 1).trimEnd() + "…";
+}
+
 const BLOGS_QUERY = `
   query GetBlogs {
-    blogs(first: 5) {
+    blogs(first: 10) {
       edges {
         node {
           handle
           title
-          articles(first: 20, sortKey: PUBLISHED_AT, reverse: true) {
+          articles(first: 50, sortKey: PUBLISHED_AT, reverse: true) {
             edges {
               node {
                 id
                 handle
                 title
                 excerpt
+                authorV2 { name }
+                tags
                 contentHtml
                 publishedAt
                 image {
@@ -42,7 +56,7 @@ const BLOGS_QUERY = `
   }
 `;
 
-export async function getShopifyArticles(): Promise<ShopifyArticle[]> {
+async function fetchShopifyArticles(): Promise<ShopifyArticle[]> {
   const domain = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
   const token = process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN;
   const version = process.env.NEXT_PUBLIC_SHOPIFY_API_VERSION || "2025-01";
@@ -56,10 +70,17 @@ export async function getShopifyArticles(): Promise<ShopifyArticle[]> {
         "X-Shopify-Storefront-Access-Token": token,
       },
       body: JSON.stringify({ query: BLOGS_QUERY }),
-      next: { revalidate: 60 },
+      next: { revalidate: 60, tags: ["shopify-blogs"] },
     });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      console.warn(`Shopify Storefront blogs HTTP error: ${res.status}`);
+      return [];
+    }
     const json = await res.json();
+    if (Array.isArray(json?.errors) && json.errors.length > 0) {
+      console.warn("Shopify Storefront blogs GraphQL errors:", json.errors.map((e: { message?: string }) => e?.message).join("; "));
+      return [];
+    }
     const blogs = json?.data?.blogs?.edges ?? [];
     const articles: ShopifyArticle[] = [];
     for (const b of blogs) {
@@ -68,6 +89,8 @@ export async function getShopifyArticles(): Promise<ShopifyArticle[]> {
         if (a?.node) {
           articles.push({
             ...a.node,
+            excerpt: (a.node.excerpt ?? "").trim() || stripArticleHtml(a.node.contentHtml, 180),
+            contentHtml: a.node.contentHtml ?? "",
             blogHandle: blogNode.handle,
             blogTitle: blogNode.title,
           });
@@ -75,7 +98,8 @@ export async function getShopifyArticles(): Promise<ShopifyArticle[]> {
       }
     }
     return articles;
-  } catch {
+  } catch (err) {
+    console.warn("Shopify blogs fetch failed:", err instanceof Error ? err.message : err);
     return [];
   }
 }
@@ -83,4 +107,9 @@ export async function getShopifyArticles(): Promise<ShopifyArticle[]> {
 export async function getShopifyArticleByHandle(handle: string): Promise<ShopifyArticle | null> {
   const articles = await getShopifyArticles();
   return articles.find((a) => a.handle === handle) ?? null;
+}
+
+export async function getShopifyArticles(): Promise<ShopifyArticle[]> {
+  const articles = await fetchShopifyArticles();
+  return articles.sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0));
 }

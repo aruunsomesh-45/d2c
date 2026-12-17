@@ -44,3 +44,23 @@ npm run test:sandbox -- shipping
 ```
 
 Use RAZORPAY_TEST_KEY_ID, RAZORPAY_TEST_KEY_SECRET and SHADOWFAX_STAGING_API_TOKEN. The real tracking check also requires an existing shipment. Verify on physical iOS Safari and Android Chrome with a staging deployment before launch. Check address entry, keyboards, UPI return, navigation, duplicate taps, timeout recovery and the tracking map. Browser viewport simulation alone does not exercise banking app handoff.
+
+## Instagram mirrors
+
+New designs use the existing Shopify Admin credentials and private app installation metafields.
+Keep INSTAFIX_DESIGN_SIGNING_SECRET stable in each environment. It signs artwork links for one year.
+Set NEXT_PUBLIC_SITE_URL to the public HTTPS storefront origin when using a different domain.
+Leave MIRROR_STORAGE unset. A hosted INSTAFIX_WORKER_URL and INSTAFIX_WORKER_SECRET are optional
+for enhanced post imports and necessary to retrieve legacy worker artwork. Local worker designs
+do not migrate automatically. Profile handles also work when Instagram blocks profile photos.
+
+The default GOOGLE_SHEETS_WEBHOOK_URL writes to Contact Messages. Instagram Tracker reads the
+subject and message in columns D and E. Keep the source tab and those columns intact.
+Only follow up when DM permission is Yes. Check the Shopify order before fulfilment.
+If moving to the dedicated Apps Script receiver, set GOOGLE_MIRRORS_WEBHOOK_URL and
+GOOGLE_ORDERS_WEBHOOK_URL to the same updated paid-orders.gs deployment with GOOGLE_ORDERS_SECRET.
+New rows will then go to Instagram Mirrors and Paid Orders instead of the Contact Messages tracker.
+
+Run npm run verify and then npm run test:e2e with JM_TEST_PRODUCTION=1 to test without the worker.
+Only set JM_TEST_GENERATION=1 for an intentional live storage check. Each Instagram test then
+writes one real anonymous design and one sheet submission. Payment remains simulated.

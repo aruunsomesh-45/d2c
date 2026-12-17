@@ -1,30 +1,31 @@
 import { getProducts, getProductByHandle } from "@/lib/shopify/products";
+import { storeDetails } from "./storeDetails";
 import { ShopifyProduct } from "@/types/shopify";
 import { EditorialProduct, EditorialVariant } from "@/types/editorialProduct";
 import { getProductPageSpec } from "./productPageSpecs";
 
-// Editorial fallback photography for mirrors with fewer than 4 images
+// Fallback photography using local studio assets when a Shopify product has fewer than 5 images
 const EDITORIAL_LIFESTYLE_ASSETS: Record<string, string[]> = {
   "black-dome-mirror": [
     "/images/hero/hero-convex-mirror.jpg",
-    "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=85",
-    "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=85",
-    "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=1200&q=85",
-    "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=1600&q=85",
+    "/images/editorial-black.jpg",
+    "/images/collections/convex-selfie.jpg",
+    "/images/hero-bg.jpg",
+    "/images/editorial-red.jpg",
   ],
   "convex-mirror": [
     "/images/hero/hero-convex-mirror.jpg",
-    "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=85",
-    "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=85",
-    "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=1200&q=85",
-    "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=1600&q=85",
+    "/images/collections/convex-selfie.jpg",
+    "/images/hero/hero-convex-bookstore.jpg",
+    "/images/editorial-black.jpg",
+    "/images/hero-bg.jpg",
   ],
   default: [
-    "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=85",
-    "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=85",
-    "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=1200&q=85",
-    "https://images.unsplash.com/photo-1540518614846-7ede433c4ef7?auto=format&fit=crop&w=1200&q=85",
-    "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=1600&q=85",
+    "/images/hero/hero-convex-mirror.jpg",
+    "/images/editorial-red.jpg",
+    "/images/editorial-black.jpg",
+    "/images/cool-people-live-here.jpg",
+    "/images/collections/convex-selfie.jpg",
   ],
 };
 
@@ -150,7 +151,7 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
         slug: p.handle,
         title: p.title,
         category: p.productType || "Contemporary Mirror",
-        image: p.images.edges[0]?.node?.url || "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80",
+        image: p.images.edges[0]?.node?.url || "/images/hero/hero-convex-mirror.jpg",
         sellingPrice: pSelling,
         originalPrice: pOrig,
         currency: p.priceRange.minVariantPrice.currencyCode || "INR",
@@ -167,7 +168,7 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
         "Dual-layer silver nitrate reflection coating with protective oxidation backing.",
         "Integrated 3M Command interlocking mounting kit included for zero wall damage.",
         "360-degree precision swivel standoff mounting plate for panoramic viewing angles.",
-        "Engineered and hand-finished in our Bangalore design studio.",
+        "Cut and finished in our Chennai studio.",
       ];
 
   const washCare = rawProduct.careInstructions && rawProduct.careInstructions.length > 0
@@ -189,19 +190,34 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
   // The landscape banner shows the product's own photo, not a filler slot.
   const editorialImage = rawImages[1] || rawImages[0] || mergedImages[0];
 
+  // Shopify's plain description flattens rich text into one line. The seven
+  // studio templates already render the specifications below the buy button.
+  const storeCopy = rawProduct.description?.trim() || "";
+  const template = spec && /\bProduct details\s+Collection:\s+.+?\s+SKU:\s*\S+\s+In the box:/i.exec(storeCopy.replace(/\s+/g, " "));
+  const details = storeDetails(rawProduct.descriptionHtml);
+  const storeIntro = details.intro?.join(" ") || (template ? template.input.slice(0, template.index).trim() : storeCopy);
+  const intro = rawProduct.handle === "instagram-custom-mirror"
+    ? storeIntro.replace(/\bquote\b/gi, "caption") : storeIntro;
+  const editorialCopy = spec ? spec.shortDescription + " " + spec.designStory : "";
+  const useEditorial = !intro || intro.replace(/\s+/g, " ") === editorialCopy ||
+    (spec?.handle === "classic-convex-mirror" && intro === editorialCopy.slice(1));
+  const description = useEditorial ? editorialCopy : intro;
+  const split = details.intro?.[0]?.length && details.intro.length > 1
+    ? details.intro[0].length : template ? intro.search(/(?<=[.!?])\s+/) : -1;
+
   return {
     id: rawProduct.id,
     slug: rawProduct.handle,
     title: rawProduct.title,
-    subtitle: spec?.collection || rawProduct.subtitle || rawProduct.productType || "Acrylic wall decor | Made in India",
-    description: rawProduct.description?.trim() || spec?.shortDescription || "",
-    shortDescription: rawProduct.description?.trim() || spec?.shortDescription,
-    designStory: rawProduct.description?.trim() ? undefined : spec?.designStory,
-    sku: spec?.sku,
+    subtitle: details.collection || spec?.collection || rawProduct.subtitle || rawProduct.productType || "Acrylic wall decor | Made in India",
+    description,
+    shortDescription: useEditorial ? spec?.shortDescription : split > 0 ? intro.slice(0, split) : intro,
+    designStory: useEditorial ? spec?.designStory : split > 0 ? intro.slice(split).trim() : undefined,
+    sku: details.sku || spec?.sku,
     isPriceTba,
     isPreorder: (rawProduct.tags ?? []).some((t) => t.trim().toLowerCase() === "preorder"),
     metaTitle: rawProduct.title,
-    metaDescription: rawProduct.description?.trim() || spec?.metaDescription,
+    metaDescription: description || spec?.metaDescription,
     sellingPrice,
     originalPrice,
     currency: rawProduct.priceRange.minVariantPrice.currencyCode || "INR",
@@ -212,22 +228,22 @@ export async function getEditorialProduct(handleOrId: string): Promise<Editorial
       ? { ...mergedImages[0], altText: spec.imageAltText }
       : mergedImages[0],
     editorialImage,
-    category: spec?.collection || rawProduct.productType || "Contemporary Mirror",
+    category: details.collection || spec?.collection || rawProduct.productType || "Contemporary Mirror",
     variants,
     sizes,
     stock: rawProduct.availableForSale ? 12 : 0,
     garmentDetails,
     washCare,
-    inTheBox: spec?.inTheBox,
-    dimensionsText: spec?.dimensions,
-    materialText: spec?.material,
-    finishText: spec?.finish,
+    inTheBox: details.box ? [details.box] : spec?.inTheBox,
+    dimensionsText: details.dimensions || spec?.dimensions,
+    materialText: details.material || spec?.material,
+    finishText: details.finish || spec?.finish,
     customInputLabel: spec?.customInputLabel,
     customInputPlaceholder: spec?.customInputPlaceholder,
-    shippingNote: spec?.shippingNote,
-    returnsNote: spec?.returnsNote,
-    userManual: spec?.userManual,
-    faqs: spec?.faqs,
+    customMirrorSpec: spec?.customMirrorSpec,
+    shippingNote: details.shipping || spec?.shippingNote,
+    returnsNote: details.shipping ? undefined : spec?.returnsNote,
+    mountingCare: details.care || spec?.mountingCare,
     relatedProducts: relatedList,
     availability: rawProduct.availableForSale,
   };

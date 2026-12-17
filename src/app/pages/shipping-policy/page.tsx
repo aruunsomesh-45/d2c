@@ -39,7 +39,7 @@ export default function ShippingPolicyPage() {
         <section id="overview" className="scroll-mt-24 space-y-3">
           <h2 className={H2}>1. Orders & Processing Times</h2>
           <p>
-            Every <strong>JuztMirrors</strong> mirror leaves our Bengaluru studio in protective film, honeycomb padding and rigid edge guards. This policy covers how we process orders, which couriers we use, and what to expect for delivery across India, under the <strong>Consumer Protection (E-Commerce) Rules, 2020</strong>.
+            Every <strong>JuztMirrors</strong> mirror leaves our Chennai studio in protective film, honeycomb padding and rigid edge guards. This policy covers how we process orders, which couriers we use, and what to expect for delivery across India, under the <strong>Consumer Protection (E-Commerce) Rules, 2020</strong>.
           </p>
           <p>
             After checkout through our Shopify store, you&apos;ll get an <strong>order confirmation</strong> by email and WhatsApp or SMS. It includes your order ID, price breakdown and shipping address. Check the address straight away. If the flat number, street or PIN code is wrong, tell us within <strong>4 hours</strong> at <code className={CODE}>juztmirrors@gmail.com</code>, before the order goes into processing.
@@ -61,7 +61,7 @@ export default function ShippingPolicyPage() {
         <section id="couriers" className="scroll-mt-24 space-y-3">
           <h2 className={H2}>2. Couriers, Coverage & Delivery Times</h2>
           <p>
-            We ship only with certified, trackable courier partners that handle fragile, bulky parcels, including <strong>[Delhivery, Bluedart Express, DTDC, Xpressbees and Shiprocket]</strong>. We never send mirrors through untracked postal services.
+            We ship only with certified, trackable courier partners that handle fragile, bulky parcels, including <strong>Delhivery, Bluedart Express, DTDC, Xpressbees and Shiprocket</strong>. We never send mirrors through untracked postal services.
           </p>
           <p>
             We deliver to more than 19,000 PIN codes across India. If a courier classes your PIN code as an out-of-delivery area, our concierge team will contact you to find an alternative.
@@ -169,7 +169,7 @@ export default function ShippingPolicyPage() {
           </p>
           <div className="p-4 rounded-xl bg-[#EDEBDD] border border-[#C9C4B5]/70 text-xs sm:text-sm space-y-1 text-[#1B1717]">
             <p><strong className="text-[#1B1717]">Email:</strong> <code className={CODE}>juztmirrors@gmail.com</code> (subject: &ldquo;Shipping escalation, order ID&rdquo;)</p>
-            <p><strong className="text-[#1B1717]">WhatsApp:</strong> <code className={CODE}>+91 98765 43210</code> (Mon–Sat, 10 AM – 7 PM IST)</p>
+            <p><strong className="text-[#1B1717]">WhatsApp:</strong> <code className={CODE}>+91 94425 63731 / +91 95666 85399</code> (Mon–Sat, 10 AM – 7 PM IST)</p>
           </div>
         </section>
       </div>

@@ -56,29 +56,34 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const closeCart = () => setIsOpen(false);
 
   const addToCart = (item: Omit<CartItem, "quantity">, quantity: number = 1) => {
+    const targetKey = item.lineKey || item.variantId;
     setCart((prev) => {
-      const existing = prev.find((i) => i.variantId === item.variantId);
+      const existing = prev.find((i) => (i.lineKey || i.variantId) === targetKey);
       if (existing) {
         return prev.map((i) =>
-          i.variantId === item.variantId ? { ...i, quantity: i.quantity + quantity } : i
+          (i.lineKey || i.variantId) === targetKey ? { ...i, quantity: i.quantity + quantity } : i
         );
       }
-      return [...prev, { ...item, quantity }];
+      return [...prev, { ...item, lineKey: targetKey, quantity }];
     });
     setIsOpen(true);
   };
 
-  const removeFromCart = (variantId: string) => {
-    setCart((prev) => prev.filter((i) => i.variantId !== variantId));
+  const removeFromCart = (lineKeyOrVariantId: string) => {
+    setCart((prev) => prev.filter((i) => (i.lineKey || i.variantId) !== lineKeyOrVariantId && i.variantId !== lineKeyOrVariantId));
   };
 
-  const updateQuantity = (variantId: string, quantity: number) => {
+  const updateQuantity = (lineKeyOrVariantId: string, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(variantId);
+      removeFromCart(lineKeyOrVariantId);
       return;
     }
     setCart((prev) =>
-      prev.map((i) => (i.variantId === variantId ? { ...i, quantity } : i))
+      prev.map((i) =>
+        (i.lineKey || i.variantId) === lineKeyOrVariantId || (!i.lineKey && i.variantId === lineKeyOrVariantId)
+          ? { ...i, quantity }
+          : i
+      )
     );
   };
 
