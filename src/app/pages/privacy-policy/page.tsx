@@ -77,11 +77,12 @@ export default function PrivacyPolicyPage() {
           <p>
             Payments are processed by <strong>Razorpay</strong> (Razorpay Software Private Limited), a <strong>PCI-DSS Level 1</strong> certified gateway, through Shopify checkout. Your payment data travels over TLS 1.3 directly to the gateway. We receive only the payment status, the gateway reference, the payment method type (UPI, card or net banking) and the last four digits of the card, for invoice matching. Saved-card transactions follow the RBI tokenisation rules.
           </p>
-          <p>We use only the cookies we need:</p>
+          <p>We use the following types of cookies.</p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li><strong>Strictly necessary:</strong> keep your cart, your session and checkout working.</li>
             <li><strong>Functional:</strong> remember preferences such as reduced motion or dismissed pop-ups.</li>
             <li><strong>Analytics:</strong> anonymous traffic measurement, used to check page speed.</li>
+            <li><strong>Optional advertising cookies</strong> allow Meta Pixel to share page URLs, browser identifiers and page views with Meta to measure ads. You can change your choice on this page at any time. Declining does not affect checkout.</li>
           </ul>
           <p>
             You can turn cookies off in your browser, but this will break the cart and checkout.

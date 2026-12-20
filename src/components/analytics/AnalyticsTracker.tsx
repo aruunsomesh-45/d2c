@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { trackPageView } from "@/lib/analytics/gtag";
 import { captureUtmFromUrl } from "@/lib/analytics/utm";
+import { MetaPixel } from "./MetaPixel";
 
 export function AnalyticsTracker() {
   const pathname = usePathname();
@@ -20,5 +21,5 @@ export function AnalyticsTracker() {
     trackPageView(window.location.href);
   }, [pathname, searchParams]);
 
-  return null;
+  return <MetaPixel />;
 }
