@@ -1,14 +1,8 @@
+import { pageMetadata } from "@/lib/seo/pages";
 import { Metadata } from "next";
 import { PolicyLayout as LegalPageLayout, TocItem } from "@/components/policies/PolicyLayout";
 
-export const metadata: Metadata = {
-  title: "Terms of Service | Mirror Store Terms & Conditions — JuztMirrors",
-  description:
-    "Terms and conditions for buying acrylic, convex and custom wall mirrors from JuztMirrors. Ordering, pricing, payments, custom commissions and liability.",
-  alternates: {
-    canonical: "/pages/terms-of-service",
-  },
-};
+export const metadata: Metadata = pageMetadata("/pages/terms-of-service");
 
 const TOC: TocItem[] = [
   { id: "introduction", title: "1. Agreement & Eligibility" },
@@ -27,7 +21,7 @@ const LINK = "text-[#810100] font-medium underline underline-offset-4 hover:text
 export default function TermsOfServicePage() {
   return (
     <LegalPageLayout
-      title="Terms of Service"
+      title="Terms of service"
       subtitle="The terms that apply when you browse, order or commission a mirror from JuztMirrors, including payments, custom orders and returns."
       effectiveDate="November 1, 2026"
       lastUpdated="November 8, 2026"
@@ -171,6 +165,10 @@ export default function TermsOfServicePage() {
           </p>
         </section>
       </div>
+      <section className="space-y-3">
+        <h2 className={H2}>Ordering from JuztMirrors</h2>
+        <p>Ask us about sizes, personalisation or an existing order before making a purchase decision. <a href="/contact" className="underline">Contact JuztMirrors</a></p>
+      </section>
     </LegalPageLayout>
   );
 }

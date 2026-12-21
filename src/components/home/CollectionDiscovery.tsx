@@ -103,7 +103,7 @@ export function CollectionDiscovery({ collections = [] }: CollectionDiscoveryPro
               id="collections-heading"
               className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#1B1717]"
             >
-              Curated by Vibe &amp; Silhouette
+              Find your mirror by shape and style
             </h2>
             <p className="font-sans text-sm sm:text-base text-[#5D5552] mt-2 max-w-xl font-normal">
               Find the shape that matches your personal room aesthetic — from distortion-free fisheye convex lenses to fluid undulating edges.

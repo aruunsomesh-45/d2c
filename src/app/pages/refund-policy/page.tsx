@@ -1,14 +1,8 @@
+import { pageMetadata } from "@/lib/seo/pages";
 import { Metadata } from "next";
 import { PolicyLayout as LegalPageLayout, TocItem } from "@/components/policies/PolicyLayout";
 
-export const metadata: Metadata = {
-  title: "Mirror Return & Refund Policy | Acrylic & Convex Mirrors — JuztMirrors",
-  description:
-    "Return, refund and cancellation policy for JuztMirrors acrylic, convex and wall mirrors. Transit damage replacement, return windows and refund timelines in India.",
-  alternates: {
-    canonical: "/pages/refund-policy",
-  },
-};
+export const metadata: Metadata = pageMetadata("/pages/refund-policy");
 
 const TOC: TocItem[] = [
   { id: "overview", title: "1. Overview & Your Rights" },
@@ -26,7 +20,7 @@ const CODE = "bg-[#EDEBDD] text-[#810100] px-1.5 py-0.5 rounded-xs";
 export default function RefundPolicyPage() {
   return (
     <LegalPageLayout
-      title="Refund, Return & Cancellation Policy"
+      title="Returns, refunds and cancellations"
       subtitle="Clear return, refund and cancellation terms for our acrylic, convex and wall mirrors, backed by our 100% transit damage guarantee."
       effectiveDate="November 1, 2026"
       lastUpdated="November 8, 2026"
@@ -174,6 +168,10 @@ export default function RefundPolicyPage() {
           </p>
         </section>
       </div>
+      <section className="space-y-3">
+        <h2 className={H2}>How to contact us about an order</h2>
+        <p>Include your order number and describe the issue so our team can find your purchase. <a href="/contact" className="underline">Contact JuztMirrors</a></p>
+      </section>
     </LegalPageLayout>
   );
 }

@@ -12,7 +12,8 @@
 .strip,.sheet footer,.credit,.more {font: bold clamp(10px,1.15vw,14px)/1.45 Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em}
 .strip,.sheet footer {display:flex;justify-content:space-between;align-items:center;gap:6px;padding:12px 0;border-bottom:1px solid}
 .strip b {font:bold 25px/15px Georgia;transform:translateY(4px)}
-.sheet h1,.empty h1 {font:normal clamp(40px,7.2vw,86px)/1 Georgia,serif;text-align:center;text-transform:uppercase;letter-spacing:-.045em;text-wrap:balance;padding: .24em 0;border-bottom:6px double}
+.journalTitle { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.sheet h1:not(.journalTitle),.sheet .frontTitle,.empty h1 {font:normal clamp(40px,7.2vw,86px)/1 Georgia,serif;text-align:center;text-transform:uppercase;letter-spacing:-.045em;text-wrap:balance;padding: .24em 0;border-bottom:6px double}
 .lead {display:flow-root;padding:clamp(20px,3vw,36px) 0}
 .lead figure {float:right;width:51%;margin:0 0 20px 4%}
 .lead img {display:block;width:100%;height:auto;filter:grayscale(1) sepia(.29) contrast(1.08);border:2px solid #342522}

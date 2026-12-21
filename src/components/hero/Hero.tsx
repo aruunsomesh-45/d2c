@@ -71,7 +71,7 @@ function readNodes(root: HTMLElement): Nodes | null {
     word,
     travel,
     frames: Array.from(travel.querySelectorAll<HTMLElement>(".hero-bg-frame")),
-    titles: Array.from(hero.querySelectorAll<HTMLElement>(".hero-header-row h1")),
+    titles: Array.from(hero.querySelectorAll<HTMLElement>(".hero-header-row .hero-line")),
     scrim,
     footer,
     nav: document.querySelector<HTMLElement>("[data-hero-nav]"),
@@ -409,22 +409,20 @@ export function Hero({ images }: { images: string[] }) {
 
         <div className="hero-header">
           <div className="hero-header-row hero-header-row--1">
-            <h1>REFRAME</h1>
+            <div className="hero-line">REFRAME</div>
           </div>
           <div className="hero-header-row hero-header-row--2">
-            <h1>SELF &amp;</h1>
+            <div className="hero-line">SELF &amp;</div>
           </div>
           <div className="hero-header-row hero-header-row--3">
-            <h1>SPACE</h1>
+            <div className="hero-line">SPACE</div>
           </div>
         </div>
 
         <div className="hero-scrim" aria-hidden="true" />
 
         <div className="hero-footer">
-          <p className="hero-copy">
-            Shatterproof acrylic mirrors for rooms with a point of view. Handcrafted, featherlight, and ready to hang.
-          </p>
+          <h1 className="hero-copy">Custom acrylic mirrors for your space</h1>
           <Link href="/collections/all" className="hero-cta">
             <span>Shop all mirrors</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />

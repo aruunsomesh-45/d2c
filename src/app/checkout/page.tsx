@@ -1,10 +1,8 @@
+import { pageMetadata } from "@/lib/seo/pages";
 import type { Metadata } from "next";
 import { RazorpayCheckout } from "@/components/checkout/RazorpayCheckout";
 
-export const metadata: Metadata = {
-  title: "Checkout — JuztMirrors",
-  description: "Pay for your JuztMirrors order securely with Razorpay.",
-};
+export const metadata: Metadata = pageMetadata("/checkout");
 
 export default function CheckoutPage() {
   return (

@@ -1,13 +1,9 @@
+import { pageMetadata } from "@/lib/seo/pages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "About Us — juztmirrors.",
-  description:
-    "From the six of us to your little corner of the world. Meet the six friends behind JuztMirrors in Chennai.",
-  alternates: { canonical: "/about" },
-};
+export const metadata: Metadata = pageMetadata("/about");
 
 export default function AboutPage() {
   return (
@@ -31,9 +27,8 @@ export default function AboutPage() {
           <p className="text-[11px] font-sans font-semibold uppercase tracking-[0.22em] text-[#810100]">
             Our Story
           </p>
-          <h1 className="mt-2 font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#1B1717] leading-tight">
-            From the six of us to your little corner of the world.
-          </h1>
+          <h1 className="mt-2 font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#1B1717] leading-tight">Meet the team behind JuztMirrors</h1>
+              <h2 className="mt-5 text-lg font-serif">How our mirror designs begin</h2>
         </div>
         <p className="text-base sm:text-lg font-sans leading-relaxed text-[#1B1717]">
           That&apos;s us in the photo, the six friends behind{" "}

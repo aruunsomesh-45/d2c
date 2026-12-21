@@ -1,14 +1,8 @@
+import { pageMetadata } from "@/lib/seo/pages";
 import { Metadata } from "next";
 import { PolicyLayout as LegalPageLayout, TocItem } from "@/components/policies/PolicyLayout";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Mirror Store India — JuztMirrors",
-  description:
-    "How JuztMirrors collects, uses, stores and protects your personal data when you shop for acrylic and wall mirrors online, under India's DPDP Act, 2023.",
-  alternates: {
-    canonical: "/pages/privacy-policy",
-  },
-};
+export const metadata: Metadata = pageMetadata("/pages/privacy-policy");
 
 const TOC: TocItem[] = [
   { id: "introduction", title: "1. Scope & Applicable Laws" },
@@ -26,7 +20,7 @@ const CODE = "bg-[#EDEBDD] text-[#810100] px-1.5 py-0.5 rounded-xs";
 export default function PrivacyPolicyPage() {
   return (
     <LegalPageLayout
-      title="Privacy Policy"
+      title="Privacy policy"
       subtitle="How JuztMirrors collects, uses and protects your personal data across our storefront, our Shopify commerce backend and our fulfilment systems in India."
       effectiveDate="November 1, 2026"
       lastUpdated="November 8, 2026"
@@ -166,6 +160,10 @@ export default function PrivacyPolicyPage() {
           </p>
         </section>
       </div>
+      <section className="space-y-3">
+        <h2 className={H2}>How to change advertising preferences</h2>
+        <p>Use the advertising cookie controls on this page to allow or decline Meta Pixel. For other privacy requests, contact the team. <a href="/contact" className="underline">Contact JuztMirrors</a></p>
+      </section>
     </LegalPageLayout>
   );
 }

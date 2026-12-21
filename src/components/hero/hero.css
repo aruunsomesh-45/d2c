@@ -5,7 +5,7 @@
 
    Stacking rules (do not break these):
    - .hero-header and .hero-header-row never get position or z-index.
-   - Only ".hero-header-row h1" and ".hero-footer" are z-index 12.
+   - Only ".hero-header-row .hero-line" and ".hero-footer" are z-index 12.
    - .hero-header-img is z-index 1001 during the travel, above .preloader (1000).
    - .hero has position relative but no z-index, transform or isolation, so the
      image can leave the row and resolve to .hero as its background.
@@ -160,7 +160,7 @@ html:has(.hero-intro) [data-hero-nav] {
   justify-content: flex-end;
 }
 
-.hero-header-row h1 {
+.hero-header-row .hero-line {
   position: relative;
   z-index: 12;
   display: flex;
@@ -177,7 +177,7 @@ html:has(.hero-intro) [data-hero-nav] {
 }
 
 /* SplitText word masks: clip the words while they slide, with room for descenders. */
-.hero-header-row h1 > * {
+.hero-header-row .hero-line > * {
   padding: 0.08em 0.04em 0.16em;
   margin: -0.08em -0.04em -0.16em;
 }

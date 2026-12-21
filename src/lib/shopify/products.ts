@@ -87,6 +87,7 @@ export async function getCollections(limit: number = 10): Promise<ShopifyCollect
 export async function getCollectionProducts(handle: string): Promise<{
   title: string;
   description: string;
+  seo?: { title?: string | null; description?: string | null };
   image: { url: string; altText: string | null } | null;
   products: ShopifyProduct[];
 }> {
@@ -95,6 +96,7 @@ export async function getCollectionProducts(handle: string): Promise<{
       collection: {
         title: string;
         description: string;
+        seo?: { title?: string | null; description?: string | null };
         image: { url: string; altText: string | null } | null;
         products: {
           edges: {
@@ -112,6 +114,7 @@ export async function getCollectionProducts(handle: string): Promise<{
       return {
         title: res.data.collection.title,
         description: res.data.collection.description,
+        seo: res.data.collection.seo,
         image: res.data.collection.image,
         products: res.data.collection.products.edges.map((e) => e.node),
       };

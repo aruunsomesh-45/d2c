@@ -34,13 +34,19 @@ describe("site URL helpers", () => {
   });
 });
 
+import { pageMetadata } from "@/lib/seo/pages";
+
 describe("robots.txt", () => {
   it("allows crawling of the storefront and blocks private routes", () => {
     const rules = robots().rules as unknown as Array<{ userAgent: string; allow: string; disallow: string[] }>;
     const all = rules.find((r) => r.userAgent === "*");
     expect(all).toBeDefined();
     expect(all!.allow).toBe("/");
-    expect(all!.disallow).toEqual(expect.arrayContaining(["/api/", "/checkout", "/order-confirmation", "/dev/"]));
+    expect(all!.disallow).toEqual(expect.arrayContaining(["/api/", "/invoice", "/order-confirmation", "/dev/"]));
+    for (const path of ["/checkout","/orders","/track"]) {
+      expect(all!.disallow).not.toContain(path);
+      expect(pageMetadata(path).robots).toMatchObject({index:false});
+    }
   });
 
   it("points crawlers at the sitemap", () => {

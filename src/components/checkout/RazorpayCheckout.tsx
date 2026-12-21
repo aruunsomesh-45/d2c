@@ -226,7 +226,9 @@ export function RazorpayCheckout() {
   if (cart.length === 0) {
     return (
       <section className="mx-auto max-w-2xl px-6 py-24 text-center">
-        <h1 className="font-serif text-4xl md:text-5xl">Your bag is empty</h1>
+        <h1 className="font-serif text-4xl md:text-5xl">Checkout</h1>
+        <h2 className="mt-6 text-xl font-serif">Order summary</h2>
+        <p className="mt-4">Your bag is empty</p>
         <p className="mt-5 opacity-80">Add a mirror to begin checkout.</p>
         <Link href="/collections/all" className="mt-10 inline-block border-b border-[#1B1717] pb-1 text-sm uppercase tracking-widest hover:text-[#810100] hover:border-[#810100]">
           Browse mirrors
@@ -240,7 +242,7 @@ export function RazorpayCheckout() {
       <div className="space-y-8">
         <header>
           <p className="text-xs uppercase tracking-[0.2em] opacity-70">Checkout</p>
-          <h1 className="mt-3 font-serif text-4xl md:text-5xl">Review and pay</h1>
+          <h1 className="mt-3 font-serif text-4xl md:text-5xl">Checkout</h1>
           <p className="mt-4 max-w-md opacity-80">
             Enter your contact and delivery address once, in the secure payment window that opens next.
           </p>
@@ -375,7 +377,7 @@ export function RazorpayCheckout() {
       </div>
 
       <aside className="h-fit rounded-md border border-[#C9C4B5] bg-[#F5F3E9] p-6 md:sticky md:top-28">
-        <h2 className="font-serif text-2xl">Your order</h2>
+        <h2 className="font-serif text-2xl">Order summary</h2>
         <ul className="mt-6 divide-y divide-[#C9C4B5]">
           {cart.map((item) => (
             <li key={item.lineKey || item.variantId} className="flex gap-4 py-4">

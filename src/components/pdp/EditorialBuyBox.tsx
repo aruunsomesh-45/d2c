@@ -16,9 +16,10 @@ const rupees = (paise: number) =>
 
 interface EditorialBuyBoxProps {
   product: EditorialProduct;
+  heading?: string;
 }
 
-export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
+export function EditorialBuyBox({ product, heading }: EditorialBuyBoxProps) {
   const { addToCart, openCart } = useCart();
 
   // Find initial available variant
@@ -154,7 +155,7 @@ export function EditorialBuyBox({ product }: EditorialBuyBoxProps) {
 
         {/* 2. Product Title (Playfair Display) */}
         <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-serif font-normal text-[#1B1717] leading-tight tracking-normal">
-          {product.title}
+          {heading || product.title}
         </h1>
 
         {product.isPreorder && (

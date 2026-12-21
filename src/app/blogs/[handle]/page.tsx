@@ -1,3 +1,4 @@
+import { pageCopy } from "@/lib/seo/pages";
 import type { Metadata } from "next";
 import { absoluteUrl } from "@/lib/seo/site";
 import { notFound } from "next/navigation";
@@ -12,7 +13,7 @@ export async function generateMetadata({params}:{params:Promise<{handle:string}>
   const url = absoluteUrl("/blogs/"+article.handle);
   const images = article.image ? [new URL(article.image.url,url).href] : [];
   return {
-    title: article.title+" | JUZTMIRRORS", description:article.excerpt,
+    title: pageCopy("/blogs/"+article.handle)?.title || article.title+" | JuztMirrors", description:article.excerpt,
     alternates:{canonical:url},
     openGraph:{type:"article",url,title:article.title,description:article.excerpt,images,publishedTime:article.publishedAt},
     twitter:{card:"summary_large_image",title:article.title,description:article.excerpt,images}

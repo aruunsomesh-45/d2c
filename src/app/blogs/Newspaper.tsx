@@ -14,6 +14,7 @@ export function Newspaper({ article:a, front=false }: {article:ShopifyArticle; f
   return <div className={styles.paper}>
     <article className={styles.sheet}>
       <header>
+        {front && <h1 className={styles.journalTitle}>The Mirror Post</h1>}
         <Link href="/blogs" aria-label="The Mirror Post home">
           <svg className={styles.mast} viewBox="0 0 1000 150" role="img" aria-label="The Mirror Post">
             <text x="0" y="135" textLength="1000" lengthAdjust="spacingAndGlyphs">THE MIRROR POST</text>
@@ -24,7 +25,7 @@ export function Newspaper({ article:a, front=false }: {article:ShopifyArticle; f
           <span>JUZTMIRRORS.IN</span><b aria-hidden>*</b>
           <time dateTime={a.publishedAt}>{date}</time>
         </div>
-        <h1>{front ? <Link href={"/blogs/"+a.handle}>{a.title}</Link> : a.title}</h1>
+        {front ? <h2 className={styles.frontTitle}><Link href={"/blogs/"+a.handle}>{a.title}</Link></h2> : <h1>{a.title}</h1>}
       </header>
       <div className={styles.lead}>
         {a.image?.url && <figure>

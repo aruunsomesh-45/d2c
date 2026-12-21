@@ -1,14 +1,8 @@
+import { pageMetadata } from "@/lib/seo/pages";
 import { Metadata } from "next";
 import { PolicyLayout as LegalPageLayout, TocItem } from "@/components/policies/PolicyLayout";
 
-export const metadata: Metadata = {
-  title: "Mirror Shipping & Delivery Policy India | Fragile Packaging — JuztMirrors",
-  description:
-    "Shipping and delivery for JuztMirrors acrylic, convex and wall mirrors across India. Packaging standards, delivery times, free shipping and tracking.",
-  alternates: {
-    canonical: "/pages/shipping-policy",
-  },
-};
+export const metadata: Metadata = pageMetadata("/pages/shipping-policy");
 
 const TOC: TocItem[] = [
   { id: "overview", title: "1. Orders & Processing Times" },
@@ -28,7 +22,7 @@ const TD = "p-3 border border-[#C9C4B5]/60";
 export default function ShippingPolicyPage() {
   return (
     <LegalPageLayout
-      title="Shipping & Delivery Policy"
+      title="Shipping and delivery policy"
       subtitle="How we pack, ship and track our mirrors, with fragile-item packaging and delivery across India."
       effectiveDate="November 1, 2026"
       lastUpdated="November 8, 2026"
@@ -173,6 +167,10 @@ export default function ShippingPolicyPage() {
           </div>
         </section>
       </div>
+      <section className="space-y-3">
+        <h2 className={H2}>Delivery and packaging</h2>
+        <p>Check dispatch times and packaging information above. For help with a shipment, include your order number. <a href="/contact" className="underline">Contact JuztMirrors</a></p>
+      </section>
     </LegalPageLayout>
   );
 }

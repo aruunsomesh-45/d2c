@@ -52,11 +52,12 @@ export default function OrdersPage() {
             Order Status
           </p>
           <h1 className="mt-2 font-serif text-3xl sm:text-5xl font-semibold tracking-tight text-[#1B1717]">
-            Your Orders
+            Your orders
           </h1>
           <p className="mt-2 text-sm font-sans text-[#5D5552]">
             Enter your order number to check its status.
           </p>
+          <h2 className="mt-3 text-sm"><Link href="/contact" className="underline">Order help</Link></h2>
         </div>
 
         <form aria-busy={!ready}

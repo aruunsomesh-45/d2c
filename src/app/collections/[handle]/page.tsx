@@ -1,3 +1,5 @@
+import { pageCopy, pageMetadata } from "@/lib/seo/pages";
+import { MirrorGuide } from "@/components/seo/MirrorGuide";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProducts, getCollections, getCollectionProducts } from "@/lib/shopify/products";
@@ -25,21 +27,11 @@ const FALLBACK_TABS = [
 export async function generateMetadata({ params }: CollectionPageProps): Promise<Metadata> {
   const { handle: rawHandle } = await params;
   const handle = decodeURIComponent(rawHandle || "").trim().toLowerCase().replace(/\s+/g, "-");
-  if (handle === "all") {
-    return {
-      title: "Shop All Acrylic Mirrors | juztmirrors.",
-      description:
-        "Shop every handcrafted shatterproof acrylic mirror from juztmirrors: convex selfie mirrors, artist editions, diet-cola silhouettes and custom-made pieces.",
-      alternates: { canonical: "/collections/all" },
-    };
-  }
+  const path = "/collections/" + handle;
+  if (handle === "all") return pageMetadata(path);
   const collection = await getCollectionProducts(handle);
-  const name = collection.title || "Collection";
-  return {
-    title: `${name} | juztmirrors.`,
-    description: collection.description?.trim() || `Shop ${name} acrylic mirrors from juztmirrors, made to order in India.`,
-    alternates: { canonical: `/collections/${handle}` },
-  };
+  if (pageCopy(path)) return pageMetadata(path, collection.seo);
+  return pageMetadata(path,{title:(collection.title || "Mirrors")+" | JuztMirrors",description:collection.description});
 }
 
 export default async function CollectionPage({ params, searchParams }: CollectionPageProps) {
@@ -91,6 +83,14 @@ export default async function CollectionPage({ params, searchParams }: Collectio
     title = collection.title;
     subtitle = collection.description?.trim() ? collection.description : subtitle;
     collectionImage = collection.image;
+  }
+
+  const path = "/collections/" + handle;
+  const copy = pageCopy(path);
+  const browsing = handle !== "all" || title === "All Mirrors";
+  if (browsing && copy && "intro" in copy && typeof copy.intro === "string") {
+    title = copy.heading;
+    if (handle === "all" || subtitle.startsWith("The full catalog")) subtitle = copy.intro;
   }
 
   return (
@@ -152,6 +152,7 @@ export default async function CollectionPage({ params, searchParams }: Collectio
 
         {/* Filter Sidebar + Product Grid */}
         <CollectionCatalog products={featuredOrder(filtered)} />
+        {browsing && <MirrorGuide path={path} />}
       </div>
     </div>
   );

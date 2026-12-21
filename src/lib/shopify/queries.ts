@@ -8,6 +8,7 @@ export const GET_PRODUCTS_QUERY = `
           handle
           description
           descriptionHtml
+          seo { title description }
           availableForSale
           productType
           tags
@@ -76,6 +77,7 @@ export const GET_PRODUCT_BY_HANDLE_QUERY = `
       handle
       description
       descriptionHtml
+      seo { title description }
       availableForSale
       productType
       tags
@@ -156,6 +158,7 @@ export const GET_COLLECTIONS_QUERY = `
 export const GET_COLLECTION_PRODUCTS_QUERY = `
   query getCollectionProducts($handle: String!, $first: Int = 20) {
     collection(handle: $handle) {
+      seo { title description }
       id
       title
       handle

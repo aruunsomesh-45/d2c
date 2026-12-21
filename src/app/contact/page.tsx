@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo/pages";
 import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -5,12 +6,7 @@ import { Mail, MessageSquare, MapPin } from "lucide-react";
 import { OneQuestionFlow } from "@/components/contact/OneQuestionFlow";
 import { InstagramIcon } from "@/components/icons/InstagramIcon";
 
-export const metadata: Metadata = {
-  title: "Contact & Custom Mirror Quotes | juztmirrors.",
-  description:
-    "Request a custom acrylic mirror quote from juztmirrors. Tell us the size, shape and rim colour, and our design team will reply within 24 hours.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata: Metadata = pageMetadata("/contact");
 
 export default function ContactPage() {
   return (
@@ -20,9 +16,9 @@ export default function ContactPage() {
           {/* Info Side */}
           <div className="lg:col-span-5 space-y-6 sm:space-y-8">
             <div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-normal tracking-tight text-[#1B1717] leading-tight">
-                Let&apos;s Build Your Dream <span className="text-[#810100]">Reflection</span>
-              </h1>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-normal tracking-tight text-[#1B1717] leading-tight">Get a quote for a custom mirror</h1>
+              <h2 className="mt-5 text-lg font-serif">What to include in your brief</h2>
+              <a className="underline text-sm" href="/collections/the-custom-edit">Explore personalised mirror designs</a>
               <p className="mt-3 text-xs sm:text-sm md:text-base text-[#5D5552] font-sans font-normal leading-relaxed">
                 Whether you want a custom dimension pop silhouette for your cafe, need personalized wedding mirror guestbooks, or have questions regarding ongoing orders — our design studio responds within 24 hours.
               </p>

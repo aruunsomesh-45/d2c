@@ -24,6 +24,7 @@ export interface ShopifyVariant {
 }
 
 export interface ShopifyProduct {
+  seo?: { title?: string | null; description?: string | null };
   id: string;
   title: string;
   handle: string;

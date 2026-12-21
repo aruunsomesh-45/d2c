@@ -1,3 +1,5 @@
+import { pageCopy } from "@/lib/seo/pages";
+import { MirrorGuide } from "@/components/seo/MirrorGuide";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { getEditorialProduct } from "@/lib/products/editorialService";
@@ -28,7 +30,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     title: product.metaTitle || `${product.title} — juztmirrors.`,
     description: product.metaDescription || product.description,
     alternates: { canonical: `/products/${product.slug}` },
+    twitter: {card:"summary_large_image",title:product.metaTitle,description:product.metaDescription,images:[product.mainImage.url]},
     openGraph: {
+      url: "/products/" + product.slug,
       title: product.metaTitle || `${product.title} | Luxury Acrylic Mirror`,
       description: product.metaDescription || product.description,
       images: [
@@ -85,10 +89,12 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
           {/* Right Column: Sticky Product Information (~42% on Desktop) */}
           <div className="w-full lg:w-[42%] flex-1 lg:sticky lg:top-8 lg:self-start">
-            <EditorialBuyBox product={product} />
+            <EditorialBuyBox product={product} heading={pageCopy("/products/" + product.slug)?.heading} />
           </div>
         </div>
       </div>
+
+      <MirrorGuide path={"/products/" + product.slug} />
 
       {/* Product Reviews: shown only when approved reviews exist for this product */}
       {productReviews.length > 0 && (
