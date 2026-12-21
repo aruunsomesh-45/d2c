@@ -9,7 +9,7 @@ export default async function TrackPage({ searchParams }: {
   searchParams: Promise<{ awb?: string | string[] }>;
 }) {
   const { awb } = await searchParams;
-  const initialAwb = typeof awb === "string" && /^[a-z0-9]{8,30}$/i.test(awb) ? awb : "";
+  const initialAwb = typeof awb === "string" && /^[a-z0-9]{8,20}$/i.test(awb) ? awb : "";
   const demo = process.env.NODE_ENV === "development" && initialAwb.toUpperCase() === DEMO_AWB
     ? { shipment: demoShipment(), point: demoMapPoint, checkedAt: new Date().toISOString() }
     : undefined;

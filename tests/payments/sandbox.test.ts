@@ -5,9 +5,6 @@ import { createRazorpayOrder } from "@/lib/razorpay/orders";
 import { fetchRazorpayPayment } from "@/lib/razorpay/api";
 import { verifyPaymentSignature } from "@/lib/razorpay/payment";
 import { refundPaymentInFull } from "@/lib/razorpay/refunds";
-import { buildForwardShipment } from "@/lib/shadowfax/booking";
-import { createShadowfaxShipment, trackShadowfaxShipment } from "@/lib/shadowfax/track";
-import type { ShopifyAdminOrder } from "@/lib/invoice/shopifyAdmin";
 
 const run = process.env.JM_SANDBOX;
 if (run) {
@@ -16,22 +13,6 @@ if (run) {
 }
 afterEach(() => vi.unstubAllEnvs());
 
-it.runIf(run === "shipping")("books a staging-only AWB and checks carrier tracking", async () => {
-  const token = process.env.SHADOWFAX_STAGING_API_TOKEN?.trim();
-  if (!token || token === process.env.SHADOWFAX_API_TOKEN) throw new Error("Provide a separate Shadowfax staging token");
-  vi.stubEnv("SHADOWFAX_API_TOKEN",token);
-  vi.stubEnv("SHADOWFAX_BASE_URL","https://dale.staging.shadowfax.in/api");
-  const shipment = buildForwardShipment({
-    id:Date.now(), subtotal_price:"100.00",
-    shipping_address:{ first_name:"Test", last_name:"Buyer",phone:"+919876543210",address1:"Test building",city:"Chennai",province:"Tamil Nadu",zip:"600001" },
-    line_items:[{id:1,sku:"JM-DEMO",title:"Demo Mirror",quantity:1,price:"100.00",grams:700}],
-  } as ShopifyAdminOrder,{SHADOWFAX_PICKUP_ADDRESS:JSON.stringify({
-    name:"Test Seller", contact:"9876543211",address_line_1:"Test Studio",city:"Bengaluru",state:"Karnataka",pincode:560001,
-  })});
-  const awb = await createShadowfaxShipment(shipment!);
-  console.log("Shadowfax staging AWB",awb);
-  expect((await trackShadowfaxShipment(awb)).found).toBe(true);
-},30000);
 
 it.runIf(run === "payment")("creates, pays and refunds only a fresh Razorpay test order", async () => {
   const keyId=process.env.RAZORPAY_TEST_KEY_ID?.trim();

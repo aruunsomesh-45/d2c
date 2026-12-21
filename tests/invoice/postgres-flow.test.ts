@@ -28,7 +28,6 @@ it("authenticates paid events, retries failed Sheets delivery without duplicatin
   vi.stubEnv("INVOICE_SECURITY_SECRET","x".repeat(48));
   vi.stubEnv("GOOGLE_ORDERS_WEBHOOK_URL",undefined);
   vi.stubEnv("GOOGLE_SHEETS_WEBHOOK_URL","https://fixture.example/sheets");
-  vi.stubEnv("SHADOWFAX_AUTO_BOOK","false");
   const send = vi.fn().mockResolvedValueOnce(new Response(null,{status:503}))
     .mockResolvedValueOnce(Response.json({success:true}));
   vi.stubGlobal("fetch",send);

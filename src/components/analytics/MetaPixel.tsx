@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-const pixel = "1142078482161336";
-const key = "juztmirrors:meta-ads";
+const pixel = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || "";
+const key = "juztmirrors:meta-ads:" + pixel;
 type Choice = "allow" | "decline" | "ask" | null;
 type Pixel = ((...args: unknown[]) => void) & {
   callMethod?: (...args: unknown[]) => void;
@@ -38,6 +38,10 @@ function startPixel() {
 }
 
 export function MetaPixel() {
+  return /^\d{10,20}$/.test(pixel) ? <ConfiguredPixel /> : null;
+}
+
+function ConfiguredPixel() {
   const path = usePathname();
   const [choice, setChoice] = useState<Choice>(null);
   const last = useRef("");

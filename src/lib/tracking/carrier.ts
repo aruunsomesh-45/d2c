@@ -1,15 +1,14 @@
 import "server-only";
-import { trackShipment, type TrackingResult } from "@/lib/delhivery/track";
-import { isShadowfaxAwb, trackShadowfaxShipment } from "@/lib/shadowfax/track";
+import { DelhiveryError, isValidAwb, trackShipment, type TrackingResult } from "@/lib/delhivery/track";
 
-export function trackCarrierShipment(awb: string, company = ""): Promise<TrackingResult & {
+export async function trackCarrierShipment(awb: string, company = ""): Promise<TrackingResult & {
   company?: string;
   estimatedDelivery?: string;
   orderReceivedAt?: string;
 }> {
-  if (/shadow\s*fax/i.test(company) || (!/delhivery/i.test(company) && isShadowfaxAwb(awb))) {
-    return trackShadowfaxShipment(awb);
+  if (!isValidAwb(awb) || (company && !/^delhivery\b/i.test(company))) {
+    throw new DelhiveryError("Unsupported courier or waybill", false);
   }
-  return trackShipment(awb);
+  return { ...await trackShipment(awb), company: "Delhivery" };
 }
 

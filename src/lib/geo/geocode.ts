@@ -51,7 +51,7 @@ export function candidatesFor(raw: string): string[] {
   const state = raw.match(/\(([^)]+)\)/)?.[1]?.trim();
   const out = [full];
   if (city && state) out.push(`${city}, ${state}, India`);
-  // Shadowfax often provides a city followed by a generic hub label, without a state.
+  // Delhivery often provides a city followed by a generic hub label, without a state.
   const hubCity = !state && raw.trim().match(/^(.+?) +hub$/i)?.[1]?.trim();
   if (hubCity) out.push(cleanLocationName(hubCity));
   return [...new Set(out.filter((c) => c && c !== "India"))];

@@ -24,7 +24,7 @@ describe("public shipment tracking", () => {
     expect(trackingEnded("delivered")).toBe(true);
   });
 
-  it("tries a city-level map pin after a named Shadowfax hub", () => {
+  it("tries a city-level map pin after a named Delhivery hub", () => {
     expect(candidatesFor("BANGALORE HUB")).toEqual(["BANGALORE HUB, India", "BANGALORE, India"]);
   });
 });

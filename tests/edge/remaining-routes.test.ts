@@ -73,7 +73,7 @@ it("validates AWBs, returns only public tracking fields, and distinguishes provi
   const path = "track?awb=%20" + awb + "%20";
   const shipment = { found: true, awb, status: "In Transit", statusDateTime: "", location: "Chennai", scans: [] };
   vi.mocked(trackShipment).mockResolvedValueOnce({ ...shipment, statusCode: "IT", ...{ credentials: "fixture-secret" } });
-  expect(await (await track(request(path))).json()).toEqual(shipment);
+  expect(await (await track(request(path))).json()).toEqual({ ...shipment, company: "Delhivery", statusCode: "IT" });
   expect(trackShipment).toHaveBeenCalledWith(awb);
   vi.mocked(trackShipment).mockResolvedValueOnce({ ...shipment, found: false, statusCode: "" });
   expect((await track(request(path))).status).toBe(404);

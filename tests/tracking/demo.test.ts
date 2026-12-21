@@ -5,11 +5,11 @@ import { buildMilestones } from "@/lib/tracking/milestones";
 
 afterEach(() => vi.unstubAllEnvs());
 
-const demo = () => tracking(new Request("http://localhost/api/track?awb=SFDEMO1042"));
+const demo = () => tracking(new Request("http://localhost/api/track?awb=JMDEMO1042"));
 
 it("returns the demo timeline and map pin without carrier credentials in development", async () => {
   vi.stubEnv("NODE_ENV", "development");
-  vi.stubEnv("SHADOWFAX_API_TOKEN", "");
+  vi.stubEnv("DELHIVERY_API_TOKEN", "");
   const response = await demo();
   expect(response.status).toBe(200);
   const shipment = await response.json();

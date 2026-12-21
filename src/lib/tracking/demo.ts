@@ -1,6 +1,6 @@
 import "server-only";
 
-export const DEMO_AWB = "SFDEMO1042";
+export const DEMO_AWB = "JMDEMO1042";
 
 export const demoMapPoint = { name: "Chennai hub (demo)", lat: 13.0827, lon: 80.2707 };
 
@@ -10,7 +10,7 @@ export function demoShipment(now = Date.now(), awb = DEMO_AWB) {
   return {
     found: true,
     awb,
-    company: "Shadowfax",
+    company: "Delhivery",
     demoOrder: "JM-DEMO-" + awb.slice(6),
     status: "Out for delivery",
     statusCode: "ofd",

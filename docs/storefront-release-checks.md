@@ -32,7 +32,7 @@ node scripts/shopify-webhooks.cjs https://YOUR-STORE-DOMAIN --register
 ```
 
 5. In Razorpay configure payment.captured at /api/webhooks/razorpay with its own RAZORPAY_WEBHOOK_SECRET. Keep test and live webhook environments separate. Verify a captured checkout, Shopify creation and recovery with the browser closed. A Shopify refund notification credits the invoice. It does not itself transfer money through Razorpay.
-6. For a merchant-managed Shopify location, grant read_merchant_managed_fulfillment_orders and write_merchant_managed_fulfillment_orders to the installed app. Verify read access to fulfillmentOrders. Set SHADOWFAX_PICKUP_ADDRESS with seller name, contact, address_line_1, city, state and pincode as JSON. Supply parcel weights through Shopify variant grams or SHADOWFAX_PACKAGE_WEIGHT_KG. Keep SHADOWFAX_AUTO_BOOK off until staging booking and webhook validation pass. Configure /api/webhooks/shadowfax with the matching Bearer secret for carrier status sync. Test orders are ignored by the live booking flow.
+Connect Shopify in Delhivery One. Use a cutover date that excludes historical orders and check payment and shipping eligibility before dispatch. Confirm Shopify receives a Delhivery fulfillment and waybill. Set DELHIVERY_API_TOKEN server-side for scan history.
 
 ## Isolated provider checks
 
@@ -43,7 +43,7 @@ npm run test:sandbox -- payment
 npm run test:sandbox -- shipping
 ```
 
-Use RAZORPAY_TEST_KEY_ID, RAZORPAY_TEST_KEY_SECRET and SHADOWFAX_STAGING_API_TOKEN. The real tracking check also requires an existing shipment. Verify on physical iOS Safari and Android Chrome with a staging deployment before launch. Check address entry, keyboards, UPI return, navigation, duplicate taps, timeout recovery and the tracking map. Browser viewport simulation alone does not exercise banking app handoff.
+Use RAZORPAY_TEST_KEY_ID, RAZORPAY_TEST_KEY_SECRET. The real tracking check also requires an existing shipment. Verify on physical iOS Safari and Android Chrome with a staging deployment before launch. Check address entry, keyboards, UPI return, navigation, duplicate taps, timeout recovery and the tracking map. Browser viewport simulation alone does not exercise banking app handoff.
 
 ## Instagram mirrors
 

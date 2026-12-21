@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/enquiry/rateLimit";
 import { DelhiveryError } from "@/lib/delhivery/track";
-import { ShadowfaxError } from "@/lib/shadowfax/track";
 import { trackCarrierShipment } from "@/lib/tracking/carrier";
 import { adminGraphql, ShopifyAdminError } from "@/lib/shopify/admin";
 import { isPlausibleEmail, lookupOrderShipments, normaliseOrderNumber } from "@/lib/tracking/orderTracking";
@@ -72,7 +71,17 @@ export async function POST(req: Request) {
 
     // Track the first parcel. Multi-parcel orders are listed so the customer can see the others' numbers.
     const primary = lookup.shipments[0];
-    const result = await trackCarrierShipment(primary.awb, primary.company);
+    let result;
+    try {
+      result = await trackCarrierShipment(primary.awb, primary.company);
+    } catch (error) {
+      if (!(error instanceof DelhiveryError)) throw error;
+      return NextResponse.json({
+        found: true, shipped: true, trackingFound: false, orderName: lookup.orderName,
+        awb: primary.awb, company: primary.company, otherAwbs: lookup.shipments.slice(1).map(s => s.awb),
+        message: "Live scans unavailable. Use your tracking number on the courier website.",
+      }, { headers: { "Cache-Control": "private, no-store" } });
+    }
     return NextResponse.json({
       found: true,
       shipped: lookup.state === "shipped",
@@ -92,7 +101,7 @@ export async function POST(req: Request) {
     if (error instanceof ShopifyAdminError) {
       return NextResponse.json({ error: "Order lookup is unavailable right now. Please try again shortly." }, { status: error.retryable ? 503 : 502 });
     }
-    if (error instanceof DelhiveryError || error instanceof ShadowfaxError) {
+    if (error instanceof DelhiveryError) {
       return NextResponse.json({ error: error.message }, { status: error.retryable ? 503 : 502 });
     }
     console.error("Order tracking failed:", error instanceof Error ? error.message : error);

@@ -3,7 +3,6 @@
 // so the page cannot be used to check whether someone else has an order.
 
 import { adminGraphql } from "@/lib/shopify/admin";
-import { isShadowfaxAwb, SHADOWFAX_COMPANY } from "@/lib/shadowfax/track";
 
 export interface OrderShipment {
   awb: string;
@@ -13,7 +12,7 @@ export interface OrderShipment {
 export type OrderLookup =
   | { state: "not_found" }
   | { state: "not_shipped"; orderName: string }
-  | { state: "shipped" | "booked"; orderName: string; shipments: OrderShipment[] };
+  | { state: "shipped"; orderName: string; shipments: OrderShipment[] };
 
 /** "1042" or "#1042" → "1042". Anything else is rejected, so the value is safe to put in a Shopify search query. */
 export function normaliseOrderNumber(raw: string): string | null {
@@ -28,8 +27,7 @@ export function isPlausibleEmail(raw: string): boolean {
 interface OrderNode {
   name: string;
   email: string | null;
-  shadowfaxBooking?: { value: string } | null;
-  fulfillments: { trackingInfo: { number: string | null; company: string | null }[] }[];
+  fulfillments: { status?: string; trackingInfo: { number: string | null; company: string | null }[] }[];
 }
 
 const ORDER_QUERY = `query TrackingOrder($q: String!) {
@@ -37,8 +35,8 @@ const ORDER_QUERY = `query TrackingOrder($q: String!) {
     nodes {
       name
       email
-      shadowfaxBooking: metafield(namespace: "shadowfax", key: "booking") { value }
       fulfillments(first: 20) {
+        status
         trackingInfo { number company }
       }
     }
@@ -55,25 +53,23 @@ export async function lookupOrderShipments(
 
   const data = await adminGraphql<{ orders: { nodes: OrderNode[] } }>(ORDER_QUERY, { q: `name:${number}` }, fetchImpl);
   const order = data.orders.nodes[0];
-  if (!order || !order.email || order.email.trim().toLowerCase() !== email.trim().toLowerCase()) {
+  if (!order || normaliseOrderNumber(order.name) !== number || !order.email || order.email.trim().toLowerCase() !== email.trim().toLowerCase()) {
     return { state: "not_found" };
   }
 
   const shipments: OrderShipment[] = [];
   for (const fulfillment of order.fulfillments) {
+    if (fulfillment.status && fulfillment.status !== "SUCCESS") continue;
     for (const info of fulfillment.trackingInfo) {
-      if (info.number && info.number.trim()) {
+      if (info.number?.trim() && !shipments.some(s => s.awb === info.number!.trim())) {
         shipments.push({ awb: info.number.trim(), company: (info.company ?? "").trim() });
       }
     }
   }
 
   if (shipments.length === 0) {
-    const awb = order.shadowfaxBooking?.value;
-    if (awb && isShadowfaxAwb(awb)) {
-      return { state: "booked", orderName: order.name, shipments: [{ awb, company: SHADOWFAX_COMPANY }] };
-    }
     return { state: "not_shipped", orderName: order.name };
   }
+  shipments.sort((a,b) => Number(/^delhivery\b/i.test(b.company)) - Number(/^delhivery\b/i.test(a.company)));
   return { state: "shipped", orderName: order.name, shipments };
 }

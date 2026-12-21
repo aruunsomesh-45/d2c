@@ -4,8 +4,6 @@ import { verifyShopifyWebhookHmac } from "@/lib/invoice/security";
 import { generateInvoiceFromShopifyOrder, issueCreditNoteForRefund } from "@/lib/invoice/invoiceService";
 import { getInvoiceByShopifyOrderId } from "@/lib/invoice/invoiceRepository";
 import { fetchShopifyAdminOrder, ShopifyAdminOrder } from "@/lib/invoice/shopifyAdmin";
-import { bookShopifyShipment } from "@/lib/shadowfax/booking";
-import { shadowfaxConfigured } from "@/lib/shadowfax/track";
 import { canonicalForDelivery } from "@/lib/checkout/paymentLedger";
 
 export async function POST(req: NextRequest) {
@@ -90,16 +88,11 @@ export async function POST(req: NextRequest) {
     // 4. Generate or retrieve invoice idempotently
     const { invoice, isExisting } = await generateInvoiceFromShopifyOrder(order);
 
-    const [sheet, booking] = await Promise.allSettled([
-      syncPaidOrder(order),
-      (async () => {
-        if (process.env.SHADOWFAX_AUTO_BOOK !== "true" || !["orders/paid", "orders/create"].includes(topic)) return;
-        if (!shadowfaxConfigured()) throw new Error("Missing carrier configuration");
-        await bookShopifyShipment(order);
-      })(),
-    ]);
-    if (sheet.status === "rejected" || booking.status === "rejected") {
-      console.error("Order delivery incomplete", order.id, sheet.status, booking.status);
+    // Delhivery One owns booking through Shopify. Never book again on webhook retries.
+    try {
+      await syncPaidOrder(order);
+    } catch {
+      console.error("Order synchronization incomplete", order.id);
       return NextResponse.json({ error: "Order synchronization incomplete" }, { status: 503 });
     }
 

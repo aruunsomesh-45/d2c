@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/enquiry/rateLimit";
 import { DelhiveryError, isValidAwb } from "@/lib/delhivery/track";
-import { isShadowfaxAwb, ShadowfaxError } from "@/lib/shadowfax/track";
 import { trackCarrierShipment } from "@/lib/tracking/carrier";
 import { DEMO_AWB, demoShipment } from "@/lib/tracking/demo";
 
@@ -25,12 +24,12 @@ export async function GET(req: Request) {
 
   const awb = new URL(req.url).searchParams.get("awb") ?? "";
   const normalized = awb.trim().toUpperCase();
-  if ([DEMO_AWB, "SFDEMO1043"].includes(normalized)) {
+  if ([DEMO_AWB, "JMDEMO1043"].includes(normalized)) {
     return process.env.NODE_ENV === "development"
       ? NextResponse.json(demoShipment(Date.now(), normalized))
       : NextResponse.json({ found: false, error: "We could not find a shipment with that number." }, { status: 404 });
   }
-  if (!isValidAwb(awb) && !isShadowfaxAwb(awb)) {
+  if (!isValidAwb(awb)) {
     return NextResponse.json({ error: "Enter a valid tracking (AWB) number." }, { status: 400 });
   }
 
@@ -52,7 +51,7 @@ export async function GET(req: Request) {
       }),
     });
   } catch (error) {
-    if (error instanceof DelhiveryError || error instanceof ShadowfaxError) {
+    if (error instanceof DelhiveryError) {
       return NextResponse.json({ error: error.message }, { status: error.retryable ? 503 : 502 });
     }
     console.error("Tracking lookup failed:", error instanceof Error ? error.message : error);

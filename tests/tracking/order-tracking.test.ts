@@ -10,7 +10,7 @@ vi.mock("@/lib/delhivery/track", async (importOriginal) => ({
 }));
 
 import { adminGraphql, ShopifyAdminError } from "@/lib/shopify/admin";
-import { trackShipment } from "@/lib/delhivery/track";
+import { DelhiveryError, trackShipment } from "@/lib/delhivery/track";
 import { isPlausibleEmail, lookupOrderShipments, normaliseOrderNumber } from "@/lib/tracking/orderTracking";
 import { POST } from "@/app/api/track/order/route";
 
@@ -167,4 +167,24 @@ it("returns only a public status when given an order number alone", async () => 
     headers: { "x-forwarded-for": "192.0.2.135" },
   }));
   expect(await res.json()).toEqual({ found: true, status: "Out for delivery" });
+});
+
+it("ignores cancelled and repeated waybills, preferring Delhivery", async () => {
+  vi.mocked(adminGraphql).mockResolvedValueOnce(order({ fulfillments: [
+    { status: "CANCELLED", trackingInfo: [{ number: "999999999", company: "Delhivery" }] },
+    { status: "SUCCESS", trackingInfo: [{ number: "888888888", company: "Other" }] },
+    ...shipped(["123456789", "123456789"]),
+  ] }) as never);
+  expect(await lookupOrderShipments("1042", "asha@example.com")).toMatchObject({
+    shipments: [{ awb: "123456789" }, { awb: "888888888" }],
+  });
+});
+it("keeps verified Shopify tracking available during carrier outages", async () => {
+  vi.mocked(adminGraphql).mockResolvedValueOnce(order({ fulfillments: shipped(["123456789"]) }) as never);
+  vi.mocked(trackShipment).mockRejectedValueOnce(new DelhiveryError("offline", true));
+  const res = await POST(new Request("http://localhost/api/track/order", {
+    method: "POST", body: JSON.stringify({ orderNumber: "1042", email: "asha@example.com" }),
+    headers: { "x-forwarded-for": "192.0.2.137" },
+  }));
+  expect(await res.json()).toMatchObject({ awb: "123456789", trackingFound: false, company: "Delhivery" });
 });

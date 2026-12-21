@@ -202,13 +202,14 @@ export function ShipmentTracker({ initialAwb, initialDemo }: {
         <div className="flex flex-wrap items-end gap-2">
           <label className="min-w-36 flex-1 text-sm font-medium">Tracking number (AWB)
             <input className="mt-1 block h-10 w-full rounded-lg border border-[#C9C4B5] bg-white px-3 text-base focus-visible:outline-2 focus-visible:outline-[#810100]"
-              required minLength={8} maxLength={30} pattern="[A-Za-z0-9]{8,30}" autoCapitalize="characters" spellCheck={false}
+              required minLength={8} maxLength={20} pattern="[A-Za-z0-9]{8,20}" autoCapitalize="characters" spellCheck={false}
               value={awb} onChange={(event) => setAwb(event.target.value.trim())} />
           </label>
           <button type="submit" disabled={busy} className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#810100] px-3 text-sm font-semibold text-white hover:bg-[#630000] disabled:opacity-60">
             <Package size={16} aria-hidden="true" /> {busy ? "Checking shipment…" : shipment && awb === lookup?.awb ? "Refresh tracking" : "Track shipment"}
           </button>
         </div>
+        {error && <a className="underline text-sm" href="https://www.delhivery.com/tracking" rel="noreferrer" target="_blank">Track directly with Delhivery</a>}
         {error && <p role="alert" className="mt-3 text-sm text-[#810100]">{shipment ? `Showing the last successful update. ${error}` : error}</p>}
       </form>
       {shipment && <ShipmentTimeline shipment={shipment} checkedAt={checkedAt} demoPoint={shipment.demoOrder ? initialDemo?.point : undefined} />}

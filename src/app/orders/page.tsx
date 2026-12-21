@@ -6,7 +6,9 @@ import { Package, ArrowRight, AlertCircle } from "lucide-react";
 
 interface OrderTrackingResult {
   found: boolean;
-  shipped: boolean;
+  awb?: string;
+  company?: string;
+  otherAwbs?: string[];
 
   status?: string;
 
@@ -17,6 +19,7 @@ export default function OrdersPage() {
   const [ready, setReady] = useState(false);
   React.useEffect(() => setReady(true), []);
   const [orderNumber, setOrderNumber] = useState("");
+  const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<OrderTrackingResult | null>(null);
@@ -30,7 +33,7 @@ export default function OrdersPage() {
       const res = await fetch("/api/track/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderNumber: orderNumber.trim() }),
+        body: JSON.stringify({ orderNumber: orderNumber.trim(), email: email.trim() || undefined }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -79,6 +82,9 @@ export default function OrdersPage() {
             />
           </div>
 
+          <label className="block text-sm">Checkout email (optional, required for tracking numbers)
+            <input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-[#C9C4B5] bg-[#EDEBDD] px-3.5 py-2.5" />
+          </label>
           {error && (
             <div className="flex items-center gap-2 text-xs text-[#810100] font-sans">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -101,6 +107,8 @@ export default function OrdersPage() {
             <h2 className="font-serif text-xl font-semibold text-[#1B1717]">
               Order status
             </h2>
+            {result.message && <p>{result.message}</p>}
+            {result.awb && <p>{result.company} · {[result.awb, ...(result.otherAwbs || [])].join(", ")}</p>}
             {result.status && (
               <p className="text-sm font-sans text-[#5D5552]">
                 {result.status}
@@ -109,7 +117,7 @@ export default function OrdersPage() {
 
             <div className="pt-2 flex flex-wrap gap-3">
               <Link
-                href="/track"
+                href={result.awb && /^delhivery\b/i.test(result.company || "") ? "/track?awb=" + encodeURIComponent(result.awb) : "/track"}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#810100] px-5 py-2.5 text-xs font-sans font-semibold uppercase tracking-wider text-[#EDEBDD] hover:bg-[#630000]"
               >
                 <span>Track with AWB</span>

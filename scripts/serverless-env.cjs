@@ -19,7 +19,7 @@ const deployment=JSON.parse(vercel(["api","/v13/deployments/"+origin+"?teamId="+
 if (deployment.projectId!==project.projectId || deployment.target!=="production") throw new Error("Verify linked production project");
 const listing=JSON.parse(vercel(["env","ls","production","--json"]));
 const names = new Set((listing.envs??listing).map(item=>item.key));
-const required=["SHOPIFY_CLIENT_ID","SHOPIFY_CLIENT_SECRET","INVOICE_SECURITY_SECRET","SHADOWFAX_API_TOKEN","SHADOWFAX_BASE_URL","GOOGLE_SHEETS_WEBHOOK_URL","RAZORPAY_KEY_ID","RAZORPAY_KEY_SECRET","RAZORPAY_WEBHOOK_SECRET","NEXT_PUBLIC_SHOPIFY_API_VERSION","NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN","NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN"];
+const required=["SHOPIFY_CLIENT_ID","SHOPIFY_CLIENT_SECRET","INVOICE_SECURITY_SECRET","DELHIVERY_API_TOKEN","GOOGLE_SHEETS_WEBHOOK_URL","RAZORPAY_KEY_ID","RAZORPAY_KEY_SECRET","RAZORPAY_WEBHOOK_SECRET","NEXT_PUBLIC_SHOPIFY_API_VERSION","NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN","NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN"];
 const missing=required.filter(name=>!names.has(name));
 if(missing.some(name=>!process.env[name]?.trim())) throw new Error("Missing required local values");
 console.log("Missing production keys:",missing.join(", ") || "none");

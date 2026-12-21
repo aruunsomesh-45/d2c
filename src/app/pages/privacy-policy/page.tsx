@@ -76,7 +76,7 @@ export default function PrivacyPolicyPage() {
             <li><strong>Strictly necessary:</strong> keep your cart, your session and checkout working.</li>
             <li><strong>Functional:</strong> remember preferences such as reduced motion or dismissed pop-ups.</li>
             <li><strong>Analytics:</strong> anonymous traffic measurement, used to check page speed.</li>
-            <li><strong>Optional advertising cookies</strong> allow Meta Pixel to share page URLs, browser identifiers and page views with Meta to measure ads. You can change your choice on this page at any time. Declining does not affect checkout.</li>
+            <li><strong>Optional advertising cookies</strong> allow Meta Pixel to share page URLs, browser identifiers and page views with Meta to measure ads. When enabled, you can change your choice on this page. Declining does not affect checkout.</li>
           </ul>
           <p>
             You can turn cookies off in your browser, but this will break the cart and checkout.
@@ -162,7 +162,7 @@ export default function PrivacyPolicyPage() {
       </div>
       <section className="space-y-3">
         <h2 className={H2}>How to change advertising preferences</h2>
-        <p>Use the advertising cookie controls on this page to allow or decline Meta Pixel. For other privacy requests, contact the team. <a href="/contact" className="underline">Contact JuztMirrors</a></p>
+        <p>When advertising is enabled, use the advertising cookie controls on this page to allow or decline Meta Pixel. For other privacy requests, contact the team. <a href="/contact" className="underline">Contact JuztMirrors</a></p>
       </section>
     </LegalPageLayout>
   );
