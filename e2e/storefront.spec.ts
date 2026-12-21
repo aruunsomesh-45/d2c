@@ -26,11 +26,8 @@ for (const path of ['/', '/collections/all','/about','/blogs','/contact','/check
 
 test('order status and delivery timeline', async ({page}) => {
   await visit(page,'/orders');
-  await expect(page.getByLabel(/Checkout email/i)).toBeVisible();
-  await page.getByPlaceholder('#1001').fill('#1005');
-  await page.getByRole('button',{name:/Find & Track Order/i}).click();
-  await expect(page.getByText('Order received',{exact:true})).toBeVisible({timeout:30000});
-  await page.getByRole('link',{name:'Track with AWB'}).click();
+  await expect(page.getByLabel(/Checkout email/i)).toHaveCount(0);
+  await page.getByPlaceholder('#1001').fill('#1043');
   await page.getByLabel('Tracking number (AWB)').fill('JMDEMO1043');
   await page.getByRole('button',{name:'Track shipment',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Out for delivery',exact:true}).first()).toBeVisible();

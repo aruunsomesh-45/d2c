@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit } from "@/lib/enquiry/rateLimit";
-import { DelhiveryError } from "@/lib/delhivery/track";
+import { pairedTracking } from "@/lib/tracking/paired";
+import { DelhiveryError, isValidAwb } from "@/lib/delhivery/track";
 import { trackCarrierShipment } from "@/lib/tracking/carrier";
 import { adminGraphql, ShopifyAdminError } from "@/lib/shopify/admin";
 import { isPlausibleEmail, lookupOrderShipments, normaliseOrderNumber } from "@/lib/tracking/orderTracking";
@@ -12,21 +13,22 @@ function clientIp(req: Request): string {
   return forwarded?.split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
 }
 
-// Number-only requests expose a limited status. Detailed lookups still require the matching email.
+// Number-only requests expose a limited status. The storefront checks the order and waybill together before returning scans.
 export async function POST(req: Request) {
-  const limit = checkRateLimit(`track-order:${clientIp(req)}`, Date.now());
+  let body: { orderNumber?: unknown; email?: unknown; awb?: unknown };
+  try {
+    body = await req.json();
+    if (!body || typeof body !== "object") throw new Error();
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+  const paired = body.awb !== undefined;
+  const limit = checkRateLimit((paired ? "parcel:" : "track-order:") + clientIp(req), Date.now(), paired ? 40 : 5);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many lookups. Please try again in a few minutes." },
       { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
     );
-  }
-
-  let body: { orderNumber?: unknown; email?: unknown };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
   const orderNumber = typeof body?.orderNumber === "string" ? normaliseOrderNumber(body.orderNumber) : null;
@@ -35,6 +37,14 @@ export async function POST(req: Request) {
   if (body.email !== undefined && !isPlausibleEmail(email)) return NextResponse.json({ error: "Enter the email you used at checkout." }, { status: 400 });
 
   try {
+    if (paired) {
+      if (typeof body.awb !== "string" || !isValidAwb(body.awb)) {
+        return NextResponse.json({ error: "Enter a valid tracking number." }, { status: 400 });
+      }
+      const result = await pairedTracking(orderNumber, body.awb.trim());
+      return NextResponse.json(result || { error: "Check your order number and AWB. They must match the same shipment." },
+        { status: result ? 200 : 404, headers: { "Cache-Control": "private, no-store" } });
+    }
     if (body.email === undefined) {
       const data = await adminGraphql<{ orders: { nodes: {
         name: string; cancelledAt: string | null; displayFulfillmentStatus: string;

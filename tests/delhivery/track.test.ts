@@ -26,12 +26,12 @@ describe("isValidAwb", () => {
 });
 
 describe("buildTrackingUrl", () => {
-  it("sends the waybill and token as query parameters on the configured base", () => {
+  it("keeps credentials out of the tracking URL", () => {
     const url = new URL(buildTrackingUrl("1234567890", { DELHIVERY_API_TOKEN: "tok", DELHIVERY_BASE_URL: "https://staging-express.delhivery.com" } as never));
     expect(url.origin).toBe("https://staging-express.delhivery.com");
     expect(url.pathname).toBe("/api/v1/packages/json/");
     expect(url.searchParams.get("waybill")).toBe("1234567890");
-    expect(url.searchParams.get("token")).toBe("tok");
+    expect(url.searchParams.has("token")).toBe(false);
   });
 });
 
@@ -62,6 +62,32 @@ describe("trackShipment", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     delete process.env.DELHIVERY_API_TOKEN;
+  });
+
+  it("uses only authenticated GET requests during concurrent tracking refreshes", async () => {
+    const f = vi.fn(async () => Response.json(sample));
+    await Promise.all(Array.from({ length: 5 }, () => trackShipment("1234567890", f)));
+    expect(f).toHaveBeenCalledTimes(5);
+    for (const call of f.mock.calls) expect(call).toEqual([
+      "https://track.delhivery.com/api/v1/packages/json/?waybill=1234567890",
+      expect.objectContaining({ method: "GET", redirect: "error", headers: expect.objectContaining({ Authorization: "Token tok" }) }),
+    ]);
+  });
+
+  it("rejects mixed parcels and mismatched waybills", () => {
+    expect(() => parseTrackingResponse(sample, "9999999999")).toThrow(DelhiveryError);
+    expect(() => parseTrackingResponse({ ShipmentData: [...sample.ShipmentData, ...sample.ShipmentData] }, "1234567890")).toThrow(DelhiveryError);
+  });
+
+  it("never forwards credentials to an alternate host or shipment creation endpoint", () => {
+    for (const path of ["https://example.org/api/v1/packages/json/", "/api/cmu/create.json"]) {
+      expect(() => buildTrackingUrl("1234567890", { DELHIVERY_TRACK_PATH: path } as never)).toThrow(DelhiveryError);
+    }
+  });
+
+  it("redacts courier errors and private notes", () => {
+    expect(() => parseTrackingResponse({ Error: "private data" }, "1234567890")).toThrow("The courier rejected this tracking request");
+    expect(parseTrackingResponse(sample, "1234567890").scans[0].instructions).toBe("");
   });
 
   it("returns the parsed shipment on success", async () => {

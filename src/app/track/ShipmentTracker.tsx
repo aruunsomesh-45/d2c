@@ -9,6 +9,7 @@ import { buildMilestones, trackingEnded } from "@/lib/tracking/milestones";
 interface Shipment {
   awb: string;
   company?: string;
+  source?: string;
   demoOrder?: string;
   status: string;
   statusCode?: string;
@@ -56,7 +57,7 @@ function ScanMap({ location, date, demoPoint }: { location: string; date?: strin
     <section className={`${panel} overflow-hidden`} aria-labelledby="shipment-map">
       <div className="p-4 sm:px-5">
         <h2 id="shipment-map" className="flex items-center gap-2 font-serif text-2xl"><MapPin size={21} aria-hidden="true" /> Last scanned location</h2>
-        <p className="mt-1 text-sm text-[#5D5552]">{[location, formatDate(date)].filter(Boolean).join(" · ") || "Waiting for the carrier’s first location scan."}</p>
+        <p className="mt-1 text-sm text-[#5D5552]">{[location, formatDate(date)].filter(Boolean).join(" · ") || "No location has been reported yet. The map will appear when a scan includes a location."}</p>
         {mapUrl && <p className="mt-1 text-xs text-[#5D5552]">Approximate location based on the carrier’s scan.</p>}
       </div>
       {mapUrl ? (
@@ -73,7 +74,9 @@ function ScanMap({ location, date, demoPoint }: { location: string; date?: strin
 function ShipmentTimeline({ shipment, checkedAt, demoPoint }: { shipment: Shipment; checkedAt: string; demoPoint?: Point }) {
   const steps = buildMilestones(shipment);
   const delivered = steps.at(-1)?.current;
-  const locationScan = shipment.scans.find(({ location }) => location === shipment.location);
+  const locationScan = shipment.scans.find(scan => scan.location.trim());
+  const location = shipment.location || locationScan?.location || "";
+  const scanDate = shipment.location ? shipment.statusDateTime : locationScan?.dateTime;
   return (
     <div className="mt-5 space-y-4">
       <section className="flex flex-col gap-4 rounded-2xl bg-[#1B1717] p-4 text-[#EDEBDD] sm:p-5 md:flex-row md:items-center md:justify-between" aria-label="Shipment status">
@@ -81,7 +84,7 @@ function ShipmentTimeline({ shipment, checkedAt, demoPoint }: { shipment: Shipme
           <span className="shrink-0 rounded-full bg-white/10 p-2.5"><Truck size={20} aria-hidden="true" /></span>
           <div className="min-w-0">
             <p className="break-words text-sm text-[#EDEBDD]/75">{[shipment.company, shipment.awb].filter(Boolean).join(" · ")}</p>
-            <h2 className="font-serif text-2xl sm:text-3xl">{shipment.status || "Awaiting tracking updates"}</h2>
+            <h2 aria-live="polite" className="font-serif text-2xl sm:text-3xl">{shipment.status || "Awaiting tracking updates"}</h2>
             {shipment.demoOrder && (
               <p className="mt-1 text-xs text-[#EDEBDD]/75">Demo order {shipment.demoOrder} · Simulated shipment</p>
             )}
@@ -92,13 +95,14 @@ function ShipmentTimeline({ shipment, checkedAt, demoPoint }: { shipment: Shipme
             <p className="flex items-center gap-2 text-sm text-[#EDEBDD]/75"><CalendarDays size={16} aria-hidden="true" /> {delivered ? "Delivered on" : "Estimated delivery"}</p>
             <p className="mt-1 text-sm font-medium">{(delivered ? formatDate(shipment.statusDateTime) : formatDate(shipment.estimatedDelivery, true)) || "Awaiting carrier confirmation"}</p>
           </div>
-          <p className="text-xs text-[#EDEBDD]/75">Last checked {formatDate(checkedAt)}</p>
+          <p className="text-xs text-[#EDEBDD]/75">{shipment.source} · Last checked {formatDate(checkedAt)}</p>
         </div>
       </section>
 
       <div className="grid items-start gap-4 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <section className={`${panel} min-w-0 p-5`} aria-labelledby="delivery-timeline">
           <h2 id="delivery-timeline" className="font-serif text-2xl">Delivery timeline</h2>
+          {!shipment.demoOrder && !trackingEnded(shipment.status) && <p className="mt-1 text-xs text-[#5D5552]">Checks for new scans every 30 seconds while this tab is visible.</p>}
           <ol className="ml-3 mt-5 border-l border-[#C9C4B5]">
             {steps.map((step) => (
               <li key={step.label} aria-current={step.current ? "step" : undefined} className="relative pb-6 pl-6 last:pb-0">
@@ -115,7 +119,7 @@ function ShipmentTimeline({ shipment, checkedAt, demoPoint }: { shipment: Shipme
         </section>
 
         <div className="min-w-0 space-y-4">
-          <ScanMap key={shipment.location} location={shipment.location} date={locationScan?.dateTime} demoPoint={demoPoint} />
+          <ScanMap key={location} location={location} date={scanDate} demoPoint={demoPoint} />
           <details className={`${panel} px-5 py-3.5`}>
             <summary className="cursor-pointer font-medium">Scan history ({shipment.scans.length})</summary>
             {shipment.scans.length === 0 ? <p className="mt-3 text-sm text-[#5D5552]">Carrier scans will appear here as your parcel moves.</p> : (
@@ -140,15 +144,16 @@ export function ShipmentTracker({ initialAwb, initialDemo }: {
   initialDemo?: { shipment: Shipment; point: Point; checkedAt: string };
 }) {
   const [awb, setAwb] = useState(initialAwb);
-  const shouldLookup = Boolean(initialAwb && !initialDemo);
-  const [lookup, setLookup] = useState(shouldLookup ? { awb: initialAwb } : null);
+  const [orderNumber, setOrderNumber] = useState("");
+  const [lookup, setLookup] = useState<{ awb: string; orderNumber: string } | null>(null);
   const [shipment, setShipment] = useState<Shipment | null>(initialDemo?.shipment ?? null);
   const [checkedAt, setCheckedAt] = useState(initialDemo?.checkedAt ?? "");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(shouldLookup);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!lookup) return;
+    const activeOrder = lookup.orderNumber;
     const request = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
 
@@ -157,12 +162,18 @@ export function ShipmentTracker({ initialAwb, initialDemo }: {
       let delay = refreshInterval;
       try {
         if (document.visibilityState === "hidden") return;
-        const response = await fetch(`/api/track?awb=${encodeURIComponent(activeAwb)}`, { cache: "no-store", signal: request.signal });
+        const demo = process.env.NODE_ENV === "development" && /^JMDEMO104[23]$/i.test(activeAwb);
+        const response = await fetch(demo ? "/api/track?awb=" + activeAwb : "/api/track/order", {
+          cache: "no-store", signal: request.signal,
+          ...(!demo && { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderNumber: activeOrder, awb: activeAwb }) }),
+        });
         const result = await response.json() as Shipment & { error?: string };
         if (request.signal.aborted) return;
         if (!response.ok) {
+          if (response.status === 404) setShipment(null);
           setError(result.error || "Tracking is temporarily unavailable.");
-          retry = response.status === 429 || response.status === 503 || response.status === 500;
+          retry = response.status === 429 || response.status >= 500;
           delay = Math.max(delay, (Number(response.headers.get("Retry-After")) || 0) * 1000);
           return;
         }
@@ -190,26 +201,31 @@ export function ShipmentTracker({ initialAwb, initialDemo }: {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const number = awb.trim();
-    if (number !== lookup?.awb) setShipment(null);
+    if (number !== lookup?.awb || orderNumber.trim() !== lookup.orderNumber) setShipment(null);
     setBusy(true);
     setError("");
-    setLookup({ awb: number });
+    setLookup({ awb: number, orderNumber: orderNumber.trim() });
   }
 
   return (
     <>
-      <form onSubmit={submit} aria-busy={busy} className={`${panel} mt-4 w-full max-w-md p-3 sm:p-4`}>
+      <form onSubmit={submit} aria-busy={busy} className={`${panel} mt-4 w-full max-w-3xl p-3 sm:p-4`}>
         <div className="flex flex-wrap items-end gap-2">
+          <label className="min-w-32 flex-1 text-sm font-medium">Order number
+            <input className="mt-1 block h-10 w-full rounded-lg border border-[#C9C4B5] bg-white px-3 text-base focus-visible:outline-2 focus-visible:outline-[#810100]"
+              required placeholder="#1001" maxLength={11} pattern="#?[0-9]{3,10}" autoComplete="off" value={orderNumber}
+              onChange={event => setOrderNumber(event.target.value.trim())} />
+          </label>
           <label className="min-w-36 flex-1 text-sm font-medium">Tracking number (AWB)
             <input className="mt-1 block h-10 w-full rounded-lg border border-[#C9C4B5] bg-white px-3 text-base focus-visible:outline-2 focus-visible:outline-[#810100]"
               required minLength={8} maxLength={20} pattern="[A-Za-z0-9]{8,20}" autoCapitalize="characters" spellCheck={false}
               value={awb} onChange={(event) => setAwb(event.target.value.trim())} />
           </label>
           <button type="submit" disabled={busy} className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#810100] px-3 text-sm font-semibold text-white hover:bg-[#630000] disabled:opacity-60">
-            <Package size={16} aria-hidden="true" /> {busy ? "Checking shipment…" : shipment && awb === lookup?.awb ? "Refresh tracking" : "Track shipment"}
+            <Package size={16} aria-hidden="true" /> {busy ? "Checking shipment…" : shipment && awb === lookup?.awb && orderNumber === lookup.orderNumber ? "Refresh tracking" : "Track shipment"}
           </button>
         </div>
-        {error && <a className="underline text-sm" href="https://www.delhivery.com/tracking" rel="noreferrer" target="_blank">Track directly with Delhivery</a>}
+        {(error || shipment?.source === "Shopify") && <a className="underline text-sm" href="https://www.delhivery.com/tracking" rel="noreferrer" target="_blank">Track directly with Delhivery</a>}
         {error && <p role="alert" className="mt-3 text-sm text-[#810100]">{shipment ? `Showing the last successful update. ${error}` : error}</p>}
       </form>
       {shipment && <ShipmentTimeline shipment={shipment} checkedAt={checkedAt} demoPoint={shipment.demoOrder ? initialDemo?.point : undefined} />}

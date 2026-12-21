@@ -57,6 +57,9 @@ it("authenticates paid events, retries failed Sheets delivery without duplicatin
   expect(JSON.parse(send.mock.calls[1][1].body)).toMatchObject({
     name:"'=TEST",orderId:"672",paymentId:"pay_demo",idempotencyKey:"shopify-672",
   });
+  // A duplicate paid/create callback must never contact a carrier or book a second shipment.
+  await Promise.all([post(order), post(order, "orders/create")]);
+  expect(send.mock.calls.map(call => call[0])).toEqual(["https://fixture.example/sheets", "https://fixture.example/sheets"]);
   const refund={id:123,order_id:672,transactions:[{amount:"25.00"}]};
   for(let i=0;i<2;i++) expect((await post(refund,"refunds/create")).status).toBe(200);
   const last=await getInvoiceByShopifyOrderId("672");
