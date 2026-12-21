@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { fingerprint, saveSnapshot } from "@/lib/checkout/paymentLedger";
 import { createShopifyCart, fetchCartForOrder, applyCartDiscount } from "@/lib/shopify/cart";
 import { toPaise } from "@/lib/razorpay/payment";
 import { createRazorpayOrder, RazorpayApiError } from "@/lib/razorpay/orders";
@@ -59,7 +60,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Payments are not available right now. Please try again shortly." }, { status: 500 });
   }
 
-  let body: { items?: unknown; discountCode?: unknown };
+  let body: { items?: unknown; discountCode?: unknown; attempt?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -76,7 +77,7 @@ export async function POST(req: Request) {
       i.quantity > 0 &&
       i.quantity <= 50
   );
-  if (items.length === 0 || !valid) {
+  if (items.length === 0 || items.length > 50 || !valid) {
     return NextResponse.json({ error: "Cart is empty or invalid" }, { status: 400 });
   }
 
@@ -113,8 +114,10 @@ export async function POST(req: Request) {
     if (!applied.applicable) {
       return NextResponse.json({ error: applied.message }, { status: 422 });
     }
-    const reusable = await isPublicCode(discountCode).catch(() => false);
-    const redeemed = reusable ? null : await findRedemption(discountCode).catch(() => null);
+    const reusable = await isPublicCode(discountCode).catch(() => undefined);
+    const redeemed = reusable ? null : await findRedemption(discountCode).catch(() => undefined);
+    if (reusable === undefined || redeemed === undefined)
+      return NextResponse.json({ error: "Discount verification unavailable." }, { status: 503 });
     if (redeemed) {
       return NextResponse.json({ error: "This discount code has already been used." }, { status: 422 });
     }
@@ -140,6 +143,10 @@ export async function POST(req: Request) {
   const shopifyCart = await fetchCartForOrder(cart.id).catch(() => null);
   if (!shopifyCart || shopifyCart.lines.length === 0) {
     return NextResponse.json({ error: "Could not read your cart. Please try again." }, { status: 502 });
+  }
+  if (shopifyCart.currency !== "INR" || shopifyCart.totalPaise !== amountPaise ||
+      shopifyCart.lines.some(l=>!Number.isSafeInteger(l.unitPaise) || l.unitPaise<0)) {
+    return NextResponse.json({error:"Cart prices changed. Please review your cart."},{status:409});
   }
   // Pre-orders: only the deposit (40% of each pre-order item) is charged now.
   const preorderCart = hasPreorder(shopifyCart.lines);
@@ -176,10 +183,21 @@ export async function POST(req: Request) {
         receipt: `rcpt_${Date.now().toString(36)}`,
         lineItems,
         lineItemsTotalPaise: lineItemsTotal,
-        notes: encodeCheckoutNotes({ cartId: cart.id, discountCode }),
+        notes: { ...encodeCheckoutNotes({ cartId: cart.id, discountCode }), snapshot:"v1" },
       },
       { keyId, keySecret }
     );
+    const attempt = typeof body.attempt === "string" && /^[a-f0-9-]{36}$/i.test(body.attempt)
+      ? body.attempt : cart.id;
+    if (!order.id || order.amount !== amountPaise || order.currency !== "INR")
+      throw new Error("Payment order does not match agreed price");
+    const saved = await saveSnapshot(order.id, {
+      cart: shopifyCart, amount: amountPaise, code: discountCode,
+      intent: fingerprint(JSON.stringify([attempt, cartItems, discountCode])),
+    });
+    if (saved === false) return NextResponse.json({
+      error:"This checkout already has a payment. Please contact support before paying again.",
+    },{status:409});
     return NextResponse.json({
       orderId: order.id,
       amount: order.amount,

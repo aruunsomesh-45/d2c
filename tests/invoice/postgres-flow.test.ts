@@ -66,3 +66,8 @@ it("authenticates paid events, retries failed Sheets delivery without duplicatin
   expect(last?.pricing.amountPaid).toBe(75);
   expect((await sql.query("SELECT * FROM jm_invoice_audit")).rows).toHaveLength(2);
 },60000);
+
+vi.mock("@/lib/checkout/paymentLedger", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/checkout/paymentLedger")>(),
+  canonicalForDelivery: vi.fn(async () => true),
+}));

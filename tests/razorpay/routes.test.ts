@@ -144,3 +144,8 @@ describe("POST /api/razorpay/verify", () => {
     expect(res.status).toBe(400);
   });
 });
+
+vi.mock("@/lib/checkout/paymentLedger", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/checkout/paymentLedger")>(),
+  saveSnapshot: vi.fn(async () => undefined),
+}));

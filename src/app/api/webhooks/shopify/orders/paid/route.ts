@@ -6,6 +6,7 @@ import { getInvoiceByShopifyOrderId } from "@/lib/invoice/invoiceRepository";
 import { fetchShopifyAdminOrder, ShopifyAdminOrder } from "@/lib/invoice/shopifyAdmin";
 import { bookShopifyShipment } from "@/lib/shadowfax/booking";
 import { shadowfaxConfigured } from "@/lib/shadowfax/track";
+import { canonicalForDelivery } from "@/lib/checkout/paymentLedger";
 
 export async function POST(req: NextRequest) {
   try {
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Confirm financial status: only generate finalized tax invoices for valid financial states
-    if (order.financial_status !== "paid" && order.financial_status !== "authorized") {
+    if (order.financial_status !== "paid") {
       console.info(
         `[Webhook] Order ${order.name} received with status '${order.financial_status}'. Skipping final tax invoice generation until paid.`
       );
@@ -81,6 +82,11 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    if (order.cancelled_at) return NextResponse.json({status:"cancelled"});
+    if (!(await canonicalForDelivery(order.note, String(order.id)))) {
+      console.error("Order held for payment reconciliation", order.id);
+      return NextResponse.json({status:"payment_review"}, {status:503});
+    }
     // 4. Generate or retrieve invoice idempotently
     const { invoice, isExisting } = await generateInvoiceFromShopifyOrder(order);
 

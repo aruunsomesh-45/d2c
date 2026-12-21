@@ -15,7 +15,7 @@ export interface PaidOrderInput {
   razorpayOrderId: string;
   email: string;
   shipping: PaidOrderShipping;
-  lines: { variantId: string; quantity: number; properties?: { name: string; value: string }[] }[];
+  lines: { variantId: string; quantity: number; unitPaise?: number; properties?: { name: string; value: string }[] }[];
   /** Delivery charge paid on top of the cart (shipping, plus COD fee for COD). Recorded as a shipping line. */
   deliveryPaise?: number;
   /** One-time discount applied to the cart. Recorded on the order so the order total equals the amount paid. */
@@ -72,10 +72,17 @@ export function buildShopifyOrderInput(input: PaidOrderInput) {
 
   return {
     // The email is optional: Magic Checkout does not always return one. The order is still created without it.
+    phone: input.shipping.phone,
     ...(input.email ? { email: input.email } : {}),
+    customer: { toUpsert: input.email ? { email: input.email } : { phone: input.shipping.phone } },
+    sourceIdentifier: input.razorpayPaymentId,
     lineItems: input.lines.map((l) => ({
       variantId: l.variantId,
       quantity: l.quantity,
+      requiresShipping: true,
+      ...(l.unitPaise !== undefined ? { priceSet: { shopMoney: {
+        amount: (l.unitPaise / 100).toFixed(2), currencyCode: "INR",
+      } } } : {}),
       ...(l.properties?.length ? { properties: l.properties } : {}),
     })),
     // Shipping and COD fees are recorded as a shipping line, so the Shopify total equals the amount the customer paid.
@@ -118,8 +125,7 @@ export function buildShopifyOrderInput(input: PaidOrderInput) {
 
 /**
  * Creates a paid Shopify order for a payment Razorpay has already confirmed.
- * The idempotency key is the Razorpay payment ID: retrying the same payment returns the same order and never
- * creates a second one. The transaction is recorded as a successful Razorpay sale.
+ * The durable checkout claim is required before this call. The API key is a second defence.
  */
 export async function createPaidShopifyOrder(input: PaidOrderInput): Promise<CreatedOrder> {
   const data = await adminGraphql<{

@@ -34,7 +34,9 @@ describe("createPaidShopifyOrder", () => {
     const sent = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
     expect(sent.variables.idempotencyKey).toBe("razorpay-pay_42");
     expect(sent.variables.order.transactions[0]).toMatchObject({ kind: "SALE", status: "SUCCESS", gateway: "razorpay", amountSet: { shopMoney: { amount: "2998.00", currencyCode: "INR" } } });
-    expect(sent.variables.order.lineItems).toEqual([{ variantId: "gid://shopify/ProductVariant/1", quantity: 2 }]);
+    expect(sent.variables.order.lineItems).toEqual([{ variantId: "gid://shopify/ProductVariant/1", quantity: 2, requiresShipping: true }]);
+    expect(sent.variables.order.sourceIdentifier).toBe("pay_42");
+    expect(sent.variables.order.customer.toUpsert.email).toBe(input.email);
     expect(sent.variables.order.shippingAddress).toMatchObject({ firstName: "Asha", lastName: "Rao", zip: "560038", countryCode: "IN" });
   });
 

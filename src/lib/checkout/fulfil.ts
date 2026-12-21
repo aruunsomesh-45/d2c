@@ -8,6 +8,7 @@ import { depositPaise, hasPreorder } from "./preorder";
 import { isPublicCode } from "./publicOffers";
 import { decodeCheckoutNotes } from "./notes";
 import { shippingFromRazorpayOrder } from "./razorpayCustomer";
+import { matchingOrders, readLedger } from "./paymentLedger";
 
 /**
  * The delivery charge Razorpay added to the order: the shipping fee, plus the COD fee for cash-on-delivery payments.
@@ -37,6 +38,7 @@ export type FulfilResult =
   | { ok: false; reason: FulfilFailure; retryable: boolean; message: string; refunded?: boolean };
 
 export interface FulfilDeps {
+  ledger?: { read: typeof readLedger; find: typeof matchingOrders };
   fetchOrder(orderId: string): Promise<RazorpayOrderEntity>;
   fetchPayment(paymentId: string): Promise<RazorpayPaymentEntity>;
   fetchCart(cartId: string): Promise<CartForOrder | null>;
@@ -74,17 +76,17 @@ async function fulfilCore(
     return fail("gateway_error", true, error instanceof Error ? error.message : "Could not reach Razorpay");
   }
 
+  if (payment.order_id !== input.razorpayOrderId) {
+    return fail("payment_not_for_order", false, "This payment does not belong to this order.");
+  }
+  if (payment.status !== "captured" || payment.amount_refunded || payment.refund_status) {
+    return fail("payment_not_captured", true, "Payment requires confirmation.");
+  }
   const notes = decodeCheckoutNotes(order.notes);
   if (!notes) return fail("order_notes_invalid", false, "This order is missing its Shopify cart reference.");
   const shipping = shippingFromRazorpayOrder(order);
   if (!shipping) return fail("shipping_missing", false, "The delivery address for this order is missing or invalid.");
 
-  if (payment.order_id !== input.razorpayOrderId) {
-    return fail("payment_not_for_order", false, "This payment does not belong to this order.");
-  }
-  if (payment.status !== "captured") {
-    return fail("payment_not_captured", true, "The payment is not captured yet.");
-  }
   if (payment.currency !== "INR" || order.currency !== "INR") {
     return fail("amount_mismatch", false, "Unexpected currency.");
   }
@@ -115,7 +117,12 @@ async function fulfilCore(
   const discountCode = notes.discountCode;
   const discountPaise = discountCode ? Math.max(0, (cart.subtotalPaise ?? cart.totalPaise) - cart.totalPaise) : 0;
   // Public offers are reusable (Shopify limits them per customer), so they are not claimed. Other codes are one-time.
-  const reusable = discountCode && deps.isPublic ? await deps.isPublic(discountCode).catch(() => false) : false;
+  let reusable = false;
+  try {
+    if (discountCode && deps.isPublic) reusable = await deps.isPublic(discountCode);
+  } catch {
+    return fail("gateway_error", true, "Discount verification unavailable");
+  }
   if (discountCode && !reusable && deps.claimDiscount) {
     let claim: Awaited<ReturnType<NonNullable<FulfilDeps["claimDiscount"]>>>;
     try {
@@ -146,6 +153,7 @@ async function fulfilCore(
       },
       lines: cart.lines.map((l) => ({
         variantId: l.variantId,
+        unitPaise: l.unitPaise,
         quantity: l.quantity,
         ...(l.attributes?.length
           ? { properties: l.attributes.map((a) => ({ name: a.key, value: a.value })) }
@@ -158,8 +166,8 @@ async function fulfilCore(
     });
     return { ok: true, order: created, alreadyCreated: false };
   } catch (error) {
-    // No order exists, so the code is freed. A retry of this payment claims it again.
-    if (discountCode && !reusable && deps.releaseDiscount) {
+    // A timeout can mean Shopify committed the order. Preserve the live payment's claim.
+    if (!deps.ledger && discountCode && !reusable && deps.releaseDiscount) {
       await deps.releaseDiscount(discountCode, input.razorpayPaymentId).catch(() => false);
     }
     return fail("shopify_error", true, error instanceof Error ? error.message : "Shopify order failed");
@@ -169,12 +177,17 @@ async function fulfilCore(
 /** The real dependencies: Razorpay and Shopify, both called from the server. */
 export function liveFulfilDeps(creds: RazorpayCredentials): FulfilDeps {
   return {
+    ledger: { read: readLedger, find: matchingOrders },
     fetchOrder: (id) => fetchRazorpayOrder(id, creds),
     fetchPayment: (id) => fetchRazorpayPayment(id, creds),
     fetchCart: (id) => fetchCartForOrder(id),
     createOrder: (input) => createPaidShopifyOrder(input),
     refund: async (paymentId, reason) => {
       const payment = await fetchRazorpayPayment(paymentId, creds);
+      if (payment.id !== paymentId || payment.status !== "captured" || payment.amount_refunded ||
+          payment.refund_status || (await matchingOrders(paymentId)).length) {
+        return {refunded:false,message:"Refund requires review"};
+      }
       return refundPaymentInFull(payment, reason, creds);
     },
     claimDiscount: async (code, paymentId) => {
@@ -189,15 +202,99 @@ export function liveFulfilDeps(creds: RazorpayCredentials): FulfilDeps {
 /** Reasons where the order cannot be created and the money should go back to the customer. */
 const REFUND_REASONS: FulfilFailure[] = ["order_notes_invalid", "shipping_missing", "amount_mismatch", "cart_missing", "discount_already_used"];
 
-/**
- * Turns a verified Razorpay payment into a Shopify order. When the order cannot be created for a permanent reason,
- * the captured payment is refunded in full, so the customer is never charged without an order. Retryable failures
- * are left for Razorpay to resend. Payments that belong to another order are not refunded automatically: a person checks them.
- */
+/** Both live callbacks require durable ownership before any money or order mutation. */
 export async function fulfilPaidPayment(
   input: { razorpayOrderId: string; razorpayPaymentId: string },
   deps: FulfilDeps
 ): Promise<FulfilResult> {
+  if (deps.ledger) {
+    try {
+      return await guardedPayment(input, deps, deps.ledger);
+    } catch {
+      console.error("Checkout reconciliation required", input.razorpayPaymentId);
+      return fail("gateway_error", true, "Payment confirmation pending. Do not pay again.");
+    }
+  }
+  if (process.env.NODE_ENV === "production") return fail("gateway_error",true,"Payment storage unavailable.");
+  return settle(input, deps);
+}
+
+async function guardedPayment(
+  input: {razorpayOrderId:string; razorpayPaymentId:string},
+  deps: FulfilDeps,
+  ledger: NonNullable<FulfilDeps["ledger"]>
+): Promise<FulfilResult> {
+  const {razorpayOrderId:orderId, razorpayPaymentId:paymentId} = input;
+  const [payment, entry] = await Promise.all([deps.fetchPayment(paymentId), ledger.read(paymentId,orderId)]);
+  const {record,snapshot,save} = entry;
+  const pending = () => fail("shopify_error",true,"Payment pending reconciliation. Do not pay again.");
+  const review = async (reason:string) => {
+    console.error("Checkout review required",paymentId,reason);
+    if (!record) await save({orderId,state:"review",reason,at:Date.now()},null);
+    return fail("shopify_error",false,"Please contact support with your payment reference.");
+  };
+  if (payment.id !== paymentId || payment.order_id !== orderId || (record && record.orderId !== orderId))
+    return fail("payment_not_for_order",false,"Payment reference mismatch.");
+  if (record?.state === "refunded")
+    return {ok:false,reason:"shopify_error",retryable:false,message:"Refund already requested.",refunded:true};
+  if (payment.status === "refunded" || payment.amount_refunded || payment.refund_status)
+    return review("refund_in_progress");
+  if (payment.status !== "captured") return fail("payment_not_captured",true,"Awaiting capture.");
+  if (record?.state === "complete" && record.order)
+    return {ok:true,order:record.order,alreadyCreated:true};
+  if (record?.state === "review" || record?.state === "refunding") return review(record.state);
+  const matches = await ledger.find(paymentId);
+  if (matches.length > 1) return review("duplicate_orders");
+  if (matches.length === 1) {
+    await save({orderId,state:"complete",order:matches[0],at:Date.now()},entry.digest);
+    return {ok:true,order:matches[0],alreadyCreated:true};
+  }
+  if (record) return pending();
+  const order = await deps.fetchOrder(orderId);
+  const notes = decodeCheckoutNotes(order.notes);
+  if (order.id !== orderId || !notes || payment.currency !== "INR" || order.currency !== "INR" ||
+      !Number.isSafeInteger(payment.amount) || payment.amount <= 0 || payment.amount !== order.amount ||
+      payment.method === "cod" || order.amount_paid !== payment.amount ||
+      [order.shipping_fee,order.cod_fee].some(f=>f!==undefined && f!==null && (!Number.isSafeInteger(f)||f<0)))
+    return review("payment_mismatch");
+  if (order.notes.snapshot === "v1" && !snapshot) return pending();
+  // An old payment without a saved cart must never buy the current cart on replay.
+  if (!snapshot) return review("legacy_missing_snapshot");
+  if (snapshot.code !== notes.discountCode ||
+      snapshot.amount + deliveryChargePaise(order,payment.method) !== payment.amount)
+    return review("snapshot_mismatch");
+  const intent = snapshot.intent;
+  let submitted = false;
+  const result = await fulfilCore(input,{
+    ...deps, fetchPayment: async()=>payment, fetchOrder:async()=>order,
+    fetchCart: async()=>snapshot.cart,
+    createOrder: async data => {
+      submitted = true;
+      let digest: string;
+      try {
+        digest = await save({orderId,state:"submitted",at:Date.now()},null,intent);
+      } catch (error) {
+        const current = await ledger.read(paymentId,orderId);
+        if (current.record?.state === "complete" && current.record.order) return current.record.order;
+        if (!current.record) console.error("Checkout intent collision or claim failure",paymentId);
+        throw error;
+      }
+      const created = await deps.createOrder(data);
+      await save({orderId,state:"complete",order:created,at:Date.now()},digest);
+      return created;
+    },
+  });
+  if (result.ok || submitted || result.retryable) return result;
+  // Missing shipping can be a delayed Magic Checkout update. Never refund from stale cart data.
+  if (result.reason === "shipping_missing") return pending();
+  if (result.reason !== "discount_already_used" || !deps.refund) return review(result.reason);
+  const digest = await save({orderId,state:"refunding",at:Date.now()},null,intent);
+  const refund = await deps.refund(paymentId,"Discount already redeemed");
+  await save({orderId,state:refund.refunded?"refunded":"review",at:Date.now()},digest);
+  return {...result,refunded:refund.refunded,message:refund.refunded?"Payment refunded.":"Refund requires review."};
+}
+
+async function settle(input: {razorpayOrderId:string;razorpayPaymentId:string},deps:FulfilDeps): Promise<FulfilResult> {
   const result = await fulfilCore(input, deps);
   if (result.ok || result.retryable || !REFUND_REASONS.includes(result.reason) || !deps.refund) return result;
 

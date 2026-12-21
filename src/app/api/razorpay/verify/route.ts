@@ -54,7 +54,7 @@ export async function POST(req: Request) {
       verified: false,
       paymentId,
       error: result.retryable
-        ? "Your payment is being confirmed. You will receive an email confirmation shortly. Keep your payment reference."
+        ? "Your payment is being checked. Do not pay again. Keep your payment reference and contact support if confirmation is delayed."
         : result.message.includes("refund") ? result.message : "We need to check this payment manually. Please contact us with your payment reference.",
     },
     { status }

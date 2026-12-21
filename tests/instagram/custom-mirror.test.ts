@@ -323,6 +323,7 @@ describe("Checkout & Shopify order custom mirror attribute propagation", () => {
     });
 
     expect(orderInput.lineItems[0]).toEqual({
+      requiresShipping: true,
       variantId: "gid://shopify/ProductVariant/999",
       quantity: 1,
       properties: [
@@ -333,3 +334,8 @@ describe("Checkout & Shopify order custom mirror attribute propagation", () => {
     expect(orderInput.note).toContain("[Item 1] Custom @Handle: @mycafe");
   });
 });
+
+vi.mock("@/lib/checkout/paymentLedger", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/lib/checkout/paymentLedger")>(),
+  saveSnapshot: vi.fn(async () => undefined),
+}));

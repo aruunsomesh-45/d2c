@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { depositPaise, PREORDER_DEPOSIT_PERCENT } from "@/lib/checkout/preorder";
@@ -43,6 +43,8 @@ type Status = "confirming" | "pending" | "idle" | "paying" | "paid" | "error";
 export function RazorpayCheckout() {
   const { cart, subtotal, clearCart, closeCart } = useCart();
   const [status, setStatus] = useState<Status>("idle");
+  const locked = useRef(false);
+  const attempt = useRef("");
   const [message, setMessage] = useState("");
   const [paymentId, setPaymentId] = useState("");
   const [orderName, setOrderName] = useState("");
@@ -113,7 +115,8 @@ export function RazorpayCheckout() {
   };
 
   const pay = async () => {
-    if (cart.length === 0) return;
+    if (cart.length === 0 || locked.current) return;
+    locked.current = true;
     setStatus("paying");
     setMessage("");
 
@@ -122,10 +125,18 @@ export function RazorpayCheckout() {
       if (!loaded || !window.Razorpay) throw new Error("Payment could not be loaded. Please try again.");
 
       // The server prices the cart from Shopify. The browser sends only variant IDs and quantities.
+      if (!attempt.current) {
+        attempt.current = crypto.randomUUID();
+        try {
+          attempt.current = sessionStorage.getItem("jm-checkout") || attempt.current;
+          sessionStorage.setItem("jm-checkout", attempt.current);
+        } catch { /* keep the in-memory attempt */ }
+      }
       const orderRes = await fetch("/api/razorpay/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          attempt: attempt.current,
           items: cart.map((i) => ({
             merchandiseId: i.variantId,
             quantity: i.quantity,
@@ -148,17 +159,23 @@ export function RazorpayCheckout() {
         description: "Acrylic mirrors",
         one_click_checkout: true,
         theme: { color: "#810100" },
-        modal: { ondismiss: () => { if (!submitted) setStatus("idle"); } },
+        modal: { ondismiss: () => { if (!submitted) { locked.current = false; setStatus("idle"); } } },
         handler: async (response: RazorpayResponse) => {
           if (submitted) return;
           submitted = true;
           setStatus("confirming");
-          const verifyRes = await fetch("/api/razorpay/verify", {
+          const verify = () => fetch("/api/razorpay/verify", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(response),
             signal: AbortSignal.timeout(45000),
           }).catch(() => null);
+          let verifyRes = await verify();
+          for (const delay of [1500,3500]) {
+            if (verifyRes && verifyRes.status !== 503) break;
+            await new Promise(resolve => setTimeout(resolve,delay));
+            verifyRes = await verify();
+          }
           if (!verifyRes) {
             setStatus("pending");
             setMessage(`We could not confirm payment ${response.razorpay_payment_id}. Please contact support before paying again.`);
@@ -168,12 +185,19 @@ export function RazorpayCheckout() {
           // Success means the Shopify order exists. The server says so only after every check has passed.
           if (verifyRes.ok && result.verified && result.orderName) {
             // After a confirmed payment: empty the cart, close the cart drawer, and show the success screen.
+            try { sessionStorage.removeItem("jm-checkout"); } catch { /* storage disabled */ }
+            attempt.current = "";
             clearCart();
             closeCart();
             setPaymentId(response.razorpay_payment_id);
             setOrderName(result.orderName);
             setStatus("paid");
           } else {
+            if (result.refunded) {
+              locked.current = false;
+              attempt.current = "";
+              try { sessionStorage.removeItem("jm-checkout"); } catch { /* storage disabled */ }
+            }
             setStatus(result.refunded ? "error" : "pending");
             setMessage(
               result.error ||
@@ -189,6 +213,7 @@ export function RazorpayCheckout() {
       });
       rzp.open();
     } catch (err) {
+      locked.current = false;
       setStatus("error");
       setMessage(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     }

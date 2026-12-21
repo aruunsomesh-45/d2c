@@ -27,6 +27,8 @@ export interface RazorpayPaymentEntity {
   currency: string;
   status: "created" | "authorized" | "captured" | "refunded" | "failed";
   method?: string;
+  amount_refunded?: number;
+  refund_status?: string | null;
   email?: string;
   contact?: string;
 }
@@ -46,6 +48,7 @@ async function razorpayGet<T>(path: string, creds: RazorpayCredentials, fetchImp
     method: "GET",
     headers: { Authorization: `Basic ${auth}` },
     cache: "no-store",
+    signal: AbortSignal.timeout(10000),
   });
   if (!res.ok) throw new RazorpayRequestError(res.status);
   return (await res.json()) as T;

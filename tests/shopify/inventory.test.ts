@@ -51,6 +51,6 @@ describe("Shopify order creation reduces stock", () => {
   it("sends the sold quantity as the line item", async () => {
     await createPaidShopifyOrder(paid);
     const variables = vi.mocked(adminGraphql).mock.calls[0][1] as { order: { lineItems: { quantity: number }[] } };
-    expect(variables.order.lineItems).toEqual([{ variantId: "gid://shopify/ProductVariant/1", quantity: 2 }]);
+    expect(variables.order.lineItems).toEqual([{ variantId: "gid://shopify/ProductVariant/1", quantity: 2, requiresShipping: true }]);
   });
 });

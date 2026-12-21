@@ -1,5 +1,5 @@
 /**
- * Razorpay order notes (at most 15 keys, each value at most 256 characters). We store only the Shopify cart ID.
+ * Razorpay order notes contain the cart reference, optional discount and snapshot version.
  * Delivery details are not stored here: Magic Checkout collects them, and the server reads them back from the
  * Razorpay order after payment (see razorpayCustomer.ts).
  */
