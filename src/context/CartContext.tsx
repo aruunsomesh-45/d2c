@@ -8,7 +8,7 @@ interface CartContextType {
   isOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
-  addToCart: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
+  addToCart: (item: Omit<CartItem, "quantity">, quantity?: number, checkout?: boolean) => void;
   removeFromCart: (variantId: string) => void;
   updateQuantity: (variantId: string, quantity: number) => void;
   clearCart: () => void;
@@ -47,15 +47,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (!hasLoaded) return;
     try {
       localStorage.setItem("juztmirrors_cart", JSON.stringify(cart));
+      if (isCheckingOut && cart.length) window.location.assign("/checkout");
     } catch (e) {
+      if (isCheckingOut) {
+        setIsCheckingOut(false);
+        setCheckoutError("Please allow browser storage so we can save your cart before checkout.");
+        setIsOpen(true);
+      }
       console.warn("Failed to persist cart:", e);
     }
-  }, [cart, hasLoaded]);
+  }, [cart, hasLoaded, isCheckingOut]);
 
   const openCart = () => setIsOpen(true);
   const closeCart = () => setIsOpen(false);
 
-  const addToCart = (item: Omit<CartItem, "quantity">, quantity: number = 1) => {
+  const addToCart = (item: Omit<CartItem, "quantity">, quantity: number = 1, checkout = false) => {
     const targetKey = item.lineKey || item.variantId;
     setCart((prev) => {
       const existing = prev.find((i) => (i.lineKey || i.variantId) === targetKey);
@@ -66,7 +72,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, { ...item, lineKey: targetKey, quantity }];
     });
-    setIsOpen(true);
+    setCheckoutError(null);
+    setIsCheckingOut(checkout);
+    setIsOpen(!checkout);
   };
 
   const removeFromCart = (lineKeyOrVariantId: string) => {

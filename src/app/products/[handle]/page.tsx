@@ -6,8 +6,7 @@ import { getEditorialProduct } from "@/lib/products/editorialService";
 import { EditorialGallery } from "@/components/pdp/EditorialGallery";
 import { EditorialBuyBox } from "@/components/pdp/EditorialBuyBox";
 import { CompleteTheLook } from "@/components/pdp/CompleteTheLook";
-import { TestimonialMarquee } from "@/components/ui/testimonial-marquee";
-import { toMarqueeItems } from "@/lib/testimonials/marquee";
+import { ProductReviews } from "@/components/pdp/ProductReviews";
 import { breadcrumbJsonLd, jsonLdText, productJsonLd } from "@/lib/seo/schema";
 
 interface ProductPageProps {
@@ -55,8 +54,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  // Approved product reviews are not connected yet, so this is empty and the section stays hidden.
-  const productReviews = toMarqueeItems([]).slice(0, 5);
 
   const productPath = `/products/${product.slug}`;
   const productSchema = productJsonLd({
@@ -89,19 +86,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
           {/* Right Column: Sticky Product Information (~42% on Desktop) */}
           <div className="w-full lg:w-[42%] flex-1 lg:sticky lg:top-8 lg:self-start">
-            <EditorialBuyBox product={product} heading={pageCopy("/products/" + product.slug)?.heading} />
+            <EditorialBuyBox key={product.slug} product={product} heading={pageCopy("/products/" + product.slug)?.heading} />
           </div>
         </div>
       </div>
 
       <MirrorGuide path={"/products/" + product.slug} />
 
-      {/* Product Reviews: shown only when approved reviews exist for this product */}
-      {productReviews.length > 0 && (
-        <section className="w-full border-t border-[#C9C4B5]/60 bg-[#EDEBDD] py-10 sm:py-14 mt-10" aria-label="Customer reviews">
-          <TestimonialMarquee items={productReviews} variant="default" speed={45} />
-        </section>
-      )}
+      <ProductReviews handle={product.slug} title={product.title} />
 
       {/* Complete The Look: Dynamic 3-Product Grid */}
       <CompleteTheLook products={product.relatedProducts} />

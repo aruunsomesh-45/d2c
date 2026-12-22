@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
+import { PurchaseBar, Quantity } from "./PurchaseBar";
 import Link from "next/link";
 import { EditorialProduct, EditorialVariant } from "@/types/editorialProduct";
 import { useCart } from "@/context/CartContext";
@@ -20,7 +21,9 @@ interface EditorialBuyBoxProps {
 }
 
 export function EditorialBuyBox({ product, heading }: EditorialBuyBoxProps) {
-  const { addToCart, openCart } = useCart();
+  const { addToCart, isOpen, isCheckingOut } = useCart();
+  const buyButton = useRef<HTMLButtonElement>(null);
+  const [quantity, setQuantity] = useState(1);
 
   // Find initial available variant
   const initialVariant =
@@ -50,13 +53,15 @@ export function EditorialBuyBox({ product, heading }: EditorialBuyBoxProps) {
 
   // Pre-orders: 40% deposit now (same rule the server uses), the balance is collected before the item ships.
   const unitPaise = Math.round(currentPrice * 100);
-  const depositNowPaise = product.isPreorder ? depositPaise([{ unitPaise, quantity: 1, preorder: true }]) : 0;
-  const balancePaiseDue = product.isPreorder ? unitPaise - depositNowPaise : 0;
+  const depositNowPaise = product.isPreorder ? depositPaise([{ unitPaise, quantity, preorder: true }]) : 0;
+  const balancePaiseDue = product.isPreorder ? unitPaise * quantity - depositNowPaise : 0;
 
-  const handleAddToCart = async () => {
-    if (isSoldOut || isPriceTba || !activeVariant || isSavingDesign) return;
+  const busy = isAdded || isCheckingOut || isSavingDesign;
+  const handleAddToCart = async (checkout = false) => {
+    if (isSoldOut || isPriceTba || !activeVariant || busy) return;
 
-    if (isInstagramCustomMirror && customizerRef.current) {
+    if (isInstagramCustomMirror) {
+      if (!customizerRef.current) return;
       setIsSavingDesign(true);
       try {
         const saved = await customizerRef.current.exportAndSaveDesign();
@@ -98,14 +103,11 @@ export function EditorialBuyBox({ product, heading }: EditorialBuyBoxProps) {
               sourceLabel: saved.sourceLabel,
             },
           },
-          1
+          quantity, checkout
         );
 
         setIsAdded(true);
-        setTimeout(() => {
-          setIsAdded(false);
-          openCart();
-        }, 600);
+        setTimeout(() => setIsAdded(false), 600);
       } finally {
         setIsSavingDesign(false);
       }
@@ -128,14 +130,11 @@ export function EditorialBuyBox({ product, heading }: EditorialBuyBoxProps) {
         currency: product.currency,
         preorder: Boolean(product.isPreorder),
       },
-      1
+      quantity, checkout
     );
 
     setIsAdded(true);
-    setTimeout(() => {
-      setIsAdded(false);
-      openCart();
-    }, 600);
+    setTimeout(() => setIsAdded(false), 600);
   };
 
   return (
@@ -297,6 +296,17 @@ export function EditorialBuyBox({ product, heading }: EditorialBuyBoxProps) {
         </div>
       )}
 
+      {!isPriceTba && !isSoldOut && activeVariant && (
+        <>
+          <div className="flex items-center gap-4 text-sm">
+            Quantity <Quantity quantity={quantity} change={setQuantity} busy={busy} />
+          </div>
+          <PurchaseBar anchor={buyButton} title={[product.title, activeVariant.title !== "Default Title" && activeVariant.title].filter(Boolean).join(" · ")}
+            price={currentPrice} original={currentOriginalPrice} deposit={depositNowPaise} quantity={quantity}
+            change={setQuantity} purchase={handleAddToCart} busy={busy} hidden={isOpen || isCheckingOut} />
+        </>
+      )}
+
       {/* 6. Purchasing Actions (Cherry Red Add to Cart or TBA Enquire) */}
       <div className="space-y-3 pt-1">
         {isPriceTba ? (
@@ -309,8 +319,9 @@ export function EditorialBuyBox({ product, heading }: EditorialBuyBoxProps) {
           </Link>
         ) : (
           <button
-            onClick={handleAddToCart}
-            disabled={isSoldOut || isSavingDesign}
+            ref={buyButton}
+            onClick={() => handleAddToCart()}
+            disabled={isSoldOut || busy || !activeVariant}
             aria-label="Add to cart"
             className={`w-full py-4 rounded-xl font-sans text-xs sm:text-sm uppercase tracking-widest font-semibold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-sm ${
               isSoldOut || isSavingDesign

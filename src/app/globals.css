@@ -234,3 +234,13 @@ html.lenis body {
     display: table-footer-group;
   }
 }
+
+/* Keep footer links above the product purchase bar at the end of the page. */
+body:has(aside[aria-label="Quick purchase"]) footer {
+  padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 48rem) {
+  body:has(aside[aria-label="Quick purchase"]) footer {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  }
+}
