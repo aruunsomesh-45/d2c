@@ -9,6 +9,7 @@ export interface FrameSliderVideoItem {
   id?: string;
   videoUrl: string;
   posterUrl?: string;
+  preserveFrame?: boolean;
   title?: string;
   subtitle?: string;
   tag?: string;
@@ -16,6 +17,16 @@ export interface FrameSliderVideoItem {
 }
 
 export const DEFAULT_VIDEO_REELS: FrameSliderVideoItem[] = [
+  {
+    id: "reel-6",
+    videoUrl: "/videos/reel-6.mp4",
+    posterUrl: "/videos/reel-6-poster.jpg",
+    preserveFrame: true,
+    title: "Custom Instagram Mirror",
+    subtitle: "From unboxing to the first mirror selfie.",
+    tag: "CUSTOM MIRRORS",
+    href: "/products/instagram-custom-mirror",
+  },
   {
     id: "reel-1",
     videoUrl: "/videos/reel-1.mp4",
@@ -386,12 +397,14 @@ export function FrameSlider({ images = [], videos }: FrameSliderProps) {
                       slideMediaRef.current[i] = el;
                     }}
                     src={item.videoUrl}
+                    poster={item.preserveFrame ? item.posterUrl : undefined}
+                    aria-label={item.title}
                     loop
                     muted={isMuted || i !== activeIndex}
                     preload={Math.abs(i - activeIndex) <= 1 ? "auto" : "none"}
                     playsInline
                     suppressHydrationWarning
-                    className="h-full w-full object-cover will-change-transform"
+                    className={item.preserveFrame ? "h-full w-full bg-[#1B1717] object-contain will-change-transform" : "h-full w-full object-cover will-change-transform"}
                   />
                 ) : (
                   <div
