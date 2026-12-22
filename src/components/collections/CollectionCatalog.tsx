@@ -210,7 +210,7 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
 
             <span role="status" className="text-xs font-mono uppercase tracking-wider text-[#5D5552] tabular-nums">
               {filteredProducts.length} of {products.length}{" "}
-              {filteredProducts.length === 1 ? "piece" : "pieces"}
+              {products.length === 1 ? "piece" : "pieces"}
             </span>
           </div>
 
