@@ -1,4 +1,5 @@
 import { getAllActiveTestimonials } from "@/lib/testimonials/testimonialService";
+import { ReviewCarousel } from "./ReviewCarousel";
 import { ReviewForm } from "./ReviewForm";
 
 export async function ProductReviews({ handle, title }: { handle: string; title: string }) {
@@ -14,20 +15,20 @@ export async function ProductReviews({ handle, title }: { handle: string; title:
       {!exact.length && <p className="mt-3 text-sm">No reviews yet for {title}.</p>}
       {related.length > 0 && <h3 className="mt-6 text-lg font-semibold">Reviews of other Artist Edition mirrors</h3>}
       {items.length > 0 && (
-        <div className={`mt-6 grid gap-4 ${items.length > 1 ? "md:grid-cols-2" : "max-w-3xl"} ${items.length > 2 ? "xl:grid-cols-3" : ""}`}>
+        <ReviewCarousel key={handle} label={exact.length ? "Reviews for " + title : "Other Artist Edition reviews"}>
           {items.map(r => (
-            <figure key={r.id} className="flex flex-col rounded-2xl border border-[#C9C4B5] bg-[#F5F3E9] p-6">
+            <figure key={r.id} className="flex w-full min-w-0 flex-col [overflow-wrap:anywhere]">
               {related.length > 0 && <p className="mb-3 text-xs font-semibold text-[#810100]">{r.productTitle}</p>}
-              <blockquote className="flex-1 break-words">
-                <p className="font-serif text-xl">{r.reviewTitle}</p>
-                <p className="mt-3 text-sm leading-6">{r.reviewContent}</p>
+              <blockquote className="max-w-3xl flex-1">
+                <p className="font-serif text-xl sm:text-2xl">{r.reviewTitle}</p>
+                <p className="mt-3 text-sm leading-6 sm:text-base sm:leading-7">{r.reviewContent}</p>
               </blockquote>
               <figcaption className="mt-5 border-t border-[#C9C4B5]/60 pt-3 text-sm">
                 <strong>{r.customerName || "Anonymous"}</strong>{r.customerLocation && <span> · {r.customerLocation}</span>}
               </figcaption>
             </figure>
           ))}
-        </div>
+        </ReviewCarousel>
       )}
       <ReviewForm handle={handle} title={title} />
     </section>
