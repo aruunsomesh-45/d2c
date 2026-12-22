@@ -127,3 +127,18 @@ describe("checkbox filters", () => {
     expect(matchesFilters(diet, s)).toBe(false);
   });
 });
+
+it("requires one real variant to satisfy both size and price", () => {
+  const attrs = extractProductAttributes(product({ price: "999" }));
+  attrs.variants = [{ price: 999, sizes: ['12"'] }, { price: 3500, sizes: ['18"'] }];
+  expect(matchesFilters(attrs, { ...EMPTY, selectedPriceBrackets: ["1500-2500"] })).toBe(false);
+  expect(matchesFilters(attrs, { ...EMPTY, selectedPriceBrackets: ["under-1500"], selectedSizes: ['18"'] })).toBe(false);
+  expect(matchesFilters(attrs, { ...EMPTY, selectedPriceBrackets: ["under-1500"], selectedSizes: ['12"', '18"'] })).toBe(true);
+});
+
+it.each([["1499.99", "under-1500"], ["1500", "1500-2500"], ["2500.01", "2500-5000"], ["5000", "2500-5000"], ["5000.01", "above-5000"]])("includes %s in exactly one price band", (price, expected) => {
+  const attrs = extractProductAttributes(product({ price }));
+  expect(["under-1500", "1500-2500", "2500-5000", "above-5000"].filter(id =>
+    matchesFilters(attrs, { ...EMPTY, selectedPriceBrackets: [id] })
+  )).toEqual([expected]);
+});

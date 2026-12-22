@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ShopifyProduct } from "@/types/shopify";
 import { ProductCard } from "@/components/cards/ProductCard";
 import {
   extractProductAttributes,
   matchesFilters,
   PRICE_BRACKETS,
+  type FilterState,
 } from "@/lib/productFilters";
-import { Check, ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 
 interface CollectionCatalogProps {
   products: ShopifyProduct[];
@@ -40,55 +41,44 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
     [products]
   );
 
-  // Build dynamic facet lists with counts from the current collection's products
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const drawer = dialog.current;
+    if (!mobileFiltersOpen || !drawer) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMobileFiltersOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    const previous = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    drawer.showModal();
+    return () => {
+      drawer.close();
+      desktop.removeEventListener("change", closeOnDesktop);
+      document.documentElement.style.overflow = previous;
+    };
+  }, [mobileFiltersOpen]);
+
+  const state = useMemo<FilterState>(() => ({
+    selectedPriceBrackets, selectedSizes, selectedTypes,
+    minPriceInput: "", maxPriceInput: "", selectedColors: [],
+  }), [selectedPriceBrackets, selectedSizes, selectedTypes]);
+
   const facets = useMemo(() => {
-    const colorCounts = new Map<string, number>();
-    const sizeCounts = new Map<string, number>();
-    const typeCounts = new Map<string, number>();
-    const bracketCounts = new Map<string, number>();
-
-    for (const bracket of PRICE_BRACKETS) {
-      bracketCounts.set(bracket.id, 0);
-    }
-
+    const sizes = new Set<string>();
+    const types = new Set<string>();
     for (const { attrs } of enrichedProducts) {
-      for (const c of attrs.colors) {
-        colorCounts.set(c, (colorCounts.get(c) ?? 0) + 1);
-      }
-      for (const s of attrs.sizes) {
-        sizeCounts.set(s, (sizeCounts.get(s) ?? 0) + 1);
-      }
-      for (const t of attrs.productTypes) {
-        typeCounts.set(t, (typeCounts.get(t) ?? 0) + 1);
-      }
-      for (const bracket of PRICE_BRACKETS) {
-        // Product matches a bracket if its price range overlaps with [bracket.min, bracket.max]
-        if (attrs.maxPrice >= bracket.min && attrs.minPrice <= bracket.max) {
-          bracketCounts.set(bracket.id, (bracketCounts.get(bracket.id) ?? 0) + 1);
-        }
-      }
+      attrs.sizes.forEach(size => sizes.add(size));
+      attrs.productTypes.forEach(type => types.add(type));
     }
-
     return {
-      colors: Array.from(colorCounts.entries()).sort((a, b) => b[1] - a[1]),
-      sizes: Array.from(sizeCounts.entries()).sort((a, b) =>
-        a[0].localeCompare(b[0], undefined, { numeric: true })
-      ),
-      productTypes: Array.from(typeCounts.entries()).sort((a, b) => b[1] - a[1]),
-      bracketCounts,
+      sizes: [...sizes].sort((a, b) => a.localeCompare(b, "en", { numeric: true })),
+      types: [...types],
     };
   }, [enrichedProducts]);
 
-  // Filter & sort products
   const filteredProducts = useMemo(() => {
-    const state = {
-      selectedPriceBrackets,
-      minPriceInput: "",
-      maxPriceInput: "",
-      selectedColors: [],
-      selectedSizes,
-      selectedTypes,
-    };
     const list = enrichedProducts
       .filter(({ attrs }) => matchesFilters(attrs, state))
       .map(({ product, attrs }) => ({ product, attrs }));
@@ -102,13 +92,7 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
     }
 
     return list.map((item) => item.product);
-  }, [
-    enrichedProducts,
-    selectedPriceBrackets,
-    selectedSizes,
-    selectedTypes,
-    sortBy,
-  ]);
+  }, [enrichedProducts, state, sortBy]);
 
   const activeFilterCount =
     selectedPriceBrackets.length +
@@ -134,206 +118,50 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
     setSelectedTypes([]);
   };
 
+  const sections = [
+    { key: "price", label: "Price", field: "selectedPriceBrackets", setter: setSelectedPriceBrackets,
+      options: PRICE_BRACKETS },
+    { key: "size", label: "Size", field: "selectedSizes", setter: setSelectedSizes,
+      options: facets.sizes.map(id => ({ id, label: id })) },
+    { key: "productType", label: "Product type", field: "selectedTypes", setter: setSelectedTypes,
+      options: facets.types.map(id => ({ id, label: id })) },
+  ] as const;
+
   const renderFilterSections = () => (
-    <div className="border-t border-[#C9C4B5]">
-      {/* 1. Price */}
-      <div className="border-b border-[#C9C4B5]">
-        <button
-          type="button"
-          onClick={() => toggleSection("price")}
-          aria-expanded={openSections.price}
-          className="w-full py-4 flex items-center justify-between text-left group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#810100]"
-        >
-          <span className="font-sans text-sm text-[#1B1717] group-hover:text-[#810100] transition-colors flex items-center gap-2">
-            <span>Price</span>
-            {selectedPriceBrackets.length > 0 && (
-              <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-[#810100] text-[#EDEBDD] text-[10px] font-mono tabular-nums">
-                {selectedPriceBrackets.length}
-              </span>
+    <div className="divide-y divide-[#C9C4B5] border-y border-[#C9C4B5]">
+      {sections.map(({ key, label, field, setter, options }) => {
+        if (!options.length) return null;
+        const selected = state[field];
+        return (
+          <section key={key}>
+            <button type="button" aria-expanded={openSections[key]} onClick={() => toggleSection(key)}
+              className="flex w-full cursor-pointer items-center justify-between py-4 text-sm hover:text-[#810100]">
+              <span>{label}{selected.length > 0 && ` (${selected.length})`}</span>
+              <ChevronDown className={`size-4 transition-transform ${openSections[key] ? "rotate-180" : ""}`} />
+            </button>
+            {openSections[key] && (
+              <div className="pb-3">
+                {options.map(({ id, label: text }) => {
+                  const checked = selected.includes(id);
+                  // Count this option with the other sections applied, regardless of siblings.
+                  const candidate = { ...state, [field]: [id] };
+                  const count = enrichedProducts.filter(({ attrs }) => matchesFilters(attrs, candidate)).length;
+                  const disabled = count === 0 && !checked;
+                  return (
+                    <label key={id} className={`flex min-h-11 items-center gap-2.5 text-sm lg:min-h-9 ${disabled ? "opacity-50" : "cursor-pointer hover:text-[#810100]"}`}>
+                      <input type="checkbox" checked={checked} disabled={disabled}
+                        onChange={() => toggleValue(id, setter)}
+                        className="size-4 shrink-0 cursor-pointer accent-[#810100] disabled:cursor-default" />
+                      <span>{text}</span>
+                      <span aria-hidden="true" className="ml-auto font-mono text-xs tabular-nums">({count})</span>
+                    </label>
+                  );
+                })}
+              </div>
             )}
-          </span>
-          <ChevronDown
-            className={`w-4 h-4 text-[#5D5552] transition-transform duration-200 ${
-              openSections.price ? "rotate-180 text-[#810100]" : ""
-            }`}
-          />
-        </button>
-
-        {openSections.price && (
-          <div className="pb-5 space-y-3">
-            {/* Price Brackets */}
-            <div className="space-y-2 pt-1">
-              {PRICE_BRACKETS.map((bracket) => {
-                const count = facets.bracketCounts.get(bracket.id) ?? 0;
-                const checked = selectedPriceBrackets.includes(bracket.id);
-                return (
-                  <label
-                    key={bracket.id}
-                    className={`flex items-center justify-between text-xs font-sans cursor-pointer select-none group ${
-                      count === 0 && !checked ? "opacity-45" : ""
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={checked}
-                        onClick={() => toggleValue(bracket.id, setSelectedPriceBrackets)}
-                        className={`w-4 h-4 rounded-xs border flex items-center justify-center transition-colors cursor-pointer ${
-                          checked
-                            ? "bg-[#810100] border-[#810100] text-[#EDEBDD]"
-                            : "bg-[#F5F3E9] border-[#C9C4B5] group-hover:border-[#810100]"
-                        }`}
-                      >
-                        {checked && <Check className="w-3 h-3 stroke-[2.5]" />}
-                      </button>
-                      <span
-                        onClick={() => toggleValue(bracket.id, setSelectedPriceBrackets)}
-                        className="text-[#1B1717] group-hover:text-[#810100] transition-colors tabular-nums"
-                      >
-                        {bracket.label}
-                      </span>
-                    </span>
-                    <span className="text-[11px] font-mono text-[#5D5552] tabular-nums">
-                      ({count})
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* 2. Size */}
-      <div className="border-b border-[#C9C4B5]">
-        <button
-          type="button"
-          onClick={() => toggleSection("size")}
-          aria-expanded={openSections.size}
-          className="w-full py-4 flex items-center justify-between text-left group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#810100]"
-        >
-          <span className="font-sans text-sm text-[#1B1717] group-hover:text-[#810100] transition-colors flex items-center gap-2">
-            <span>Size</span>
-            {selectedSizes.length > 0 && (
-              <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-[#810100] text-[#EDEBDD] text-[10px] font-mono tabular-nums">
-                {selectedSizes.length}
-              </span>
-            )}
-          </span>
-          <ChevronDown
-            className={`w-4 h-4 text-[#5D5552] transition-transform duration-200 ${
-              openSections.size ? "rotate-180 text-[#810100]" : ""
-            }`}
-          />
-        </button>
-
-        {openSections.size && (
-          <div className="pb-5 space-y-2.5">
-            {facets.sizes.length === 0 ? (
-              <p className="text-xs text-[#5D5552] font-sans">Standard studio dimensions.</p>
-            ) : (
-              facets.sizes.map(([size, count]) => {
-                const checked = selectedSizes.includes(size);
-                return (
-                  <label
-                    key={size}
-                    className="flex items-center justify-between text-xs font-sans cursor-pointer select-none group"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={checked}
-                        onClick={() => toggleValue(size, setSelectedSizes)}
-                        className={`w-4 h-4 rounded-xs border flex items-center justify-center transition-colors cursor-pointer ${
-                          checked
-                            ? "bg-[#810100] border-[#810100] text-[#EDEBDD]"
-                            : "bg-[#F5F3E9] border-[#C9C4B5] group-hover:border-[#810100]"
-                        }`}
-                      >
-                        {checked && <Check className="w-3 h-3 stroke-[2.5]" />}
-                      </button>
-                      <span
-                        onClick={() => toggleValue(size, setSelectedSizes)}
-                        className="text-[#1B1717] group-hover:text-[#810100] transition-colors tabular-nums"
-                      >
-                        {size}
-                      </span>
-                    </span>
-                    <span className="text-[11px] font-mono text-[#5D5552] tabular-nums">
-                      ({count})
-                    </span>
-                  </label>
-                );
-              })
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* 4. Product type */}
-      <div className="border-b border-[#C9C4B5]">
-        <button
-          type="button"
-          onClick={() => toggleSection("productType")}
-          aria-expanded={openSections.productType}
-          className="w-full py-4 flex items-center justify-between text-left group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#810100]"
-        >
-          <span className="font-sans text-sm text-[#1B1717] group-hover:text-[#810100] transition-colors flex items-center gap-2">
-            <span>Product type</span>
-            {selectedTypes.length > 0 && (
-              <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full bg-[#810100] text-[#EDEBDD] text-[10px] font-mono tabular-nums">
-                {selectedTypes.length}
-              </span>
-            )}
-          </span>
-          <ChevronDown
-            className={`w-4 h-4 text-[#5D5552] transition-transform duration-200 ${
-              openSections.productType ? "rotate-180 text-[#810100]" : ""
-            }`}
-          />
-        </button>
-
-        {openSections.productType && (
-          <div className="pb-5 space-y-2.5">
-            {facets.productTypes.map(([type, count]) => {
-              const checked = selectedTypes.includes(type);
-              return (
-                <label
-                  key={type}
-                  className="flex items-center justify-between text-xs font-sans cursor-pointer select-none group"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={checked}
-                      onClick={() => toggleValue(type, setSelectedTypes)}
-                      className={`w-4 h-4 rounded-xs border flex items-center justify-center transition-colors cursor-pointer ${
-                        checked
-                          ? "bg-[#810100] border-[#810100] text-[#EDEBDD]"
-                          : "bg-[#F5F3E9] border-[#C9C4B5] group-hover:border-[#810100]"
-                      }`}
-                    >
-                      {checked && <Check className="w-3 h-3 stroke-[2.5]" />}
-                    </button>
-                    <span
-                      onClick={() => toggleValue(type, setSelectedTypes)}
-                      className="text-[#1B1717] group-hover:text-[#810100] transition-colors"
-                    >
-                      {type}
-                    </span>
-                  </span>
-                  <span className="text-[11px] font-mono text-[#5D5552] tabular-nums">
-                    ({count})
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-        )}
-      </div>
+          </section>
+        );
+      })}
     </div>
   );
 
@@ -342,7 +170,7 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
       {/* Desktop Sticky Sidebar */}
       <aside
         aria-label="Product Filters"
-        className="hidden lg:block w-[260px] xl:w-[276px] shrink-0 sticky top-28"
+        className="hidden lg:block w-[260px] xl:w-[276px] shrink-0 sticky top-28 max-h-[calc(100dvh-8rem)] overflow-y-auto pr-2"
       >
         <div className="flex items-baseline justify-between mb-4">
           <h2 className="font-sans text-lg font-medium tracking-[0.06em] uppercase text-[#1B1717]">
@@ -380,7 +208,7 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
               )}
             </button>
 
-            <span className="text-xs font-mono uppercase tracking-wider text-[#5D5552] tabular-nums">
+            <span role="status" className="text-xs font-mono uppercase tracking-wider text-[#5D5552] tabular-nums">
               {filteredProducts.length} of {products.length}{" "}
               {filteredProducts.length === 1 ? "piece" : "pieces"}
             </span>
@@ -484,9 +312,8 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
 
       {/* Mobile Filter Drawer */}
       {mobileFiltersOpen && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden flex"
-          role="dialog"
+        <dialog ref={dialog} onCancel={() => setMobileFiltersOpen(false)}
+          className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-transparent"
           aria-modal="true"
           aria-label="Filter mirrors"
         >
@@ -509,7 +336,7 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-2">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-2">
               {renderFilterSections()}
             </div>
 
@@ -531,7 +358,7 @@ export function CollectionCatalog({ products }: CollectionCatalogProps) {
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

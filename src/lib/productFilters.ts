@@ -8,10 +8,10 @@ export interface PriceBracket {
 }
 
 export const PRICE_BRACKETS: PriceBracket[] = [
-  { id: "under-1500", label: "Under ₹1,500", min: 0, max: 1499 },
+  { id: "under-1500", label: "Under ₹1,500", min: 0, max: 1499.99 },
   { id: "1500-2500", label: "₹1,500 – ₹2,500", min: 1500, max: 2500 },
-  { id: "2500-5000", label: "₹2,501 – ₹5,000", min: 2501, max: 5000 },
-  { id: "above-5000", label: "₹5,000 & Above", min: 5001, max: Number.POSITIVE_INFINITY },
+  { id: "2500-5000", label: "Over ₹2,500 to ₹5,000", min: 2500.01, max: 5000 },
+  { id: "above-5000", label: "Over ₹5,000", min: 5000.01, max: Number.POSITIVE_INFINITY },
 ];
 
 export interface ExtractedAttributes {
@@ -20,6 +20,7 @@ export interface ExtractedAttributes {
   colors: string[];
   sizes: string[];
   productTypes: string[];
+  variants: { price: number; sizes: string[] }[];
 }
 
 const KNOWN_COLORS = [
@@ -51,6 +52,7 @@ export function extractProductAttributes(product: ShopifyProduct): ExtractedAttr
   const minPrice = prices.length > 0 ? Math.min(...prices) : fallbackMin;
   const maxPrice = prices.length > 0 ? Math.max(...prices) : fallbackMax;
 
+  const variants: ExtractedAttributes["variants"] = [];
   const colorSet = new Set<string>();
   const sizeSet = new Set<string>();
   const typeSet = new Set<string>();
@@ -68,6 +70,7 @@ export function extractProductAttributes(product: ShopifyProduct): ExtractedAttr
 
   // 1. Extract Colors / Finishes & Sizes from variants
   for (const { node: variant } of product.variants.edges) {
+    const sizes = new Set<string>();
     if (variant.selectedOptions) {
       for (const opt of variant.selectedOptions) {
         const optName = opt.name.toLowerCase();
@@ -83,7 +86,7 @@ export function extractProductAttributes(product: ShopifyProduct): ExtractedAttr
         ) {
           colorSet.add(val);
         } else if (optName.includes("size") || optName.includes("dimension")) {
-          sizeSet.add(val);
+          sizes.add(val);
         }
       }
     }
@@ -91,9 +94,12 @@ export function extractProductAttributes(product: ShopifyProduct): ExtractedAttr
     // Fallback: parse "12in / Matte Black" or "36 × 24 inches / UV Cured Silver"
     if (variant.title && variant.title.includes("/")) {
       const parts = variant.title.split("/").map((p) => p.trim());
-      if (parts[0] && /\d/.test(parts[0])) sizeSet.add(parts[0]);
+      if (!sizes.size && parts[0] && /\d/.test(parts[0])) sizes.add(parts[0]);
       if (parts[1]) colorSet.add(parts[1]);
     }
+    sizes.forEach(size => sizeSet.add(size));
+    const price = parseFloat(variant.price.amount);
+    if (Number.isFinite(price)) variants.push({ price, sizes: [...sizes] });
   }
 
   // Match color/finish mentions in title, tags, and description
@@ -164,7 +170,7 @@ export function extractProductAttributes(product: ShopifyProduct): ExtractedAttr
   // Extract sizes from product title/description if not already present
   const textForSize = `${product.title ?? ""} ${product.description ?? ""}`;
   const sizeMatches = textForSize.match(/\b\d{2}(?:\s*[x×]\s*\d{2})?\s*(?:inch(?:es)?|"|in)\b/gi);
-  if (sizeMatches) {
+  if (!sizeSet.size && sizeMatches) {
     for (const m of sizeMatches) {
       const normalized = m.replace(/\s*(?:inch(?:es)?|in)\b/i, '"').replace(/\s+/g, "");
       sizeSet.add(normalized);
@@ -172,6 +178,7 @@ export function extractProductAttributes(product: ShopifyProduct): ExtractedAttr
   }
 
   return {
+    variants,
     minPrice,
     maxPrice,
     colors: Array.from(colorSet),
@@ -204,27 +211,22 @@ export interface FilterState {
   selectedTypes: string[];
 }
 
-/**
- * True when a product passes every active filter. An empty selection never filters anything.
- * Price brackets, the custom min and max price, colours, sizes and product types are each applied independently.
- */
+/** Selections within a group are alternatives. Price and size must match the same variant. */
 export function matchesFilters(attrs: ExtractedAttributes, state: FilterState): boolean {
-  if (state.selectedPriceBrackets.length > 0) {
-    const matchesBracket = state.selectedPriceBrackets.some((id) => {
-      const b = PRICE_BRACKETS.find((item) => item.id === id);
-      return b ? attrs.maxPrice >= b.min && attrs.minPrice <= b.max : false;
-    });
-    if (!matchesBracket) return false;
-  }
+  const { selectedPriceBrackets, selectedSizes, selectedTypes, selectedColors } = state;
+  if (selectedTypes.length && !selectedTypes.some(t => attrs.productTypes.includes(t))) return false;
+  if (selectedColors.length && !selectedColors.some(c => attrs.colors.includes(c))) return false;
 
-  const customMin = state.minPriceInput.trim() !== "" ? parseFloat(state.minPriceInput) : null;
-  const customMax = state.maxPriceInput.trim() !== "" ? parseFloat(state.maxPriceInput) : null;
-  if (customMin !== null && !Number.isNaN(customMin) && attrs.maxPrice < customMin) return false;
-  if (customMax !== null && !Number.isNaN(customMax) && attrs.minPrice > customMax) return false;
-
-  if (state.selectedColors.length > 0 && !state.selectedColors.some((c) => attrs.colors.includes(c))) return false;
-  if (state.selectedSizes.length > 0 && !state.selectedSizes.some((s) => attrs.sizes.includes(s))) return false;
-  if (state.selectedTypes.length > 0 && !state.selectedTypes.some((t) => attrs.productTypes.includes(t))) return false;
-
-  return true;
+  const min = parseFloat(state.minPriceInput);
+  const max = parseFloat(state.maxPriceInput);
+  const variants = attrs.variants.length ? attrs.variants : [{ price: attrs.minPrice, sizes: attrs.sizes }];
+  const hasVariantSizes = variants.some(v => v.sizes.length);
+  return variants.some(({ price, sizes }) => {
+    if (price < min || price > max) return false;
+    const options = hasVariantSizes ? sizes : attrs.sizes;
+    if (selectedSizes.length && !selectedSizes.some(size => options.includes(size))) return false;
+    return !selectedPriceBrackets.length || PRICE_BRACKETS.some(b =>
+      selectedPriceBrackets.includes(b.id) && price >= b.min && price <= b.max
+    );
+  });
 }

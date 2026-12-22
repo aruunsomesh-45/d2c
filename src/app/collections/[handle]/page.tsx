@@ -116,9 +116,6 @@ export default async function CollectionPage({ params, searchParams }: Collectio
             <p className="text-[#5D5552] text-xs sm:text-sm md:text-base mt-2 sm:mt-3 max-w-2xl font-sans font-normal leading-relaxed">
               {subtitle}
             </p>
-            <div className="mt-3 sm:mt-4 text-[11px] sm:text-xs font-sans text-[#810100] font-semibold tracking-wider uppercase">
-              SHOWING {filtered.length} {filtered.length === 1 ? "PIECE" : "PIECES"}
-            </div>
           </div>
 
           {handle !== "all" && (
@@ -151,7 +148,7 @@ export default async function CollectionPage({ params, searchParams }: Collectio
         </div>
 
         {/* Filter Sidebar + Product Grid */}
-        <CollectionCatalog products={featuredOrder(filtered)} />
+        <CollectionCatalog key={handle} products={featuredOrder(filtered)} />
         {browsing && <MirrorGuide path={path} />}
       </div>
     </div>
