@@ -19,6 +19,7 @@ export function buildMilestones(shipment: {
   statusCode?: string;
   statusDateTime?: string;
   orderReceivedAt?: string;
+  pickedUpAt?: string;
   scans: TrackingScan[];
 }) {
   const current = Math.max(milestoneIndex(shipment.statusCode ?? ""), milestoneIndex(shipment.status ?? ""));
@@ -29,11 +30,14 @@ export function buildMilestones(shipment: {
     if (index >= 0) scans.set(index, scan);
   }
   return milestones.map((label, index) => {
-    const scan = scans.get(index);
-    const date = scan?.dateTime || (current === index ? shipment.statusDateTime : "") ||
-      (index === 0 ? shipment.orderReceivedAt : "");
-    const reached = Boolean(scan || date || current === index);
-    return { label, date, location: scan?.location, current: current === index, reached,
+    const scan = index === 0 && shipment.orderReceivedAt ? undefined : scans.get(index);
+    const pickup = shipment.pickedUpAt;
+    const inferredPacking = index === 1 && !scan && Boolean(pickup);
+    const date = (index === 0 && shipment.orderReceivedAt) || (index === 2 && pickup) ||
+      scan?.dateTime || (current === index ? shipment.statusDateTime : "") || "";
+    const pickupLocation = index === 2 && pickup ? shipment.scans.find(s => s.dateTime === pickup)?.location : undefined;
+    const reached = Boolean(inferredPacking || scan || date || current === index);
+    return { label, date, inferredPacking, location: pickupLocation || scan?.location, current: current === index, reached,
       unrecorded: !reached && (current > index || [...scans.keys()].some((scanned) => scanned > index)) };
   });
 }

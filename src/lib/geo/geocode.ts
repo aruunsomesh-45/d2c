@@ -49,7 +49,11 @@ export function candidatesFor(raw: string): string[] {
   const full = cleanLocationName(raw);
   const city = raw.match(/^([^_(]+)/)?.[1]?.trim();
   const state = raw.match(/\(([^)]+)\)/)?.[1]?.trim();
-  const out = [full];
+  const out: string[] = [];
+  // Delhivery hubs often encode a service region, locality, then a facility code.
+  const locality = raw.match(/^[^_]+_([^_]+)_[A-Z]{1,3}\s*\(/)?.[1]?.replace(/\d+$/, "");
+  if (locality && state) out.push(locality + ", " + state + ", India");
+  out.push(full);
   if (city && state) out.push(`${city}, ${state}, India`);
   // Delhivery often provides a city followed by a generic hub label, without a state.
   const hubCity = !state && raw.trim().match(/^(.+?) +hub$/i)?.[1]?.trim();

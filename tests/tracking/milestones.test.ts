@@ -28,3 +28,23 @@ describe("public shipment tracking", () => {
     expect(candidatesFor("BANGALORE HUB")).toEqual(["BANGALORE HUB, India", "BANGALORE, India"]);
   });
 });
+import { parseTrackingResponse } from "@/lib/delhivery/track";
+
+it("distinguishes dispatch at pickup from last-mile dispatch and preserves Shopify order time", () => {
+  const pickup = "2026-12-21T16:45:44";
+  const scan = (Scan: string, StatusCode: string, ScanDateTime: string) => ({
+    ScanDetail: { Scan, StatusCode, ScanDateTime, ScannedLocation: "Chennai_Potheri_D (Tamil Nadu)" },
+  });
+  const result = parseTrackingResponse({ ShipmentData: [{ Shipment: {
+    PickUpDate: pickup, Status: { Status: "Delivered" },
+    Scans: [scan("Manifested", "X-UCI", "2026-12-21T13:00:00"), scan("In Transit", "X-PPOM", pickup),
+      scan("Dispatched", "X-DDD3FD", "2026-12-22T15:15:36"), scan("Delivered", "EOD-38", "2026-12-22T16:30:26")],
+  } }] }, "1234567890");
+  const steps = buildMilestones({ ...result, orderReceivedAt: "2026-12-18T14:26:00Z" });
+  expect(steps[0].date).toBe("2026-12-18T14:26:00Z");
+  expect(steps[1]).toMatchObject({ reached: true, inferredPacking: true, date: "" });
+  expect(steps[2].date).toBe(pickup);
+  expect(steps[4].date).toBe("2026-12-22T15:15:36");
+  expect(steps[5].current).toBe(true);
+  expect(candidatesFor(result.scans[0].location)[0]).toBe("Potheri, Tamil Nadu, India");
+});

@@ -8,6 +8,7 @@ export interface TrackingScan {
 }
 
 export interface TrackingResult {
+  pickedUpAt?: string;
   found: boolean;
   awb: string;
   status: string;
@@ -80,7 +81,8 @@ export function parseTrackingResponse(json: unknown, awb: string): TrackingResul
     .map((d) => ({
       dateTime: str(d.ScanDateTime) || str(d.StatusDateTime),
       location: str(d.ScannedLocation),
-      status: str(d.Scan) || str(d.ScanType),
+      status: d.StatusCode === "X-DDD3FD" && d.Scan === "Dispatched" ? "Out for delivery" : str(d.Scan) || str(d.ScanType),
+      statusCode: str(d.StatusCode),
       instructions: "", // Courier notes can contain private delivery instructions.
     }))
     .sort(newestFirst);
@@ -88,7 +90,8 @@ export function parseTrackingResponse(json: unknown, awb: string): TrackingResul
   return {
     found: true,
     awb: str(shipment.AWB) || awb,
-    status: str(status.Status),
+    pickedUpAt: str(shipment.PickUpDate) || scans.find(scan => scan.statusCode === "X-PPOM")?.dateTime,
+    status: status.StatusCode === "X-DDD3FD" && status.Status === "Dispatched" ? "Out for delivery" : str(status.Status),
     statusCode: str(status.StatusCode),
     statusDateTime: str(status.StatusDateTime),
     location: str(status.StatusLocation),

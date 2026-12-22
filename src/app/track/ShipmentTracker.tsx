@@ -16,6 +16,7 @@ interface Shipment {
   location: string;
   estimatedDelivery?: string;
   orderReceivedAt?: string;
+  pickedUpAt?: string;
   statusDateTime: string;
   scans: TrackingScan[];
 }
@@ -25,10 +26,14 @@ const panel = "rounded-2xl border border-[#C9C4B5] bg-[#F5F3E9]";
 
 function formatDate(value?: string, dateOnly = false): string {
   if (!value || !Number.isFinite(Date.parse(value))) return "";
-  if (!dateOnly && !/(?:Z|[+-]\d{2}:?\d{2})$/i.test(value)) return value.replace("T", " ");
+  if (!dateOnly && /^\d{4}-\d{2}-\d{2}T[\d:.]+$/.test(value)) value += "+05:30";
   return new Intl.DateTimeFormat("en-IN", {
     dateStyle: "medium", ...(dateOnly ? {} : { timeStyle: "short" }), timeZone: "Asia/Kolkata",
   }).format(new Date(value));
+}
+
+function hubName(value: string) {
+  return value.replace(/_[A-Z]{1,3}(?= +\()/, "").replaceAll("_", " · ");
 }
 
 function ScanMap({ location, date, demoPoint }: { location: string; date?: string; demoPoint?: Point }) {
@@ -57,8 +62,8 @@ function ScanMap({ location, date, demoPoint }: { location: string; date?: strin
     <section className={`${panel} overflow-hidden`} aria-labelledby="shipment-map">
       <div className="p-4 sm:px-5">
         <h2 id="shipment-map" className="flex items-center gap-2 font-serif text-2xl"><MapPin size={21} aria-hidden="true" /> Last scanned location</h2>
-        <p className="mt-1 text-sm text-[#5D5552]">{[location, formatDate(date)].filter(Boolean).join(" · ") || "No location has been reported yet. The map will appear when a scan includes a location."}</p>
-        {mapUrl && <p className="mt-1 text-xs text-[#5D5552]">Approximate location based on the carrier’s scan.</p>}
+        <p className="mt-1 text-sm text-[#5D5552]">{[hubName(location), formatDate(date)].filter(Boolean).join(" · ") || "No location has been reported yet. The map will appear when a scan includes a location."}</p>
+        {mapUrl && <p className="mt-1 text-xs text-[#5D5552]">Approximate scan area · location updates at each carrier scan.</p>}
       </div>
       {mapUrl ? (
         <iframe title="Map of the last shipment scan" src={mapUrl} referrerPolicy="no-referrer" className="block h-64 w-full border-t border-[#C9C4B5] lg:h-80" />
@@ -76,7 +81,7 @@ function ShipmentTimeline({ shipment, checkedAt, demoPoint }: { shipment: Shipme
   const delivered = steps.at(-1)?.current;
   const locationScan = shipment.scans.find(scan => scan.location.trim());
   const location = shipment.location || locationScan?.location || "";
-  const scanDate = shipment.location ? shipment.statusDateTime : locationScan?.dateTime;
+  const scanDate = shipment.location ? shipment.statusDateTime || locationScan?.dateTime : locationScan?.dateTime;
   return (
     <div className="mt-5 space-y-4">
       <section className="flex flex-col gap-4 rounded-2xl bg-[#1B1717] p-4 text-[#EDEBDD] sm:p-5 md:flex-row md:items-center md:justify-between" aria-label="Shipment status">
@@ -110,8 +115,9 @@ function ShipmentTimeline({ shipment, checkedAt, demoPoint }: { shipment: Shipme
                   {step.current ? <span className="size-2 rounded-full bg-white" /> : step.reached ? <Check size={15} /> : null}
                 </span>
                 <p className={step.current ? "font-semibold text-[#810100]" : step.reached ? "font-medium" : "text-[#5D5552]"}>{step.label}</p>
+                {step.inferredPacking && <p className="text-sm text-[#5D5552]">Packed by pickup · exact time unrecorded</p>}
                 {step.date && <p className="text-sm text-[#5D5552]">{formatDate(step.date, /^\d{4}-\d{2}-\d{2}$/.test(step.date))}</p>}
-                {step.location && <p className="text-sm text-[#5D5552]">{step.location}</p>}
+                {step.location && <p className="text-sm text-[#5D5552]">{hubName(step.location)}</p>}
                 {step.unrecorded && <p className="text-sm text-[#5D5552]">{step.label === "Order packed" ? "Packing update unavailable" : "No carrier scan for this step"}</p>}
               </li>
             ))}
@@ -127,7 +133,7 @@ function ShipmentTimeline({ shipment, checkedAt, demoPoint }: { shipment: Shipme
                 {shipment.scans.map((scan, index) => (
                   <li key={`${scan.dateTime}-${index}`} className="py-3">
                     <p className="font-medium">{scan.status}</p>
-                    <p className="text-sm text-[#5D5552]">{[formatDate(scan.dateTime), scan.location].filter(Boolean).join(" · ")}</p>
+                    <p className="text-sm text-[#5D5552]">{[formatDate(scan.dateTime), hubName(scan.location)].filter(Boolean).join(" · ")}</p>
                   </li>
                 ))}
               </ol>

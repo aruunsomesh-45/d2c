@@ -48,7 +48,7 @@ export async function pairedTracking(number: string, awb: string) {
   try {
     const result = await trackCarrierShipment(awb, "Delhivery");
     if (result.found && result.status) {
-      return { ...common, source: "Delhivery", status: result.status, statusCode: result.statusCode,
+      return { ...common, source: "Delhivery", pickedUpAt: result.pickedUpAt, status: result.status, statusCode: result.statusCode,
         statusDateTime: result.statusDateTime, location: result.location, scans: result.scans };
     }
   } catch (error) {
